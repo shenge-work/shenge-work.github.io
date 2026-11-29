@@ -642,8 +642,8 @@ window.SITE_DATA = {
         "name": "Agent 编排与基座",
         "domain": "ai",
         "ref": "投研工作台",
-        "stack": "LangGraph · LangChain · LlamaIndex",
-        "proof": "3 套 Agent 系统 0→1，MCP · A2A 协议",
+        "stack": "Deep Agents · LangGraph · LangChain · LlamaIndex",
+        "proof": "3 套 Agent 系统 0→1 · Deep Agents 长任务编排 · MCP / A2A",
         "refUrl": "https://comein.cn"
       },
       {
@@ -700,6 +700,10 @@ window.SITE_DATA = {
           },
           {
             "text": "n8n"
+          },
+          {
+            "text": "Deep Agents",
+            "cls": "tag-orange"
           },
           {
             "text": "MCP / Skill 生态",

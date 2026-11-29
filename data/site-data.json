@@ -638,8 +638,8 @@
         "name": "Agent 编排与基座",
         "domain": "ai",
         "ref": "投研工作台",
-        "stack": "LangGraph · LangChain · LlamaIndex",
-        "proof": "3 套 Agent 系统 0→1，MCP · A2A 协议",
+        "stack": "Deep Agents · LangGraph · LangChain · LlamaIndex",
+        "proof": "3 套 Agent 系统 0→1 · Deep Agents 长任务编排 · MCP / A2A",
         "refUrl": "https://comein.cn"
       },
       {
@@ -696,6 +696,10 @@
           },
           {
             "text": "n8n"
+          },
+          {
+            "text": "Deep Agents",
+            "cls": "tag-orange"
           },
           {
             "text": "MCP / Skill 生态",
@@ -1113,7 +1117,7 @@
       {
         "id": "skill-01",
         "name": "Agent 框架",
-        "main": "<em>LangGraph</em><small>（精通 · 状态机 / 断点持久化 / 多 Agent 协作）</small> · <em>LangChain</em><small>（精通 · 工具链与链路编排）</small> · <em>LlamaIndex</em><small>（熟练 · 检索索引与 RAG 管道）</small> · <b>LangSmith / Langfuse</b><small>（熟练 · 追踪、评测与样本回流）</small>",
+        "main": "<em>Deep Agents</em><small>（熟悉 · 任务规划 / 虚拟文件系统 / SubAgent 委派）</small> · <em>LangGraph</em><small>（精通 · 状态机 / 断点持久化 / 多 Agent 协作）</small> · <em>LangChain</em><small>（精通 · 工具链与链路编排）</small> · <em>LlamaIndex</em><small>（熟练 · 检索索引与 RAG 管道）</small> · <b>LangSmith / Langfuse</b><small>（熟练 · 追踪、评测与样本回流）</small>",
         "sub": "Agent 范式：Supervisor / ReAct / 层级协作（精通）· Agentic RAG Few-Shot 自学习检索（熟练）· Context Engineering（熟练）· Tool Calling（精通）· MCP / A2A 协议（熟练 · 服务端开发与工具接入）· 多轮任务拆解与角色分配（熟练）"
       },
       {
