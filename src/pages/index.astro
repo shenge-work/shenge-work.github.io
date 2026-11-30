@@ -14,7 +14,7 @@ import { sectionRules, peopleVisible } from '../lib/section-visibility';
 /* 板块可见性 & 编号：共用判定（src/lib/section-visibility.ts，fork 空数据一律收起） */
 const d = SITE;
 const RULES: Record<string, boolean> = sectionRules(d);
-const ORDER = ['about', 'experience', 'projects', 'works', 'skills', 'education', 'awards', 'objective', 'contact', 'wall'];
+const ORDER = ['about', 'projects', 'works', 'skills', 'experience', 'education', 'awards', 'objective', 'contact', 'wall'];
 const LABELS: Record<string, string> = {
   about: '关于我', experience: '工作经历', projects: '项目作品', works: '个人作品',
   skills: '专业技能', education: '教育经历', awards: '获奖证书', objective: '求职意向',
@@ -256,44 +256,7 @@ const showPeople = peopleVisible(people);
 
 <!-- 岗位匹配入口已收敛：主页仅 hero「JD 匹配」按钮 → 独立页 jd.html，无区块、无导航项 -->
 
-<!-- ══════════════ SEC.02 工作经历 ══════════════ -->
-<section class="section" id="experience" hidden={RULES.experience === false}>
-  <div class="section-head">
-    <span class="section-no">{secNo('experience')}</span>
-    <h2 class="section-title">工作经历 <span class="title-en">EXPERIENCE</span></h2>
-    <span class="section-line" aria-hidden="true"></span>
-    <span class="section-coord" aria-hidden="true">LOG//CAREER-TRACE</span>
-  </div>
-  <div class="exp-list" id="expList">
-    {(d.experience || []).map((x) => (
-      <article class="exp-card reveal" data-cp={x.profileId || undefined} title={x.profileId ? '点击查看公司档案' : undefined}>
-        {x.profileId && (
-          <span class="exp-badge" data-cp={x.profileId} role="button" tabindex="0" aria-label="查看公司档案"></span>
-        )}
-        <div class="exp-head">
-          <div>
-            <h3 class="exp-company">
-              {x.profileId ? (
-                <a class="cp-name-link" data-cp={x.profileId} href={`https://chenpeisheng.cn/company.html?c=${x.profileId}`} title="公司档案：背景 / 业务 / 融资 / 前景">{x.company}</a>
-              ) : x.company}
-            </h3>
-            {x.profileId && <p class="cp-quick" data-cp-quick={x.profileId} hidden></p>}
-            <p class="exp-role">{x.companyNote ? `${x.companyNote} · ` : ''}{x.role}</p>
-          </div>
-          <span class="exp-time">{x.time}</span>
-        </div>
-        <ul class="exp-points">
-          {(x.points || []).map((p) => <li set:html={p} />)}
-        </ul>
-        <div class="exp-tags">
-          {(x.tags || []).map((t) => <span class={`tag ${t.cls || ''}`}>{t.text}</span>)}
-        </div>
-      </article>
-    ))}
-  </div>
-</section>
-
-<!-- ══════════════ SEC.03 项目作品 ══════════════ -->
+<!-- ══════════════ SEC.02 项目作品 ══════════════ -->
 <section class="section section-tint" id="projects" hidden={RULES.projects === false}>
   <div class="section-head">
     <span class="section-no">{secNo('projects')}</span>
@@ -330,7 +293,7 @@ const showPeople = peopleVisible(people);
   <p class="proj-hint"><span class="pixel-arrow" aria-hidden="true">▶▶</span> 点击任意卡片，调出完整项目档案</p>
 </section>
 
-<!-- ══════════════ SEC.04 个人作品 ══════════════ -->
+<!-- ══════════════ SEC.03 个人作品 ══════════════ -->
 <section class="section" id="works" hidden={RULES.works === false}>
   <div class="section-head">
     <span class="section-no">{secNo('works')}</span>
@@ -401,7 +364,7 @@ const showPeople = peopleVisible(people);
   <p class="proj-hint"><span class="pixel-arrow" aria-hidden="true">▶▶</span> 已上线作品点击「GitHub 源码」直达仓库；带「预告」角标为规划中的项目，敬请期待</p>
 </section>
 
-<!-- ══════════════ SEC.05 专业技能 ══════════════ -->
+<!-- ══════════════ SEC.04 专业技能 ══════════════ -->
 <section class="section section-tint" id="skills" hidden={RULES.skills === false}>
   <div class="section-head">
     <span class="section-no">{secNo('skills')}</span>
@@ -461,6 +424,43 @@ const showPeople = peopleVisible(people);
         <p id="skillsNote">{sk.note}</p>
       </div>
     </div>
+  </div>
+</section>
+
+<!-- ══════════════ SEC.05 工作经历 ══════════════ -->
+<section class="section" id="experience" hidden={RULES.experience === false}>
+  <div class="section-head">
+    <span class="section-no">{secNo('experience')}</span>
+    <h2 class="section-title">工作经历 <span class="title-en">EXPERIENCE</span></h2>
+    <span class="section-line" aria-hidden="true"></span>
+    <span class="section-coord" aria-hidden="true">LOG//CAREER-TRACE</span>
+  </div>
+  <div class="exp-list" id="expList">
+    {(d.experience || []).map((x) => (
+      <article class="exp-card reveal" data-cp={x.profileId || undefined} title={x.profileId ? '点击查看公司档案' : undefined}>
+        {x.profileId && (
+          <span class="exp-badge" data-cp={x.profileId} role="button" tabindex="0" aria-label="查看公司档案"></span>
+        )}
+        <div class="exp-head">
+          <div>
+            <h3 class="exp-company">
+              {x.profileId ? (
+                <a class="cp-name-link" data-cp={x.profileId} href={`https://chenpeisheng.cn/company.html?c=${x.profileId}`} title="公司档案：背景 / 业务 / 融资 / 前景">{x.company}</a>
+              ) : x.company}
+            </h3>
+            {x.profileId && <p class="cp-quick" data-cp-quick={x.profileId} hidden></p>}
+            <p class="exp-role">{x.companyNote ? `${x.companyNote} · ` : ''}{x.role}</p>
+          </div>
+          <span class="exp-time">{x.time}</span>
+        </div>
+        <ul class="exp-points">
+          {(x.points || []).map((p) => <li set:html={p} />)}
+        </ul>
+        <div class="exp-tags">
+          {(x.tags || []).map((t) => <span class={`tag ${t.cls || ''}`}>{t.text}</span>)}
+        </div>
+      </article>
+    ))}
   </div>
 </section>
 

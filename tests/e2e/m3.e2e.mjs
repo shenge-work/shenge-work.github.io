@@ -35,6 +35,9 @@ try {
     people: document.querySelectorAll('.fp-card').length,
     seo: !!document.querySelector('script[type="application/ld+json"]'),
     navNos: Array.from(document.querySelectorAll('#nav .nav-no')).map(e => e.textContent),
+    navSecs: Array.from(document.querySelectorAll('#nav a[data-sec]')).map(a => a.dataset.sec),
+    bodySecs: Array.from(document.querySelectorAll('section[id]')).map(s => s.id)
+      .filter(id => ['skills', 'experience', 'education'].includes(id)),
   }));
   check('工作经历 4 卡', st.exp === 4);
   check('项目作品 5 卡', st.proj === 5);
@@ -47,6 +50,9 @@ try {
   // syncSectionLayout 只对「有对应导航项的可见板块」重排序号：about…wall 为 01–10；
   // hero / footerPeople 不占序号（T32）；顶部导航已移除博客外链，不再有静态 11。
   check('导航编号连续不撞号', st.navNos.join('') === '01020304050607080910');
+  check('导航顺序：工作经历在专业技能与教育经历之间',
+    st.navSecs.join(',') === 'about,projects,works,skills,experience,education,awards,objective,contact,wall');
+  check('DOM 板块顺序：skills → experience → education', st.bodySecs.join(',') === 'skills,experience,education');
   check('公司档案徽章桥接', await page.evaluate(() => document.querySelectorAll('.exp-badge').length === 4));
   check('教育档案链接', await page.evaluate(() => !!document.querySelector('.edu-school-link')));
 
