@@ -1,14 +1,14 @@
 {
   "source": "resume.html",
-  "source_sha256": "a91a886d1af1542e356d33b2d78805f789ed47e16fb280c91645cd105925e3bf",
+  "source_sha256": "fce10bc341c973a9867e53ecbfe2d86227c684dae64365b0ac642696504e4ab4",
   "pdf_pages": 2,
   "width": 1190,
   "pages": [
     {
       "width": 1190,
       "height": 1684,
-      "color_bytes": 915058,
-      "bw_bytes": 364840
+      "color_bytes": 909923,
+      "bw_bytes": 363026
     },
     {
       "width": 1190,
@@ -17,7 +17,7 @@
       "bw_bytes": 398766
     }
   ],
-  "generated_at": "2026-11-29T14:23:20+00:00",
+  "generated_at": "2026-11-30T08:40:56+00:00",
   "method": "Chrome printToPDF -> per-page raster -> pixel grayscale",
   "note": "彩色版是真实导出 PDF 的原样栅格；黑白版是对其像素灰度化，模拟黑白打印。"
 }

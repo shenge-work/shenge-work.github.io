@@ -892,13 +892,6 @@ export default {
             "text": "chenpeisheng.cn",
             "href": "https://chenpeisheng.cn",
             "external": true
-          },
-          {
-            "label": "GitHub",
-            "icon": "github",
-            "text": "github.com/shenge-work",
-            "href": "https://github.com/shenge-work",
-            "external": true
           }
         ]
       ]
