@@ -24,6 +24,14 @@
   `tests/delivery-access-flow.test.mjs`（申请→批准→投递→拒绝）、
   `tests/e2e/m4.e2e.mjs` 增上锁断言；真实浏览器 10/10 通过。
 
+### 调整
+- **移除简历页重复的「下载简历 PDF」按钮**：底部「保存/打印为 PDF」→ 打印预览弹窗
+  →「按此效果打印 / 保存 PDF」已能另存 PDF，再单列一个下载入口属冗余。同步清理
+  `js/phone-reveal.js` 里专属的 `CP_RESUME_PDF()` 与 `pdfTicket` 接收逻辑，
+  `phone-reveal.css/js` 版本串 bump 到 `20261201b`。后端 `/api/resume-pdf`、
+  `/api/reveal-phone` 的票据机制与相关单测保留（自动投递仍读同一份真号 PDF），
+  只是前端不再暴露这个入口。
+
 ## 2026-11-28
 
 ### 修复

@@ -12,7 +12,7 @@
 <!-- 公司档案（徽章 / 速览行 / 抽屉）：数据源 data/company-profiles.js，打印时自动隐藏 -->
 <link rel="stylesheet" href="css/company-profile.css?v=20261128b">
 <link rel="stylesheet" href="css/secure-access.css?v=20261201a">
-<link rel="stylesheet" href="css/phone-reveal.css?v=20261201a">
+<link rel="stylesheet" href="css/phone-reveal.css?v=20261201b">
 <meta name="description" content="{{RESUME_DESCRIPTION}}">
 <meta name="theme-color" content="#F3EEE2">
 <link rel="canonical" href="https://chenpeisheng.cn/resume.html">
@@ -805,7 +805,6 @@ body.pv-open { overflow: hidden; }
 
 <div class="actions">
   <button class="btn btn-solid" onclick="openPrintPreview()">保存/打印为 PDF ⎙</button>
-  <button class="btn btn-blue" onclick="CP_RESUME_PDF()">下载简历 PDF ↓</button>
   <button class="btn btn-blue" id="btnLongImage" onclick="exportLongImage(this)">生成长图 ▤</button>
   <button class="btn btn-green" id="btnDeliver" data-analytics="resume_deliver_open" onclick="openDeliver()">自动投递 ✉</button>
   <a class="btn btn-black" href="index.html">← 返回作品集主页</a>
@@ -1710,7 +1709,7 @@ function exportLongImage(btn) {
 <script src="js/cp-panorama.js?v=20261125g" defer></script>
 <script src="js/company-social.js?v=20261125g" defer></script>
 <script src="js/secure-access.js?v=20261201a" defer></script>
-<script src="js/phone-reveal.js?v=20261201a" defer></script>
+<script src="js/phone-reveal.js?v=20261201b" defer></script>
 <script src="js/company-profile.js?v=20261128b" defer></script>
 <script>
 /* 学校档案深链：线上用绝对地址（保证 PDF 内链接可点）；

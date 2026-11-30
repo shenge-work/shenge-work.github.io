@@ -2,7 +2,10 @@
    ──────────────────────────────────────────────────────────────
    公开页面只渲染掩码 180 **** 4605；点「验证揭示」弹 Turnstile，
    通过后 POST /api/reveal-phone 换真号，仅在当前页面内存 / DOM 生效。
-   刷新页面回到掩码——真号从不写进公开 HTML 或数据接口。 */
+   刷新页面回到掩码——真号从不写进公开 HTML 或数据接口。
+
+   简历页不再单独放「下载 PDF」按钮：底部「保存/打印为 PDF」的打印
+   对话框已能另存 PDF；/api/resume-pdf 与短期票据接口保留备用。 */
 (function () {
   'use strict';
   var SITEKEY = '0x4AAAAAAGHnx0m992aGGpUJ';
@@ -10,7 +13,6 @@
   var busy = false;
   var widget = null;
   var pendingBox = null;
-  var pdfTicket = '';
 
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
@@ -52,7 +54,6 @@
 
   function showRevealed(data) {
     done = true;
-    pdfTicket = data.pdfTicket || '';
     $$('[data-cp-phone-mask]').forEach(function (span) {
       span.textContent = data.display;
       span.setAttribute('data-cp-phone-revealed', '1');
@@ -143,23 +144,6 @@
         .observe(document.body, { childList: true, subtree: true });
     }
   }
-
-  /* 简历 PDF 下载：必须先在本页通过同一轮 Turnstile 揭示，拿到短期票据。
-     没有票据就不发请求，避免把明文 PDF 下载接口暴露给脚本。 */
-  window.CP_RESUME_PDF = function () {
-    if (!done || !pdfTicket) {
-      alert('请先完成人机校验、揭示联系方式后再下载简历');
-      var first = $('[data-cp-reveal]');
-      if (first) { first.scrollIntoView({ behavior: 'smooth', block: 'center' }); first.focus(); }
-      return;
-    }
-    var a = document.createElement('a');
-    a.href = '/api/resume-pdf?ticket=' + encodeURIComponent(pdfTicket);
-    a.download = '陈培胜-简历-2026.pdf';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-  };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
   else mount();
