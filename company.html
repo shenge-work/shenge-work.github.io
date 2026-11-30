@@ -15,6 +15,7 @@
 <!-- 档案内容组件样式：与简历页档案抽屉同一份 -->
 <link rel="stylesheet" href="css/company-profile.css?v=20261128b">
 <link rel="stylesheet" href="css/secure-access.css?v=20261125s1">
+<link rel="stylesheet" href="css/company-page.css?v=20261130a">
 <style>
 /* ── 主题：与首页 / 简历同一套配色 ── */
 [data-theme="blueprint"] {
@@ -152,6 +153,11 @@ a { color: inherit; }
 
   var id = new URLSearchParams(location.search).get('c') || '';
   var c = id ? CP.get(id) : null;
+  var all = CP.list();
+  /* 独立页导航（上一家 / 下一家）从同一份档案数据取顺序，不另维护名单 */
+  document.body.setAttribute('data-cp-profiles', JSON.stringify(all.map(function (x) {
+    return { id: x.id, name: x.shortName || x.name };
+  })));
 
   if (c) {
     box.innerHTML = CP.render(id);
@@ -169,17 +175,29 @@ a { color: inherit; }
     return;
   }
 
-  /* 没有 / 未知 id：列出全部档案，让人自己选 */
-  var all = CP.list();
+  /* 没有 / 未知 id：按「任职公司 / 对比公司」分组列出全部档案，让人自己选 */
   var note = id ? '没有找到「' + esc(id) + '」的档案，以下是全部档案：' : '选择一家公司查看完整档案：';
-  var cards = all.map(function (x) {
-    return '<a class="cp-list-card" href="?c=' + esc(x.id || '') + '">' +
-      '<span class="cp-list-name">' + esc(x.name) + '</span>' +
-      '<span class="cp-list-ind">' + esc(x.industry || '') + '</span>' +
-      '<span class="cp-list-oneline">' + esc(x.oneLine || '') + '</span>' +
-      '<span class="cp-list-go">查看档案 →</span></a>';
-  }).join('');
-  box.innerHTML = '<p class="cp-list-note">' + note + '</p><div class="cp-list">' + cards + '</div>';
+  var WORK_IDS = ['comein', 'zhishu', 'fanggeek', 'chowsang'];
+  function groupHtml(items, kind) {
+    if (!items.length) return '';
+    var tag = kind === 'work' ? '<span class="cpn-tag is-work">任职</span>' : '<span class="cpn-tag">对比</span>';
+    var title = kind === 'work' ? '任职公司' : '对比公司';
+    var sub = kind === 'work' ? '我实际工作过的 4 家' : '同赛道友商 / 行业参照';
+    var cards = items.map(function (x) {
+      return '<a class="cp-list-card" href="?c=' + esc(x.id || '') + '">' +
+        '<span class="cp-list-name">' + tag + esc(x.name) + '</span>' +
+        '<span class="cp-list-ind">' + esc(x.industry || '') + '</span>' +
+        '<span class="cp-list-oneline">' + esc(x.oneLine || '') + '</span>' +
+        '<span class="cp-list-go">查看档案 →</span></a>';
+    }).join('');
+    return '<section class="cpn-group"><p class="cpn-group-head">' + title +
+      '<span class="cpn-group-note">' + sub + '</span></p>' +
+      '<div class="cp-list cpn-list">' + cards + '</div></section>';
+  }
+  var work = all.filter(function (x) { return WORK_IDS.indexOf(x.id) >= 0; });
+  var peers = all.filter(function (x) { return WORK_IDS.indexOf(x.id) < 0; });
+  box.innerHTML = '<p class="cp-list-note">' + note + '</p>' +
+    groupHtml(work, 'work') + groupHtml(peers, 'peer');
 })();
 
 /* 主题引导：与首页 / 简历同一套线路规则（github.io → pages.dev）；
@@ -229,5 +247,6 @@ a { color: inherit; }
   if (t) document.documentElement.setAttribute('data-theme', t);
 })();
 </script>
+<script src="js/company-page-nav.js?v=20261130a"></script>
 </body>
 </html>

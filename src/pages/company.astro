@@ -8,6 +8,13 @@
 //   js/secure-access.js —— 任职佐证加锁流（同上）
 import ThemeGuard from '../components/ThemeGuard.astro';
 import CompanyPage from '../features/company/CompanyPage';
+import { listCompanies } from '../features/company/data';
+
+/* 独立页导航（上一家 / 下一家 / 章节目次）与深链骨架都只依赖 id + 短名，
+   从档案真相源构建期导出，不额外请求数据；旧版 company.html 用同一份 JS 快照注入。 */
+const profileNav = JSON.stringify(
+  listCompanies().map((x) => ({ id: x.id, name: x.shortName || x.name })),
+);
 ---
 
 <!doctype html>
@@ -27,8 +34,19 @@ import CompanyPage from '../features/company/CompanyPage';
   <!-- 档案内容组件样式：与简历页档案抽屉同一份 -->
   <link rel="stylesheet" href="/css/company-profile.css?v=20261128b" />
   <link rel="stylesheet" href="/css/secure-access.css?v=20261125s1" />
+  <link rel="stylesheet" href="/css/company-page.css?v=20261130a" />
+  <!-- ?c= 深链：岛是 SSG 直出列表态，解析期先切到骨架，避免水合前闪一整屏列表卡 -->
+  <script is:inline>
+    (function () {
+      try {
+        if (new URLSearchParams(location.search).get('c')) {
+          document.documentElement.classList.add('cp-route-detail');
+        }
+      } catch { /* 忽略：URLSearchParams 不可用时按列表态渲染即可 */ }
+    })();
+  </script>
 </head>
-<body>
+<body data-cp-profiles={profileNav}>
   <ThemeGuard />
 
   <header class="topbar">
@@ -46,6 +64,31 @@ import CompanyPage from '../features/company/CompanyPage';
   <main class="cp-page">
     <div class="cp-page-body" id="cpPageBody">
       <noscript><p class="cp-page-empty">本页需要启用 JavaScript 渲染档案内容；也可以在网页简历里点公司名称查看同一份档案。</p></noscript>
+      <!-- ?c= 深链首帧骨架：与档案头同构，水合完成后由 CompanyPage 移除 .cp-route-detail -->
+      <div class="cpn-skeleton" id="cpnSkeleton" aria-busy="true" aria-live="polite">
+        <div class="cpn-skeleton-top">
+          <span class="cpn-skeleton-stamp" aria-hidden="true"></span>
+          <div>
+            <p class="cpn-skeleton-name" id="cpnSkeletonName">公司档案</p>
+            <p class="cpn-skeleton-note">正在载入档案内容…</p>
+          </div>
+        </div>
+        <div class="cpn-skeleton-line"></div>
+        <div class="cpn-skeleton-line"></div>
+        <div class="cpn-skeleton-line"></div>
+      </div>
+      <script is:inline>
+        (function () {
+          try {
+            const q = new URLSearchParams(location.search).get('c') || '';
+            const list = JSON.parse(document.body.getAttribute('data-cp-profiles') || '[]');
+            const hit = list.filter((x) => x.id === q)[0];
+            const el = document.getElementById('cpnSkeletonName');
+            if (hit && el) el.textContent = hit.name;
+            else if (q && el) el.textContent = '未找到「' + q + '」的档案';
+          } catch { /* 忽略：骨架公司名拿不到时保留默认文案 */ }
+        })();
+      </script>
       <CompanyPage client:load />
     </div>
   </main>
@@ -56,6 +99,7 @@ import CompanyPage from '../features/company/CompanyPage';
   <script is:inline src="/js/cp-panorama.js?v=20261125g"></script>
   <script is:inline src="/js/company-social.js?v=20261125g"></script>
   <script is:inline src="/js/secure-access.js?v=20261125s1"></script>
+  <script is:inline src="/js/company-page-nav.js?v=20261130a"></script>
 
   <style is:global>
     /* ── 主题：与首页 / 简历同一套配色 ── */
