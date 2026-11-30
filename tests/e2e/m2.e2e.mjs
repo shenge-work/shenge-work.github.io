@@ -220,6 +220,11 @@ try {
     // 高管 bio 展开（zhishu slide bio > 40 字）
     await page.goto(BASE + '/company.html?c=zhishu', { waitUntil: 'domcontentloaded' });
     await sleep(600);
+    check('zhishu 高管介绍位于档案主体而非档案头', await page.evaluate(() => {
+      const sec = document.querySelector('#cpPageBody .cpn-exec-sec');
+      const exec = document.querySelector('.cp-head-exec');
+      return !!sec && !!exec && sec.contains(exec) && !document.querySelector('.cp-head .cp-head-exec');
+    }));
     const bioToggle = page.locator('.cp-exec-slide [data-cp-exec-bio-toggle]').first();
     if ((await bioToggle.count()) > 0) {
       await bioToggle.click();

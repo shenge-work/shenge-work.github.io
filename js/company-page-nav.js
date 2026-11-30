@@ -138,6 +138,23 @@
     bar.insertBefore(proof, expandBtn);
   }
 
+  /* 高管介绍从档案头搬到主体：旧版 renderPanel() 与抽屉共用，抽屉布局不动，
+     所以只在独立页把已渲染的轮播节点「搬」进 KPI 之后的主体章节。
+     事件本来就是 document 级委托，移动节点不会丢轮播 / 展开交互。 */
+  function relocateExec() {
+    var exec = root.querySelector('.cp-head .cp-head-exec');
+    if (!exec || exec.closest('.cpn-exec-sec')) return;
+    var sec = mk('section', 'cp-sec cpn-exec-sec');
+    sec.id = 'cpn-exec';
+    sec.appendChild(mk('h4', 'cp-sec-title', '高管介绍'));
+    sec.appendChild(exec);
+    var kpi = root.querySelector('.cp-sec-first');
+    var head = root.querySelector('.cp-head');
+    if (kpi && kpi.parentNode === root) root.insertBefore(sec, kpi.nextSibling);
+    else if (head && head.parentNode === root) root.insertBefore(sec, head.nextSibling);
+    else root.appendChild(sec);
+  }
+
   function sectionFor(head) {
     return head.closest ? (head.closest('section, footer') || head.parentElement) : head.parentElement;
   }
@@ -234,6 +251,7 @@
 
   function refresh() {
     if (root.querySelector('.cp-head')) {
+      relocateExec();
       mountBar();
       if (toc && !toc.hidden) buildToc();
       fixEmptyMeta();

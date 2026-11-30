@@ -92,9 +92,6 @@ export default function CompanyProfilePanel({ c }: { c: Company }) {
               </p>
             ) : null}
           </div>
-          {c.bossProfile?.foundingTeam ? (
-            <ExecCarousel team={c.bossProfile.foundingTeam} source={c.bossProfile.source} />
-          ) : null}
         </div>
         <p className="cp-oneline">{c.oneLine || ''}</p>
         <div className="cp-pills">
@@ -103,6 +100,14 @@ export default function CompanyProfilePanel({ c }: { c: Company }) {
       </header>
 
       <div className="cp-sec cp-sec-first"><KpiBlock c={c} /></div>
+
+      {/* 高管介绍是档案主体的一章，不再占用档案头；数据源与 BOSS 板块的创始团队一致 */}
+      {c.bossProfile?.foundingTeam?.length ? (
+        <section className="cp-sec cpn-exec-sec" id="cpn-exec">
+          <h4 className="cp-sec-title">高管介绍</h4>
+          <ExecCarousel team={c.bossProfile.foundingTeam} source={c.bossProfile.source} />
+        </section>
+      ) : null}
 
       <PredecessorBlock c={c} />
       <BusinessBlock c={c} />
