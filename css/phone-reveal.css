@@ -1,0 +1,43 @@
+/* 手机号验证揭示：独立层，不动全站样式表 */
+
+/* 掩码号码：保留原有字重/字号，仅加可验证的视觉暗示 */
+[data-cp-phone-mask] { cursor: default; }
+.cp-reveal-btn {
+  display: inline-flex; align-items: center; gap: 4px;
+  align-self: flex-start; flex: none;
+  margin-top: 2px; padding: 3px 9px;
+  border: 1px solid var(--orange, #FF5A1E);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--orange, #FF5A1E);
+  font: inherit; font-size: 11px; line-height: 1.6;
+  cursor: pointer; white-space: nowrap;
+  transition: background .15s, color .15s;
+}
+.cp-reveal-btn:hover { background: var(--orange, #FF5A1E); color: #fff; }
+.cp-reveal-btn:focus-visible { outline: 2px solid var(--orange, #FF5A1E); outline-offset: 2px; }
+
+/* Turnstile 验证浮层：贴近触发位置，不遮挡整页 */
+.cp-phone-turnstile {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+  z-index: 300; padding: 14px 18px;
+  background: var(--card, #FFFCF4); color: var(--ink, #141311);
+  border: 2px solid var(--ink, #141311);
+  box-shadow: 4px 4px 0 var(--ink, #141311);
+  border-radius: 4px;
+}
+.cp-phone-turnstile[hidden] { display: none; }
+.cp-phone-turnstile::before {
+  content: '人机校验后揭示完整号码';
+  display: block; margin-bottom: 8px;
+  font-size: 12px; font-weight: 700;
+}
+
+@media (max-width: 600px) {
+  .cp-phone-turnstile { left: 12px; right: 12px; transform: none; }
+  .cp-reveal-btn { font-size: 10px; padding: 2px 7px; }
+}
+
+@media print {
+  .cp-reveal-btn, .cp-phone-turnstile { display: none !important; }
+}

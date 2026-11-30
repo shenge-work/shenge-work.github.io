@@ -16,6 +16,7 @@
    缓存 5 分钟：后台改完最多 5 分钟全站生效；想立刻看可加 ?v= 时间戳。
    ────────────────────────────────────────────────────────────── */
 import { isKey, keyForFile, readContent, toSnapshot, KEYS } from '../lib/site-content.js';
+import { maskSiteDataPayload } from '../lib/phone-privacy.js';
 
 export async function onRequestGet(context) {
   const { request, env, params, next } = context;
@@ -44,7 +45,9 @@ export async function onRequestGet(context) {
 
   const meta = KEYS[key];
   if (meta.global && meta.file === file) {
-    const js = toSnapshot(key, row.payload);
+    /* 公开快照：手机号只出掩码，真号只留在 D1 后台 */
+    const payload = key === 'site-data' ? maskSiteDataPayload(row.payload) : row.payload;
+    const js = toSnapshot(key, payload);
     return respond(js, 'application/javascript');
   }
   return respond(row.payload, 'application/json');

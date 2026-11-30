@@ -22,6 +22,7 @@ import {
 } from './lib/guard.js';
 import { isAdmin } from './lib/admin-auth.js';
 import { injectResumePhone, resumePhone } from './lib/resume-inject.js';
+import { injectMaskedResumePhone } from './lib/phone-privacy.js';
 
 /* ── ① UA 黑名单：按小写子串匹配 ─────────────────────────────────── */
 export const BLOCKED_UA = [
@@ -228,7 +229,8 @@ export async function onRequest(context) {
   if (isBlockedPath(path)) return deny(404);
   if (isBlockedUA(request.headers.get('User-Agent'))) return deny(403);
 
-  /* 简历页：仓库里是脱敏副本（手机号是占位串），真号码从 D1 注入后再返回。
+  /* 简历页：仓库里是脱敏副本（手机号是占位串），公开访问只注入掩码。
+     真号不再出现在公开 HTML 里，只能由 /api/reveal-phone 经 Turnstile 揭示。
      只处理 HTML 文档；/resume.html 的 308 跳转原样放行给 Pages。 */
   if (RESUME_DOC_PATHS.indexOf(path) >= 0 && (request.method === 'GET' || request.method === 'HEAD')) {
     const resp = await next();
@@ -236,7 +238,7 @@ export async function onRequest(context) {
     if (resp.ok && ct.indexOf('text/html') >= 0 && request.method === 'GET') {
       const phone = await resumePhone(env);
       if (phone) {
-        const html = injectResumePhone(await resp.text(), phone);
+        const html = injectMaskedResumePhone(await resp.text(), phone);
         const headers = new Headers(resp.headers);
         headers.set('Cache-Control', 'public, max-age=300');
         headers.set('X-Content-Source', 'cloud');

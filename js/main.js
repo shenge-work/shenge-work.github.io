@@ -402,11 +402,16 @@
     var ct = d.contact || {};
     $('contactBig').innerHTML = ct.big || '';
     $('contactGrid').innerHTML = (ct.cards || []).map(function (c) {
+      /* 手机号公开态只有掩码：渲染成可验证揭示的卡片，拨号链接等揭示后再补 */
+      var valueCls = c.phoneMasked ? ' class="contact-value" data-cp-phone-mask' : ' class="contact-value"';
       var inner = '<span class="contact-label">' + esc(c.label) + '</span>' +
-        '<span class="contact-value">' + esc(c.value) + '</span>' +
+        '<span' + valueCls + '>' + esc(c.value) + '</span>' +
         (c.mini ? '<span class="contact-mini">' + esc(c.mini) + '</span>' : '') +
         (c.plain ? '' : '<span class="pixel-arrow contact-arrow" aria-hidden="true">▶</span>');
       var wide = c.span ? ' contact-card-wide' : '';
+      if (c.phoneMasked) {
+        return '<div class="contact-card' + wide + ' reveal" data-cp-phone-card>' + inner + '</div>';
+      }
       return c.plain || !c.href
         ? '<div class="contact-card contact-card-plain' + wide + ' reveal">' + inner + '</div>'
         : '<a class="contact-card' + wide + ' reveal" href="' + esc(c.href) + '"' +

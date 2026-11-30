@@ -69,6 +69,7 @@ const showPeople = peopleVisible(people);
   <!-- 公司档案（SEC.03 徽章 + 抽屉）：与 resume.html 共用，数据源 data/company-profiles.js -->
   <link rel="stylesheet" href="css/company-profile.css?v=20261128b" />
   <link rel="stylesheet" href="css/secure-access.css?v=20261125s1" />
+  <link rel="stylesheet" href="css/phone-reveal.css?v=20261201a" />
   <meta name="theme-color" content="#F3EEE2" />
   <link rel="canonical" href="https://chenpeisheng.cn/" />
   <link rel="manifest" href="manifest.json" />
@@ -576,11 +577,14 @@ const showPeople = peopleVisible(people);
     {(ct.cards || []).map((c) => {
       const inner = <>
         <span class="contact-label">{c.label}</span>
-        <span class="contact-value">{c.value}</span>
+        <span class="contact-value" data-cp-phone-mask={c.phoneMasked ? '' : undefined}>{c.value}</span>
         {c.mini && <span class="contact-mini">{c.mini}</span>}
         {!c.plain && <span class="pixel-arrow contact-arrow" aria-hidden="true">▶</span>}
       </>;
       const wide = c.span ? ' contact-card-wide' : '';
+      if (c.phoneMasked) {
+        return <div class={`contact-card${wide} reveal`} data-cp-phone-card>{inner}</div>;
+      }
       if (c.plain || !c.href) {
         return <div class={`contact-card contact-card-plain${wide} reveal`}>{inner}</div>;
       }
@@ -759,6 +763,7 @@ const showPeople = peopleVisible(people);
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 <script is:inline>window.CP_AI_REACT = 1; /* M3-B：main.js 第 11 节短路，面板由 React 岛接管 */</script>
 <script is:inline src="js/main.js?v=20261128b"></script>
+<script is:inline src="js/phone-reveal.js?v=20261201a"></script>
 <script is:inline src="js/ai-skins.js?v=20261125h"></script>
 <script is:inline src="js/gender-switch.js?v=20261125b"></script>
 <script is:inline src="js/ai-voice.js?v=20261125b"></script>

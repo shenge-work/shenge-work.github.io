@@ -53,7 +53,7 @@ test('resumePhone 从 D1 的 site-data 里读；缺库返回空串', async () =>
   assert.equal(await resumePhone({ DB: { prepare: () => ({ async first() { throw new Error('x'); } }) } }), '');
 });
 
-test('/resume 响应前注入真号码，并标记来源与缓存', async () => {
+test('/resume 响应前只注入掩码号码（真号由揭示接口下发）', async () => {
   const env = {
     DB: {
       prepare: () => ({
@@ -74,22 +74,39 @@ test('/resume 响应前注入真号码，并标记来源与缓存', async () => 
   assert.equal(res.status, 200);
   assert.equal(res.headers.get('X-Content-Source'), 'cloud');
   assert.equal(html.includes('138 0000 0000'), false);
-  assert.ok(html.includes('180 2283 4605'));
+  assert.ok(html.includes('180 **** 4605'));
+  assert.ok(html.includes('data-cp-phone-mask'));
+  assert.equal(html.includes('180 2283 4605'), false, '公开 HTML 不能出现真号');
 });
 
 test('/api/resume-pdf：KV 有真 PDF 就用它，没有回落到静态副本', async () => {
-  const kv = { SITE_KV: { async get() { return new Uint8Array([37, 80, 68, 70]).buffer; } } };
-  const hit = await pdfGet({ request: new Request('https://x/api/resume-pdf'), env: kv });
+  const kv = {
+    SITE_KV: { async get() { return new Uint8Array([37, 80, 68, 70]).buffer; } },
+    VERIFY_ACCESS_SECRET: 'signing-secret',
+    ALLOW_DEV_SECRETS: '1',
+  };
+  const { issuePdfTicket } = await import('../functions/lib/phone-privacy.js');
+  const req = new Request('https://x/api/resume-pdf');
+  const { token } = await issuePdfTicket(kv, req);
+  const hit = await pdfGet({ request: new Request('https://x/api/resume-pdf?ticket=' + encodeURIComponent(token)), env: kv });
   assert.equal(hit.status, 200);
   assert.equal(hit.headers.get('Content-Type'), 'application/pdf');
   assert.equal(hit.headers.get('X-Content-Source'), 'cloud');
   assert.ok(/filename\*=UTF-8''/.test(hit.headers.get('Content-Disposition')));
 
-  const empty = { SITE_KV: { async get() { return null; } } };
+  const empty = {
+    SITE_KV: { async get() { return null; } },
+    VERIFY_ACCESS_SECRET: 'signing-secret',
+    ALLOW_DEV_SECRETS: '1',
+  };
   const orig = globalThis.fetch;
   globalThis.fetch = async () => new Response(new Uint8Array([1, 2, 3]), { status: 200 });
   try {
-    const fb = await pdfGet({ request: new Request('https://x/api/resume-pdf'), env: empty });
+    const fbReq = new Request('https://x/api/resume-pdf');
+    const ticket2 = await issuePdfTicket(empty, fbReq);
+    const fb = await pdfGet({
+      request: new Request('https://x/api/resume-pdf?ticket=' + encodeURIComponent(ticket2.token)), env: empty,
+    });
     assert.equal(fb.status, 200);
     assert.equal(fb.headers.get('X-Content-Source'), 'fallback');
   } finally { globalThis.fetch = orig; }

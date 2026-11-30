@@ -124,6 +124,8 @@ for f in index.html resume.html jd.html company.html school.html 404.html \
          functions/lib/contributions.js functions/api/contributions.js \
          functions/lib/kb-sync.js functions/api/admin/kb.js \
          functions/lib/resume-inject.js functions/lib/resume-pdf.js functions/api/resume-pdf.js \
+         functions/lib/phone-privacy.js functions/lib/turnstile.js functions/api/reveal-phone.js \
+         css/phone-reveal.css js/phone-reveal.js \
          css/secure-access.css js/secure-access.js functions/api/secure-asset.js \
          functions/lib/secure-access.js functions/lib/secure-assets.js \
          css/noto-sans-sc.css fonts/noto-sans-sc-subset.woff2 \
