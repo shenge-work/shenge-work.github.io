@@ -29,12 +29,19 @@ export const ASSET_RATE_PER_MIN = 40;              // 单个授权每分钟最�
 export const RESOURCE_TYPES = Object.freeze({
   'school-verify': '学历核验',
   'company-material': '任职佐证材料',
+  'resume-material': '附加材料投递权限',
 });
+
+/* 自动投递附加材料的统一授权资源：一份申请批量解锁全部材料槽位。
+   与展示位的 company-material:* / school-verify:* 是不同授权，
+   批准「查看公司档案」不等于批准「随邮件投递材料」。 */
+export const DELIVERY_RESOURCE = 'resume-material:delivery';
 
 /* 审批邮件 / 审批页里的可读公司名（只用于展示，不参与鉴权） */
 const TARGET_LABELS = Object.freeze({
   comein: '进门财经', zhishu: '指数引力 / Lessie',
   fanggeek: '房极客', chowsang: '周生生', xinhua: '新华',
+  delivery: '自动投递',
 });
 
 const RESOURCE_RE = /^([a-z][a-z0-9-]{1,30}):([a-z0-9_-]{1,40})$/i;

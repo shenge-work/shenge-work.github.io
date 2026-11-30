@@ -50,14 +50,18 @@ try {
     status: 200, contentType: 'application/json',
     body: JSON.stringify({ ok: true, token: 'e2e-token', difficulty: 0, expiresAt: Date.now() + 600000 }),
   }));
-  await page.route('**/api/deliver-preview', (route) => route.fulfill({
-    status: 200, contentType: 'application/json',
-    body: JSON.stringify({
-      ok: true, html: '<p>邮件正文预览 E2E</p>', to: ['hr@company.com'],
-      subject: '陈培胜 · 简历', attachments: ['chen-peisheng-resume-2026.pdf'],
-      replyTo: 'you@company.com',
-    }),
-  }));
+  let lastPreviewPayload = null;
+  await page.route('**/api/deliver-preview', (route) => {
+    try { lastPreviewPayload = JSON.parse(route.request().postData() || '{}'); } catch (e) {}
+    return route.fulfill({
+      status: 200, contentType: 'application/json',
+      body: JSON.stringify({
+        ok: true, html: '<p>邮件正文预览 E2E</p>', to: ['hr@company.com'],
+        subject: '陈培胜 · 简历', attachments: ['chen-peisheng-resume-2026.pdf'],
+        replyTo: 'you@company.com',
+      }),
+    });
+  });
   let deliverMode = 'success';
   await page.route('**/api/deliver', (route) => {
     if (deliverMode === 'fallback') {
@@ -96,6 +100,28 @@ try {
   check('打印按钮 + openPrintPreview（print-preview.js 桥接）', st.printBtn && st.openPrintPreview === 'function');
   check('投递按钮 + 弹窗壳直出', st.deliverBtn && st.dlOverlay && st.dlpOverlay);
 
+  /* ── ③b 附加材料统一上锁 + 四家离职证明 ── */
+  const lock = await page.evaluate(() => {
+    const boxes = Array.from(document.querySelectorAll(
+      '#dlAttList input[type=checkbox], #dlLeavingList input[type=checkbox]'));
+    const state = document.querySelector('#dlSecureMount [data-sa-state]');
+    return {
+      mount: !!document.querySelector('#dlSecureMount[data-secure-access="resume-material:delivery"]'),
+      mode: (document.getElementById('dlSecureMount') || {}).getAttribute
+        ? document.getElementById('dlSecureMount').getAttribute('data-secure-mode') : '',
+      state: state ? state.getAttribute('data-sa-state') : '',
+      rows: document.querySelectorAll('#dlAttList .dl-att-row, #dlLeavingList .dl-att-row').length,
+      leaving: document.querySelectorAll('#dlLeavingList .dl-att-row').length,
+      defaultChecked: !!(document.getElementById('dlAttLeavingComein') || {}).checked,
+      allDisabled: boxes.length === 8 && boxes.every((b) => b.disabled),
+      pendingDisabled: !!(document.getElementById('dlAttLeavingChowsang') || {}).disabled,
+    };
+  });
+  check('统一加锁容器 + 8 个材料槽 / 4 家离职证明', lock.mount && lock.mode === 'delivery' &&
+    lock.state === 'locked' && lock.rows === 8 && lock.leaving === 4);
+  check('未授权时全部禁用，最近一家默认勾选、整理中永久禁用',
+    lock.allDisabled && lock.defaultChecked && lock.pendingDisabled);
+
   /* ── ④ 主题引导（?theme= 覆盖）── */
   await page.goto(NEW + '/resume.html?theme=noir', { waitUntil: 'load' });
   await page.waitForTimeout(600);
@@ -121,6 +147,9 @@ try {
     frameSrcdoc: (document.getElementById('dlpFrame').getAttribute('srcdoc') || '').slice(0, 40),
   }));
   check('预览弹窗打开 + 收件人/主题', pre.shown && pre.meta.includes('hr@company.com') && pre.meta.includes('简历'));
+  check('未授权时投递载荷不含任何加锁材料 / access',
+    !!lastPreviewPayload && Array.isArray(lastPreviewPayload.attachments) &&
+    lastPreviewPayload.attachments.length === 0 && !lastPreviewPayload.access);
   check('预览 iframe 渲染服务端正文', pre.frameSrcdoc.includes('邮件正文预览 E2E'));
   await page.click('#dlpSend');
   await page.waitForTimeout(900);

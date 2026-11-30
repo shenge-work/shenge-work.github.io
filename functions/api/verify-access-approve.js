@@ -14,6 +14,7 @@
 import { escapeHtml, formatBeijing } from '../lib/wall-notify.js';
 import { verifyApproval } from '../lib/verify-access-token.js';
 import { parseResource, resourceLabel, resourceTitle } from '../lib/secure-access.js';
+import { deliveryScopeLabels } from '../lib/deliver-content.js';
 
 const HEADERS = {
   'Content-Type': 'text/html; charset=utf-8',
@@ -46,10 +47,19 @@ function page(title, body) {
 }
 
 function detailTable(row, resource) {
+  /* 自动投递的批量申请：把本次覆盖的材料清单原样列给本人核对 */
+  let scopeText = '';
+  try {
+    const scope = JSON.parse(row.meta || '{}').deliveryScope;
+    if (Array.isArray(scope) && scope.length) {
+      scopeText = deliveryScopeLabels(scope).map((s, i) => (i + 1) + '. ' + s).join(' / ');
+    }
+  } catch (e) { /* 旧记录没有清单 */ }
   const pairs = [
     ['申请人', row.name],
     ['当前身份', row.identity],
     ['申请资源', resourceTitle(resource)],
+    ...(scopeText ? [['申请清单', scopeText]] : []),
     ['公司 / 机构', row.org || '—'],
     ['联系方式', row.contact || '—'],
     ['查看用途', row.purpose],
@@ -72,8 +82,11 @@ function detailTable(row, resource) {
 function statusPage(status, label) {
   const l = label || '学历核验';
   const isSchool = l === '学历核验';
-  const reveal = isSchool ? '验证码与二维码' : '材料';
-  const signed = isSchool ? '' : '材料链接带签名、5 分钟失效并自动续签，旧链接无法继续访问对象存储。';
+  const isDelivery = l === '附加材料投递权限';
+  const reveal = isSchool ? '验证码与二维码' : (isDelivery ? '附加材料的投递勾选' : '材料');
+  const signed = isSchool ? ''
+    : (isDelivery ? '授权仅对本次申请的设备有效，24 小时后自动过期。'
+      : '材料链接带签名、5 分钟失效并自动续签，旧链接无法继续访问对象存储。');
   if (status === 'approved') {
     return page('已批准 · ' + l, '<div class="kicker">VERIFY / APPROVED</div><h1>已批准解锁</h1>' +
       '<div class="done">申请人的页面会在几秒内自动显示' + reveal + '，无需刷新。授权仅对本次申请的设备有效，' +
@@ -133,7 +146,9 @@ export async function onRequestGet(context) {
 
   const action = new URL(request.url).pathname;
   const signedNote = label === '学历核验'
-    ? '' : '批准后下发的材料链接带服务端签名，5 分钟失效并自动续签。';
+    ? '' : (label === '附加材料投递权限'
+      ? '批准只解锁「随信投递」，原件仍保存在私有对象存储，不会出现在公开目录。'
+      : '批准后下发的材料链接带服务端签名，5 分钟失效并自动续签。');
   const body =
     '<div class="kicker">VERIFY / APPROVAL REQUEST</div><h1>' + escapeHtml(label) + ' · 访问审批</h1>' +
     '<p class="note">请核对下面信息与申请人自述是否一致，再决定是否解锁。批准会实时作用于对方打开的页面。' +

@@ -34,9 +34,10 @@ import { notifyAccessRequest } from '../lib/verify-access-notify.js';
 import { secretValue } from '../lib/secret.js';
 import { newRequestId, signApproval } from '../lib/verify-access-token.js';
 import {
-  approvalState, isValidResource, issueAssets, parseResource,
+  approvalState, DELIVERY_RESOURCE, isValidResource, issueAssets, parseResource,
   resourceLabel, resourceTitle,
 } from '../lib/secure-access.js';
+import { DELIVERY_SCOPE, deliveryScopeLabels } from '../lib/deliver-content.js';
 
 const JSON_HEADERS = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
 
@@ -338,6 +339,20 @@ export async function onRequestPost(context) {
     resource = candidate;
   }
 
+  /* 自动投递的附加材料：一份申请批量覆盖材料清单（服务端按注册表定范围，
+     前端传的 scope 只能收窄、不能凭空造材料）。范围写进审批记录，
+     /api/deliver 会核对本次勾选是否落在批准范围内。 */
+  const isDelivery = resource === DELIVERY_RESOURCE;
+  let deliveryScope = [];
+  let scopeLabels = [];
+  if (isDelivery) {
+    const raw = Array.isArray(body.scope) ? body.scope : [];
+    const picked = raw.map((k) => String(k == null ? '' : k).trim())
+      .filter((k) => DELIVERY_SCOPE.indexOf(k) >= 0);
+    deliveryScope = picked.length ? DELIVERY_SCOPE.filter((k) => picked.indexOf(k) >= 0) : DELIVERY_SCOPE.slice();
+    scopeLabels = deliveryScopeLabels(deliveryScope);
+  }
+
   const item = {
     name, identity: IDENTITY[identity], org, contact,
     purpose: PURPOSE[purpose], reason, created_at: now,
@@ -350,6 +365,7 @@ export async function onRequestPost(context) {
     device: deviceText(body.device),
     deviceId: clean(request.headers.get('X-Device-Id'), 64),
   };
+  if (isDelivery) meta.deliveryScope = deliveryScope;
 
   let approval = null;
   if (env.DB) {
@@ -381,6 +397,8 @@ export async function onRequestPost(context) {
   const sent = await notifyAccessRequest(env, item, meta, approval, {
     label: resourceLabel(resource),
     resourceTitle: resourceTitle(resource),
+    scopeLabels,
+    isDelivery,
   });
   if (!sent.ok) console.warn('[verify-access] 邮件通知未送达：' + sent.reason);
 

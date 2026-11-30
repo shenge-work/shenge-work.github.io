@@ -33,6 +33,12 @@
   var POLL_MAX = 360;                 // 最多等 30 分钟
   var APPROVAL_TTL_MS = 24 * 3600 * 1000;
   var DEFAULT_REFRESH_SEC = 120;
+  var DEFAULT_MODAL_LEAD = '请说明你的身份与查看用途。信息会连同申请时间、设备与浏览器信息邮件发送给本人；' +
+    '核实身份并批准后，本页会自动解锁，无需刷新。授权仅对当前设备有效，24 小时后自动过期，' +
+    '材料链接带签名且 5 分钟失效，到期需重新申请。';
+  var DELIVERY_MODAL_LEAD = '这些附加材料含身份与任职隐私，默认全部加锁。请说明你的身份与用途：' +
+    '本人邮件核实并批准后，本页会一次性解锁上方全部材料的「随信投递」权限，无需刷新。' +
+    '授权仅对当前设备有效，24 小时后自动过期。';
 
   var instances = new Map();
   var modal = null;
@@ -125,6 +131,17 @@
       var raw = JSON.parse(el.getAttribute('data-secure-items') || '[]');
       if (Object.prototype.toString.call(raw) === '[object Array]') this.items = raw;
     } catch (e) {}
+    /* mode = 'delivery'：批准后不渲染材料图片，只把「已获投递授权」状态交给业务页面。
+       用于简历自动投递弹窗——那里要的是投递权限，不是在线查看原件。 */
+    this.mode = el.getAttribute('data-secure-mode') || 'view';
+    this.scope = [];
+    try {
+      var rawScope = JSON.parse(el.getAttribute('data-secure-scope') || '[]');
+      if (Object.prototype.toString.call(rawScope) === '[object Array]') {
+        this.scope = rawScope.map(function (s) { return String(s == null ? '' : s).trim(); })
+          .filter(Boolean).slice(0, 16);
+      }
+    } catch (e) {}
     this.pollTimer = null;
     this.refreshTimer = null;
     this.pollTick = 0;
@@ -164,6 +181,23 @@
     }).join('') + '</ul>';
   };
 
+  /* 授权态变化通知：业务页面（自动投递弹窗）据此启用 / 禁用材料勾选框。
+     只回传申请 ID 与设备，绝不把签名 URL 或原件内容放进事件。 */
+  Instance.prototype.emit = function (approved) {
+    var u = approved ? this.readUnlock() : null;
+    try {
+      document.dispatchEvent(new CustomEvent('secure-access:change', {
+        detail: {
+          resource: this.resource,
+          approved: !!approved,
+          id: (u && u.id) || '',
+          device: (u && u.device) || '',
+          expiresAt: (u && u.expiresAt) || 0,
+        },
+      }));
+    } catch (e) {}
+  };
+
   Instance.prototype.renderLocked = function (message, kind) {
     this.clearTimers();
     this.lastAssets = [];
@@ -173,6 +207,14 @@
       : this.lead;
     var extra = message
       ? '<p class="sa-notice is-' + esc(kind || 'info') + '">' + esc(message) + '</p>' : '';
+    var delivery = this.mode === 'delivery';
+    var applyText = disabled ? '材料整理中 · 暂不可申请'
+      : (delivery ? '批量申请投递权限 →' : '申请查看权限 →');
+    var footNote = delivery
+      ? '一次申请覆盖上方全部材料，无需逐项提交；本人邮件核实并批准后才可随信投递。' +
+        '授权仅对当前设备有效，批准后 24 小时自动过期，原件始终留在私有存储。'
+      : '申请需填写身份与用途，由本人邮件核实后批准；' +
+        '授权仅对当前设备有效，批准后 24 小时自动过期。材料链接带签名、5 分钟失效并自动续签。';
     this.el.innerHTML =
       '<div class="sa-box" data-sa-state="locked">' +
         '<div class="sa-head"><span class="sa-kicker">SECURE / LOCKED</span>' +
@@ -182,26 +224,46 @@
         extra +
         '<p class="sa-lead">' + esc(note) + '</p>' +
         '<button class="sa-apply" type="button" data-secure-apply' + (disabled ? ' disabled' : '') + '>' +
-          (disabled ? '材料整理中 · 暂不可申请' : '申请查看权限 →') + '</button>' +
-        '<p class="sa-foot-note">申请需填写身份与用途，由本人邮件核实后批准；' +
-          '授权仅对当前设备有效，批准后 24 小时自动过期。材料链接带签名、5 分钟失效并自动续签。</p>' +
+          applyText + '</button>' +
+        '<p class="sa-foot-note">' + footNote + '</p>' +
       '</div>';
+    this.emit(false);
   };
 
   Instance.prototype.renderWaiting = function (text) {
+    var fallback = this.mode === 'delivery'
+      ? '批量申请已提交，等待本人核实身份并批准。请留在此页，批准后附加材料会自动解锁，无需刷新。'
+      : '申请已提交，等待本人核实身份并批准。请留在此页，批准后会自动解锁，无需刷新。';
     this.el.innerHTML =
       '<div class="sa-box" data-sa-state="waiting">' +
         '<div class="sa-head"><span class="sa-kicker">SECURE / PENDING</span>' +
           '<span class="sa-lock-chip is-wait">WAIT</span></div>' +
         '<h4 class="sa-title">' + esc(this.title) + '</h4>' +
         this.itemsHtml() +
-        '<p class="sa-lead">' + esc(text || '申请已提交，等待本人核实身份并批准。请留在此页，批准后会自动解锁，无需刷新。') + '</p>' +
+        '<p class="sa-lead">' + esc(text || fallback) + '</p>' +
         '<p class="sa-foot-note">离开本页后再回来会自动续上等待结果。</p>' +
       '</div>';
   };
 
+  /* 投递模式：批准后不展示原件，只把「可投递」状态交给业务页面 */
+  Instance.prototype.renderGrant = function (info) {
+    var until = info && info.expiresAt ? formatTime(info.expiresAt) : '24 小时后';
+    this.lastAssets = [];
+    this.el.innerHTML =
+      '<div class="sa-box" data-sa-state="approved">' +
+        '<div class="sa-head"><span class="sa-kicker">SECURE / APPROVED</span>' +
+          '<span class="sa-lock-chip is-open">OPEN</span></div>' +
+        '<h4 class="sa-title">' + esc(this.title) + ' · 已解锁</h4>' +
+        '<p class="sa-flag">✓ 已获本人批准 · 本次批量申请覆盖全部附加材料 · 现在可勾选随信投递</p>' +
+        '<p class="sa-foot-note">授权仅对当前设备有效，有效期至 ' + esc(until) +
+          '；到期后需重新申请。原件始终保存在私有存储，不会出现在公开目录。</p>' +
+      '</div>';
+    this.emit(true);
+  };
+
   /* 批准后：只把服务端刚签发的 URL 放进 img.src，不缓存、不落盘 */
   Instance.prototype.renderApproved = function (assets, info) {
+    if (this.mode === 'delivery') { this.renderGrant(info); return; }
     var self = this;
     this.lastAssets = assets || [];
     var until = info && info.expiresAt ? formatTime(info.expiresAt) : '24 小时后';
@@ -357,6 +419,7 @@
     this.pollTick = 0;
     writeJSON(this.pendingKey(), { id: id, base: base, startedAt: Date.now() });
     this.renderWaiting();
+    this.emit(false);
     if (this.pollTimer) clearTimeout(this.pollTimer);
     this.pollTimer = setTimeout(function () { self.pollOnce(); }, 1200);
   };
@@ -386,9 +449,10 @@
       '<button class="sa-modal-close" type="button" data-sa-modal-close aria-label="关闭弹窗">×</button>' +
       '<p class="sa-modal-kicker">SECURE / ACCESS REQUEST</p>' +
       '<h3 class="sa-modal-title" id="saModalTitle">申请查看加密材料</h3>' +
-      '<p class="sa-modal-lead">请说明你的身份与查看用途。信息会连同申请时间、设备与浏览器信息邮件发送给本人；' +
-        '核实身份并批准后，本页会自动解锁，无需刷新。授权仅对当前设备有效，24 小时后自动过期，' +
-        '材料链接带签名且 5 分钟失效，到期需重新申请。</p>' +
+      '<p class="sa-modal-lead" data-sa-modal-lead>' + DEFAULT_MODAL_LEAD + '</p>' +
+      '<div class="sa-scope" data-sa-scope hidden>' +
+        '<b>BATCH / 本次批量申请覆盖</b><ul data-sa-scope-list></ul>' +
+        '<small>一次提交、一次审批即可解锁以上全部材料，无需逐项申请。</small></div>' +
       '<form class="sa-form" data-sa-form novalidate>' +
         '<label class="sa-field"><span>你的姓名 / 称呼 <em>必填</em></span>' +
           '<input type="text" name="name" maxlength="40" autocomplete="name" placeholder="例如：张三"></label>' +
@@ -443,8 +507,28 @@
     if (done) done.hidden = true;
     if (err) { err.hidden = true; err.textContent = ''; }
     if (btn) { btn.disabled = false; btn.textContent = '提交申请 →'; }
+    /* 批量申请：把本容器登记的材料清单列给申请人，随申请一起提交给本人审批 */
+    var delivery = inst.mode === 'delivery';
+    var scope = el.querySelector('[data-sa-scope]');
+    var scopeList = el.querySelector('[data-sa-scope-list]');
+    if (scope && scopeList) {
+      if (delivery && inst.items.length) {
+        scopeList.innerHTML = inst.items.map(function (it) {
+          return '<li>' + esc(it.label || '材料') +
+            (it.status === 'pending' ? '<em>整理中 · 暂不可投递</em>' : '') + '</li>';
+        }).join('');
+        scope.hidden = false;
+      } else {
+        scope.hidden = true;
+        scopeList.innerHTML = '';
+      }
+    }
+    var lead = el.querySelector('[data-sa-modal-lead]');
+    if (lead) lead.textContent = delivery ? DELIVERY_MODAL_LEAD : DEFAULT_MODAL_LEAD;
     var title = el.querySelector('#saModalTitle');
-    if (title) title.textContent = '申请查看' + (inst.title || '加密材料');
+    if (title) title.textContent = delivery
+      ? '批量申请附加材料投递权限'
+      : '申请查看' + (inst.title || '加密材料');
     lastFocused = document.activeElement;
     el.hidden = false;
     document.body.classList.add('sa-modal-open');
@@ -495,7 +579,7 @@
       contact: String(form.elements.contact.value || '').trim(),
       purpose: form.elements.purpose.value,
       reason: reason, consent: true,
-      device: deviceInfo(), origin: location.href
+      scope: inst.scope, device: deviceInfo(), origin: location.href
     };
     if (btn) { btn.disabled = true; btn.textContent = '提交中…'; }
     var headers = { 'Content-Type': 'application/json', 'Accept': 'application/json' };
@@ -617,12 +701,36 @@
     });
   }
 
+  /* 按资源找实例（同一页面可能挂了多个加锁容器） */
+  function byResource(resource) {
+    var found = null;
+    instances.forEach(function (inst) {
+      if (!found && inst.resource === resource) found = inst;
+    });
+    return found;
+  }
+
   window.SecureAccess = {
     mountAll: mountAll,
     mount: function (el) { mountAll(el && el.parentElement ? el.parentElement : document); },
     refresh: function (el) {
       var inst = instances.get(el);
       if (inst) inst.refresh();
+    },
+    /* 业务页面据此判断是否可以放行附带材料；授权过期 / 换设备自动返回 null */
+    getGrant: function (resource) {
+      var inst = byResource(resource);
+      if (!inst) return null;
+      var u = inst.readUnlock();
+      if (!u) return null;
+      return { id: u.id, device: u.device || '', expiresAt: u.expiresAt || 0, resource: inst.resource };
+    },
+    /* 供业务页面把用户直接带到统一申请入口 */
+    apply: function (resource) {
+      var inst = byResource(resource);
+      if (!inst) return false;
+      openModal(inst);
+      return true;
     }
   };
 

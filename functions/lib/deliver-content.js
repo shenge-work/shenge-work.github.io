@@ -16,13 +16,42 @@ export const RESUME_PRIMARY = 'https://chenpeisheng.cn/resume.html';
 export const RESUME_BACKUP = 'https://shenge-work.pages.dev/resume.html';
 export const HOMEPAGE = 'https://chenpeisheng.cn';
 
-/* 勾选框 → 附件元信息。文件未提供时 fetch 会 404，后端跳过并在正文标注「待补充」。 */
+/* 勾选框 → 附件元信息。两种来源：
+   · path    —— 本站 /assets/resume/certificates/ 下的占位证书（尚未提供文件）；
+   · assetId —— 私有对象存储里的原件（4 家离职证明），只能由服务端经 readAsset 读取。
+   全部槽位默认加锁：必须持 resume-material:delivery 的有效批准记录才能投递，
+   见 functions/lib/delivery-access.js。文件取不到时正文标注「待补充」。 */
 export const CERT_SLOTS = {
-  idCard: { label: '身份证复印件', filename: '身份证复印件.pdf', path: '/assets/resume/certificates/id-card.pdf' },
-  diploma: { label: '学历证书', filename: '学历证书.pdf', path: '/assets/resume/certificates/diploma.pdf' },
-  degree: { label: '学位证书', filename: '学位证书.pdf', path: '/assets/resume/certificates/degree.pdf' },
-  other: { label: '其他相关资质证书', filename: '其他相关资质证书.pdf', path: '/assets/resume/certificates/other-qualifications.pdf' },
+  idCard: { label: '身份证复印件', filename: '身份证复印件.pdf', ext: '.pdf', path: '/assets/resume/certificates/id-card.pdf' },
+  diploma: { label: '学历证书', filename: '学历证书.pdf', ext: '.pdf', path: '/assets/resume/certificates/diploma.pdf' },
+  degree: { label: '学位证书', filename: '学位证书.pdf', ext: '.pdf', path: '/assets/resume/certificates/degree.pdf' },
+  other: { label: '其他相关资质证书', filename: '其他相关资质证书.pdf', ext: '.pdf', path: '/assets/resume/certificates/other-qualifications.pdf' },
+  leavingComein: {
+    label: '离职证明 · 进门财经', filename: '离职证明_进门财经.jpg', ext: '.jpg',
+    assetId: 'leaving-comein', status: 'available', issuer: '深圳进门财经科技股份有限公司', date: '2026-07-16',
+  },
+  leavingZhishu: {
+    label: '离职证明 · 指数引力', filename: '离职证明_指数引力.jpg', ext: '.jpg',
+    assetId: 'leaving-zhishu', status: 'available', issuer: '深圳指数引力科技有限公司', date: '2025-11-18',
+  },
+  leavingFanggeek: {
+    label: '离职证明 · 房极客', filename: '离职证明_房极客.jpg', ext: '.jpg',
+    assetId: 'leaving-fanggeek', status: 'available', issuer: '深圳市房极客网络科技有限公司', date: '2024-01-11',
+  },
+  leavingChowsang: {
+    label: '离职证明 · 周生生', filename: '离职证明_周生生.jpg', ext: '.jpg',
+    assetId: 'leaving-chowsang', status: 'pending', issuer: '周生生（中国）商业有限公司', date: '',
+  },
 };
+/* 四家离职证明：默认只提供最近一家，其余可按需勾选多家 */
+export const LEAVING_SLOT_KEYS = ['leavingComein', 'leavingZhishu', 'leavingFanggeek', 'leavingChowsang'];
+export const DEFAULT_LEAVING_KEY = 'leavingComein';
+/* 一次批量申请覆盖的全部材料（服务端写入审批记录，供投递闸门核对） */
+export const DELIVERY_SCOPE = Object.keys(CERT_SLOTS);
+export function deliveryScopeLabels(keys = DELIVERY_SCOPE) {
+  return keys.filter((k) => Object.prototype.hasOwnProperty.call(CERT_SLOTS, k))
+    .map((k) => CERT_SLOTS[k].label);
+}
 export const RESUME_PDF_PATH = '/assets/resume/chen-peisheng-resume-2026.pdf';
 export const RESUME_PDF_NAME = '陈培胜-简历-2026.pdf';
 

@@ -41,6 +41,20 @@ export const MATERIALS = Object.freeze({
     { id: 'leaving-chowsang', label: '离职证明', issuer: '周生生（中国）商业有限公司',
       date: '', contentType: 'image/jpeg', status: 'pending' },
   ],
+  /* 自动投递的「附加材料」统一授权资源：一份申请覆盖全部材料（批量）。
+     这里登记的是确有原件的私有材料（4 家离职证明），其它证书槽位由
+     functions/lib/deliver-content.js 的 CERT_SLOTS 定义；
+     两种资源共用同一批 assetId，读取都走本文件唯一的私有存储出口。 */
+  'resume-material:delivery': [
+    { id: 'leaving-comein', label: '离职证明 · 进门财经', issuer: '深圳进门财经科技股份有限公司',
+      date: '2026-07-16', contentType: 'image/jpeg', status: 'available' },
+    { id: 'leaving-zhishu', label: '离职证明 · 指数引力', issuer: '深圳指数引力科技有限公司',
+      date: '2025-11-18', contentType: 'image/jpeg', status: 'available' },
+    { id: 'leaving-fanggeek', label: '离职证明 · 房极客', issuer: '深圳市房极客网络科技有限公司',
+      date: '2024-01-11', contentType: 'image/jpeg', status: 'available' },
+    { id: 'leaving-chowsang', label: '离职证明 · 周生生', issuer: '周生生（中国）商业有限公司',
+      date: '', contentType: 'image/jpeg', status: 'pending' },
+  ],
 });
 
 export function listMaterials(resource) {

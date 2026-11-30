@@ -4,16 +4,47 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { onRequestPost, onRequestOptions } from '../functions/api/deliver.js';
+import { onRequestPost, onRequestOptions, parseDelivery } from '../functions/api/deliver.js';
+import { checkDeliveryGrant, needsDeliveryGrant } from '../functions/lib/delivery-access.js';
 import { issueProof } from '../functions/lib/guard.js';
 import { onRequestPost as previewPost, onRequestOptions as previewOpt } from '../functions/api/deliver-preview.js';
 import {
   buildDeliveryEmail, buildSubject, greetingOf, resumeDigest,
   defaultZipName, roleFromJd, CERT_SLOTS, RESUME_PDF_NAME,
+  DELIVERY_SCOPE, LEAVING_SLOT_KEYS, DEFAULT_LEAVING_KEY,
 } from '../functions/lib/deliver-content.js';
+import { DELIVERY_RESOURCE } from '../functions/lib/secure-access.js';
 
 const ORIGIN = 'http://127.0.0.1:8877';
 const PDF_BYTES = new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x37]); // %PDF-1.7
+
+/* 附加材料默认加锁：测试环境里预置一条「已批准的批量申请」记录，
+   模拟真实页面走完 /api/verify-access 审批后拿到的授权 ID。 */
+const GRANT_ID = 'ab'.repeat(16);
+function grantRow(overrides = {}) {
+  return Object.assign({
+    status: 'approved',
+    school_id: DELIVERY_RESOURCE,
+    approved_at: Date.now(),
+    meta: JSON.stringify({ deviceId: '', deliveryScope: DELIVERY_SCOPE }),
+  }, overrides);
+}
+function fakeDb(row = grantRow()) {
+  return {
+    prepare(sql) {
+      return {
+        bind() {
+          return {
+            all: async () => ({ results: [] }),
+            /* verify_access_requests 查授权；rate_limits 一律返回未超限的计数 */
+            first: async () => (sql.includes('verify_access_requests') ? row : { count: 1 }),
+            run: async () => ({ success: true }),
+          };
+        },
+      };
+    },
+  };
+}
 
 function envOf(extra = {}) {
   return Object.assign({
@@ -22,6 +53,7 @@ function envOf(extra = {}) {
     RESEND_FROM: 'Portfolio Resume <onboarding@resend.dev>',
     ALLOWED_ORIGINS: ORIGIN,
     SITE_KV: null,
+    DB: fakeDb(),
   }, extra);
 }
 
@@ -59,7 +91,8 @@ async function proofOf(env) {
 }
 async function withProof(body, env) {
   if (body && Object.prototype.hasOwnProperty.call(body, 'verify')) return body;
-  return Object.assign({}, body, { verify: await proofOf(env) });
+  /* 正常页面在获批量授权后，会把 access:{id} 与 X-Device-Id 一起带上 */
+  return Object.assign({ access: { id: GRANT_ID } }, body, { verify: await proofOf(env) });
 }
 
 async function post(body, env = envOf(), headers = {}) {
@@ -529,6 +562,123 @@ test('JD 与附言的换行穿过接口层仍保留（邮件里分段，不被�
     assert.match(html, /岗位名称：AI Agent 工程师<br>岗位职责：<br>1\. 负责 Agent 应用开发/);
     assert.match(html, /第一行<br>第二行/);
     assert.match(net.calls.resend.body.text, /岗位名称：AI Agent 工程师\n岗位职责：/);
+  } finally {
+    net.restore();
+  }
+});
+
+/* ── 附加材料统一授权 + 四家离职证明 ───────────────────────────── */
+
+test('四家离职证明槽位齐备，默认只提供最近一家，扩展名按原件类型', () => {
+  assert.deepEqual(LEAVING_SLOT_KEYS,
+    ['leavingComein', 'leavingZhishu', 'leavingFanggeek', 'leavingChowsang']);
+  assert.equal(DEFAULT_LEAVING_KEY, 'leavingComein');
+  assert.equal(CERT_SLOTS.leavingComein.assetId, 'leaving-comein');
+  assert.equal(CERT_SLOTS.leavingChowsang.status, 'pending');
+  assert.equal(CERT_SLOTS.leavingComein.ext, '.jpg');
+  assert.equal(CERT_SLOTS.idCard.ext, '.pdf');
+  assert.equal(DELIVERY_SCOPE.length, 8);
+  const parsed = parseDelivery({
+    to: 'hr@example.com',
+    attachments: ['leavingComein'],
+    fileNames: { leavingComein: '自定义文件名' },
+  });
+  assert.equal(parsed.d.certs[0], 'leavingComein');
+  assert.equal(parsed.d.fileNames.leavingComein, '自定义文件名.jpg');
+  assert.equal(needsDeliveryGrant(parsed.d), true);
+  assert.equal(needsDeliveryGrant({ certs: [] }), false);
+});
+
+test('未申请权限勾选附加材料：投递与预览都 403，且不触达 Resend', async () => {
+  const net = mockNet();
+  try {
+    const body = { ...BASE, attachments: ['idCard'], access: null };
+    const res = await post(body);
+    assert.equal(res.status, 403);
+    assert.match((await res.json()).message, /批量申请/);
+    const pv = await preview(body);
+    assert.equal(pv.status, 403);
+    assert.equal((await pv.json()).error, 'materials_locked');
+    assert.equal(net.calls.resend, null);
+  } finally {
+    net.restore();
+  }
+});
+
+test('授权记录不合规一律 fail-closed（伪造 / 未批准 / 过期 / 换设备 / 错资源 / 超范围 / 无 D1）', async () => {
+  const net = mockNet();
+  try {
+    const bad = [
+      ['记录不存在', envOf({ DB: fakeDb(null) })],
+      ['未绑定 D1', envOf({ DB: null })],
+      ['尚未批准', envOf({ DB: fakeDb(grantRow({ status: 'pending' })) })],
+      ['已拒绝', envOf({ DB: fakeDb(grantRow({ status: 'rejected' })) })],
+      ['授权过期', envOf({ DB: fakeDb(grantRow({ approved_at: Date.now() - 25 * 3600 * 1000 })) })],
+      ['资源不符', envOf({ DB: fakeDb(grantRow({ school_id: 'company-material:comein' })) })],
+      ['设备不符', envOf({ DB: fakeDb(grantRow({ meta: JSON.stringify({ deviceId: 'dev-a', deliveryScope: DELIVERY_SCOPE }) })) })],
+      ['超出批量范围', envOf({ DB: fakeDb(grantRow({ meta: JSON.stringify({ deliveryScope: ['diploma'] }) })) })],
+    ];
+    for (const [name, env] of bad) {
+      const res = await post({ ...BASE, attachments: ['idCard'] }, env);
+      assert.equal(res.status, 403, name + ' 应被拒绝');
+      assert.equal((await res.json()).error, 'materials_locked', name);
+    }
+    const forged = await post({ ...BASE, attachments: ['idCard'], access: { id: 'not-a-hex' } });
+    assert.equal(forged.status, 403);
+    assert.equal(net.calls.resend, null, '任何一次拒绝都不能触达 Resend');
+  } finally {
+    net.restore();
+  }
+});
+
+test('设备一致的批准记录才放行，且预览与实发一致', async () => {
+  const net = mockNet();
+  const env = envOf({ DB: fakeDb(grantRow({
+    meta: JSON.stringify({ deviceId: 'dev-0001', deliveryScope: DELIVERY_SCOPE }),
+  })) });
+  try {
+    const res = await post({ ...BASE, attachments: ['idCard'] }, env, { 'X-Device-Id': 'dev-0001' });
+    assert.equal(res.status, 201);
+    const grant = await checkDeliveryGrant(
+      env,
+      new Request(ORIGIN, { headers: { 'X-Device-Id': 'dev-0001' } }),
+      { id: GRANT_ID },
+      ['idCard'],
+    );
+    assert.equal(grant.ok, true);
+    assert.ok(grant.expiresAt > Date.now());
+  } finally {
+    net.restore();
+  }
+});
+
+test('离职证明原件从私有存储读取；未归档的周生生证明标注待补充', async () => {
+  const jpg = new Uint8Array([0xFF, 0xD8, 0xFF, 0xD9]);
+  const kv = {
+    async get(k, opts) {
+      if (k === 'secure-asset:leaving-comein') {
+        return opts && opts.type === 'arrayBuffer' ? jpg.buffer : jpg;
+      }
+      if (k === 'secure-asset-meta:leaving-comein') {
+        return JSON.stringify({ contentType: 'image/jpeg', backend: 'kv' });
+      }
+      return null;
+    },
+    async put() {},
+  };
+  const net = mockNet(['/assets/resume/chen-peisheng-resume-2026.pdf']);
+  try {
+    const res = await post({
+      ...BASE,
+      attachments: ['leavingComein', 'leavingChowsang'],
+      fileOrder: ['leavingComein', 'leavingChowsang'],
+    }, envOf({ SITE_KV: kv }));
+    assert.equal(res.status, 201);
+    const sent = net.calls.resend.body;
+    assert.deepEqual(sent.attachments.map((a) => a.filename),
+      [RESUME_PDF_NAME, '离职证明_进门财经.jpg']);
+    assert.equal(Buffer.from(sent.attachments[1].content, 'base64').toString('hex'), 'ffd8ffd9');
+    assert.match(sent.html, /离职证明 · 周生生.*待补充/);
   } finally {
     net.restore();
   }

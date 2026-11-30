@@ -179,6 +179,9 @@ git push                      # 主链路：Cloudflare Pages 自动构建
 | 站长回复 | `/admin` → 留言审核 → 回复 | 访客端 60 秒内出现「站长回复了你」 |
 | 加载更早 | 本设备超过 20 条时点「加载更早的留言」 | 每次追加 20 条（单设备上限 20 条，旧的自淘汰） |
 | 投递预览 | `resume.html` → 自动投递 → 先点「预览」 | 预览内容与实际发出的邮件一致 |
+| 附加材料加锁 | 打开自动投递弹窗 | LOCK 态、8 个勾选框全禁用、最近一家离职证明默认勾选；带附加材料的投递载荷不含材料 key |
+| 批量申请 | 点「批量申请投递权限」→ 填身份 / 用途 / 理由 | 弹窗列出 8 项材料；本人收到含审批链接与材料清单的邮件 |
+| 批准后投递 | 本人点邮件链接批准 → 页面自动 OPEN → 勾选材料 | 载荷带 `access.id`，服务端复核通过后随信附上已归档材料 |
 | 投递发信 | 填收件人提交 | 收件人收到带 PDF / 证书附件的邮件（未验证域名时仅账号邮箱可收） |
 | 多收件人 | 收件人填 `a@x.com, b@y.com` | 一封邮件同时到达两人（最多 3 个） |
 | 兜底 | 未配置 key / 域名未验证时提交 | 弹窗底部出现「用邮箱客户端发送」mailto，收件人已填好 |
@@ -228,6 +231,65 @@ curl -X DELETE https://chenpeisheng.cn/api/wall \
 **转发出去的邮件长什么样**：主题「陈培胜 · AI Agent 工程师 · 在线简历（某某 转发）」，正文为纸感卡片：开头说明「无需下载附件，点按钮看完整简历」+ 转发人/回复地址/收件人 + 附言块（若有）+ 两个按钮（主/备线路在线简历）+ 页脚。访客填了自己的邮箱时，Reply-To 即该邮箱——收件人直接回复就能联系到转发人。
 
 **站长要不要收到副本**：默认完全不经手。需要备案时配 `DELIVER_BCC`，每封转发都会密送一份给你。
+
+## 附加材料统一授权 + 四家离职证明（2026-12-01）
+
+> **背景**：投递弹窗里的附加材料勾选框原先完全开放，而同一批材料在展示位都是加锁的——
+> 4 家公司的离职证明走 `company-material:*`（`js/secure-access.js`），学历核验走
+> `school-verify:*`。等于「看一眼要审批，随邮件发给别人反而不拦」。本次把投递线
+> 收敛到**同一套申请 / 邮件审批入口**，并补上四家离职证明。
+
+### 授权模型
+
+| 资源 | 批准的能力 | 用途 |
+|---|---|---|
+| `school-verify:xinhua` | 查看学历验证码 / 二维码 | 学校档案页 |
+| `company-material:<公司 id>` | 在本页查看该公司的任职佐证 | 公司档案页 / 抽屉 |
+| **`resume-material:delivery`** | **批量随邮件投递全部附加材料** | 简历自动投递弹窗 |
+
+三者互不代替：批准「查看公司档案」不等于批准「把证明发给别人」。共用的仍是
+`/api/verify-access`（POST 申请、GET 轮询）、`/api/verify-access-approve`（邮件签名审批）、
+`js/secure-access.js`（锁定 / 等待 / 批准三态 + 设备绑定 + 24 小时过期）。
+
+- **批量**：`data-secure-scope` 列出 8 个材料槽位，一次申请一次审批覆盖全部；
+  服务端把范围写入 `verify_access_requests.meta.deliveryScope`，审批邮件与审批页都会
+  列出「本次批量申请覆盖的材料（共 8 项）」。`body.scope` 只能收窄、不能凭空造材料。
+- **服务端 fail-closed**：`/api/deliver` 与 `/api/deliver-preview` 共用
+  `functions/lib/delivery-access.js`。只要勾选了任一附加材料，就必须带
+  `access:{id}`（批准记录 ID）与 `X-Device-Id` 请求头；查不到记录、未批准 / 已拒绝 /
+  过期 / 换设备 / 资源不符 / 超出批量范围 / 未绑定 D1 一律 **403 `materials_locked`**，
+  绝不静默降级成「只发 PDF」。前端禁用勾选框只是体验层。
+- **前端状态**：`js/secure-access.js` 新增 `delivery` 模式——批准后不渲染原件图片，
+  只广播 `secure-access:change`；投递弹窗据此把 LOCK 切成 OPEN 并启用勾选框。
+  未获授权时 `dlPayload()` 连材料 key 都不上报，普通「只投简历 PDF」流程完全不受影响。
+  `mailto` 兜底同样不列出未授权材料。
+
+### 材料槽位（`functions/lib/deliver-content.js` 的 `CERT_SLOTS`）
+
+| 分组 | key | 显示名 | 来源 | 状态 |
+|---|---|---|---|---|
+| 证件 | `idCard` / `diploma` / `degree` / `other` | 身份证 / 学历 / 学位 / 其他资质 | 公开目录占位 PDF | 文件待提供，缺则正文标「待补充」 |
+| 离职证明 | `leavingComein` | 进门财经（2026-07-16） | 私有 KV `leaving-comein` | 已归档 · **默认勾选** |
+| 离职证明 | `leavingZhishu` | 指数引力（2025-11-18） | 私有 KV `leaving-zhishu` | 已归档 · 可勾选 |
+| 离职证明 | `leavingFanggeek` | 房极客（2024-01-11） | 私有 KV `leaving-fanggeek` | 已归档 · 可勾选 |
+| 离职证明 | `leavingChowsang` | 周生生 | 私有 KV `leaving-chowsang` | 整理中 · 永久禁用 |
+
+离职证明原件**只在私有对象存储**（`functions/lib/secure-assets.js` 的 `readAsset`），
+不进公开静态目录、不生成前端可访问的裸地址；默认扩展名 `.jpg`，其余证书 `.pdf`。
+默认只提供最近一家（进门财经），其余可按需要勾选多家；ZIP 打包只装已备好的文件。
+
+### 运维
+
+- **无需新增环境变量 / 无需建表**：沿用现有 `DB`（D1）、`SITE_KV`、
+  `VERIFY_ACCESS_SECRET`、`RESEND_API_KEY`；新资源只在代码注册表里加了一项。
+- 生产若未绑定 `DB`，附加材料会直接 403 `grant_unavailable`（这是刻意的 fail-closed，
+  不要用代码兜底放行）；纯 PDF 投递仍正常。
+- 本地联调：`node scripts/dev-api-server.mjs`（8877）可完整走
+  「申请 → 邮件里的审批链接 → 批准 → 复选材料 → 投递」；配
+  `SECURE_ASSET_LOCAL_DIR` 可让离职证明原件也走本地模拟 KV。
+- 回归：`node --test tests/deliver.test.mjs tests/delivery-access-flow.test.mjs
+  tests/verify-access.test.mjs tests/secure-access.test.mjs`；浏览器验收脚本见
+  `.temp/verify-delivery-lock.mjs`（临时产物，不入库）。
 
 ## 容量与安全
 

@@ -3,6 +3,27 @@
 本仓库按日期记录变更（未打语义化版本 tag）。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)；
 更早的历史见 `git log`。
 
+## 2026-12-01
+
+### 安全 / 新增
+- **自动投递附加材料收敛到统一上锁入口**：投递弹窗里原先开放的勾选框与公司档案 /
+  学历核验共用同一套 `js/secure-access.js` + `/api/verify-access` 申请审批链路，
+  新资源 `resume-material:delivery` 支持**一次批量申请覆盖全部 8 项材料**。
+  `js/secure-access.js` 增加 `delivery` 模式（批准后只广播 `secure-access:change`、
+  不渲染原件）、`getGrant()` / `apply()` 对外 API；组件版本串统一 bump 到 `20261201a`。
+- **服务端 fail-closed 闸门**（`functions/lib/delivery-access.js`）：`/api/deliver` 与
+  `/api/deliver-preview` 在勾选任一附加材料时，必须带批准记录 `access:{id}` 与
+  `X-Device-Id`；未批准 / 过期 / 换设备 / 资源不符 / 超范围 / 未绑定 D1 一律
+  403 `materials_locked`，绝不静默降级成「只发 PDF」。审批邮件与审批页新增
+  「本次批量申请覆盖的材料」清单。
+- **补齐四家离职证明**：`CERT_SLOTS` 由 4 个扩到 8 个，新增进门财经（默认勾选）、
+  指数引力、房极客、周生生（整理中永久禁用）；原件从私有 KV 经 `readAsset` 读取，
+  不进公开静态目录，默认只提供最近一家、可勾选多家。未获授权时投递载荷不上报
+  任何材料 key，`mailto` 兜底口径一致。
+- 回归：`node --test tests/*.test.mjs` 381+ 通过、新增全链路用例
+  `tests/delivery-access-flow.test.mjs`（申请→批准→投递→拒绝）、
+  `tests/e2e/m4.e2e.mjs` 增上锁断言；真实浏览器 10/10 通过。
+
 ## 2026-11-28
 
 ### 修复

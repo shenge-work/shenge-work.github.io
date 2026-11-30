@@ -307,7 +307,12 @@ test('前端通用组件与公司档案已接线，且签名 URL 不落本地存
   for (const needle of [
     'data-secure-access', "headers['X-Device-Id']", 'assetRefreshIn',
     'scheduleRefresh', 'readUnlock', 'data-sa-zoom', 'visibilitychange',
+    /* 自动投递统一上锁入口：grant 模式 / 批量清单 / 授权变更通知 / 对外授权查询 */
+    'data-secure-mode', 'renderGrant', 'data-sa-scope-list', 'scope: inst.scope',
+    'secure-access:change', 'getGrant', 'apply: function',
   ]) assert.ok(sa.includes(needle), '通用组件缺少：' + needle);
+  assert.ok(sa.indexOf("if (this.mode === 'delivery') { this.renderGrant(info); return; }") > 0,
+    '投递模式批准后不能渲染原件图片');
   assert.ok(!/saveUnlock[\s\S]{0,400}url:/.test(sa), '解锁态绝不能缓存签名 URL');
 
   const cp = readFileSync(new URL('../js/company-profile.js', import.meta.url), 'utf8');

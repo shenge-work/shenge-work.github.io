@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="css/fonts.css?v=20261111a">
 <!-- 公司档案（徽章 / 速览行 / 抽屉）：数据源 data/company-profiles.js，打印时自动隐藏 -->
 <link rel="stylesheet" href="css/company-profile.css?v=20261128b">
-<link rel="stylesheet" href="css/secure-access.css?v=20261125s1">
+<link rel="stylesheet" href="css/secure-access.css?v=20261201a">
 <link rel="stylesheet" href="css/phone-reveal.css?v=20261201a">
 <meta name="description" content="{{RESUME_DESCRIPTION}}">
 <meta name="theme-color" content="#F3EEE2">
@@ -457,6 +457,35 @@ body {
   border-top: 1px dashed rgba(20,19,17,.35);
   display: flex; flex-direction: column; gap: 7px;
 }
+/* ── 附加材料统一授权层：复用 css/secure-access.css 的 SECURE 组件（弹窗内紧凑版） ── */
+.dl-lock-chip {
+  display: inline-block; margin-left: 8px; padding: 2px 7px;
+  font: 700 9.5px/1.5 var(--font-mono, monospace); letter-spacing: .08em;
+  background: var(--ink); color: var(--card); border: 1px solid var(--ink);
+}
+.dl-lock-chip.is-open { background: var(--green); border-color: var(--green); color: #fff; }
+.dl-secure-mount { margin: 0 0 10px; }
+.dl-secure-mount .sa-box { margin: 0; padding: 10px 11px; border-style: solid; border-width: 2px; }
+.dl-secure-mount .sa-kicker { font-size: 9px; }
+.dl-secure-mount .sa-lock-chip { font-size: 9px; padding: 2px 7px; }
+.dl-secure-mount .sa-title { font-size: 12.5px; margin: 6px 0 5px; }
+.dl-secure-mount .sa-items { margin: 0 0 7px; max-height: 132px; overflow-y: auto; }
+.dl-secure-mount .sa-item { font-size: 11px; padding: 2px 0; }
+.dl-secure-mount .sa-item small { font-size: 10px; }
+.dl-secure-mount .sa-item em { font-size: 10px; }
+.dl-secure-mount .sa-lead { font-size: 11px; line-height: 1.6; margin: 6px 0 8px; }
+.dl-secure-mount .sa-foot-note { font-size: 10px; line-height: 1.55; margin-top: 7px; }
+.dl-secure-mount .sa-apply { font-size: 11.5px; padding: 7px 11px; }
+.dl-secure-mount .sa-flag { font-size: 10.5px; margin: 4px 0 6px; }
+.dl-att-caption {
+  margin: 10px 0 5px; font: 700 10.5px/1.5 var(--font-mono, monospace);
+  letter-spacing: .06em; color: var(--ink-soft);
+}
+.dl-att-row.is-locked { border-style: dashed; }
+.dl-att-row.is-locked .dl-check { cursor: not-allowed; }
+.dl-att-row.is-locked .dl-att-name { opacity: .6; }
+.dl-att-row.is-pending { background: rgba(20,19,17,.05); }
+.dl-att-row.is-pending .dl-check { cursor: not-allowed; }
 /* 提交区：常驻弹窗底部，只有表单字段区滚动，按钮任何屏幕尺寸都可见 */
 .dl-foot {
   display: flex;
@@ -814,34 +843,44 @@ body.pv-open { overflow: hidden; }
         <span class="dl-hint">按「岗位名称 / 岗位职责 / 岗位要求」填写；不填则不显示。邮件客户端不支持折叠时会展开完整 JD。<button type="button" class="dl-tpl-btn" id="dlJdTpl">填入示例模板</button></span>
       </label>
       <div class="dl-group">
-        <div class="dl-group-title">ATTACHMENTS / 附加材料（默认不选）</div>
+        <div class="dl-group-title">ATTACHMENTS / 附加材料<span class="dl-lock-chip" id="dlAttLockChip">LOCK · 需申请权限</span></div>
+        <!-- 统一上锁入口：与公司档案 / 学历核验复用同一套「申请 → 本人邮件批准 → 24 小时授权」组件。
+             一次批量申请覆盖下方全部材料；批准后组件抛出 secure-access:change，本页据此解锁勾选框。 -->
+        <div class="dl-secure-mount" id="dlSecureMount"
+             data-secure-access="resume-material:delivery"
+             data-secure-mode="delivery"
+             data-secure-title="附加材料投递权限"
+             data-secure-lead="这些材料含身份与任职隐私，默认全部加锁，与公司档案、学历核验共用同一套申请审批入口。一次批量申请覆盖上方全部材料，本人邮件核实并批准后 24 小时内才可勾选随信投递。"
+             data-secure-items='[{"label":"身份证复印件","status":"pending"},{"label":"学历证书","status":"pending"},{"label":"学位证书","status":"pending"},{"label":"其他相关资质证书","status":"pending"},{"label":"离职证明 · 进门财经（最近一家 · 默认）","status":"available","issuer":"2026-07-16"},{"label":"离职证明 · 指数引力","status":"available","issuer":"2025-11-18"},{"label":"离职证明 · 房极客","status":"available","issuer":"2024-01-11"},{"label":"离职证明 · 周生生","status":"pending","issuer":"材料整理中"}]'
+             data-secure-scope='["idCard","diploma","degree","other","leavingComein","leavingZhishu","leavingFanggeek","leavingChowsang"]'></div>
+        <div class="dl-att-caption">证件 / 资质证书</div>
         <div class="dl-att-list" id="dlAttList">
-          <div class="dl-att-row is-off" data-att-key="idCard">
-            <label class="dl-check"><input type="checkbox" id="dlAttId" value="idCard"><span>身份证复印件<small>文件待提供 · 可重命名与调整顺序</small></span></label>
+          <div class="dl-att-row is-off is-locked" data-att-key="idCard">
+            <label class="dl-check"><input type="checkbox" id="dlAttId" value="idCard" disabled><span>身份证复印件<small>文件待提供 · 需先申请权限</small></span></label>
             <div class="dl-att-ops">
               <input class="dl-att-name" id="dlAttIdName" type="text" maxlength="100" aria-label="身份证复印件 附件文件名" data-att-name="idCard">
               <button type="button" class="dl-att-move" data-att-move="up" data-att-key="idCard" aria-label="上移身份证复印件">↑</button>
               <button type="button" class="dl-att-move" data-att-move="down" data-att-key="idCard" aria-label="下移身份证复印件">↓</button>
             </div>
           </div>
-          <div class="dl-att-row is-off" data-att-key="diploma">
-            <label class="dl-check"><input type="checkbox" id="dlAttDip" value="diploma"><span>学历证书<small>文件待提供 · 可重命名与调整顺序</small></span></label>
+          <div class="dl-att-row is-off is-locked" data-att-key="diploma">
+            <label class="dl-check"><input type="checkbox" id="dlAttDip" value="diploma" disabled><span>学历证书<small>文件待提供 · 需先申请权限</small></span></label>
             <div class="dl-att-ops">
               <input class="dl-att-name" id="dlAttDipName" type="text" maxlength="100" aria-label="学历证书 附件文件名" data-att-name="diploma">
               <button type="button" class="dl-att-move" data-att-move="up" data-att-key="diploma" aria-label="上移学历证书">↑</button>
               <button type="button" class="dl-att-move" data-att-move="down" data-att-key="diploma" aria-label="下移学历证书">↓</button>
             </div>
           </div>
-          <div class="dl-att-row is-off" data-att-key="degree">
-            <label class="dl-check"><input type="checkbox" id="dlAttDeg" value="degree"><span>学位证书<small>文件待提供 · 可重命名与调整顺序</small></span></label>
+          <div class="dl-att-row is-off is-locked" data-att-key="degree">
+            <label class="dl-check"><input type="checkbox" id="dlAttDeg" value="degree" disabled><span>学位证书<small>文件待提供 · 需先申请权限</small></span></label>
             <div class="dl-att-ops">
               <input class="dl-att-name" id="dlAttDegName" type="text" maxlength="100" aria-label="学位证书 附件文件名" data-att-name="degree">
               <button type="button" class="dl-att-move" data-att-move="up" data-att-key="degree" aria-label="上移学位证书">↑</button>
               <button type="button" class="dl-att-move" data-att-move="down" data-att-key="degree" aria-label="下移学位证书">↓</button>
             </div>
           </div>
-          <div class="dl-att-row is-off" data-att-key="other">
-            <label class="dl-check"><input type="checkbox" id="dlAttOther" value="other"><span>其他资质证书<small>文件待提供 · 可重命名与调整顺序</small></span></label>
+          <div class="dl-att-row is-off is-locked" data-att-key="other">
+            <label class="dl-check"><input type="checkbox" id="dlAttOther" value="other" disabled><span>其他资质证书<small>文件待提供 · 需先申请权限</small></span></label>
             <div class="dl-att-ops">
               <input class="dl-att-name" id="dlAttOtherName" type="text" maxlength="100" aria-label="其他资质证书 附件文件名" data-att-name="other">
               <button type="button" class="dl-att-move" data-att-move="up" data-att-key="other" aria-label="上移其他资质证书">↑</button>
@@ -849,7 +888,42 @@ body.pv-open { overflow: hidden; }
             </div>
           </div>
         </div>
-        <span class="dl-hint">勾选后若文件已备好会随信附上；暂未提供的会在邮件正文标注「待补充」。用 ↑ ↓ 调整附件的发送顺序。</span>
+        <div class="dl-att-caption">离职证明（共 4 家 · 默认只提供最近一家 · 可勾选多家）</div>
+        <div class="dl-att-list" id="dlLeavingList">
+          <div class="dl-att-row is-locked" data-att-key="leavingComein">
+            <label class="dl-check"><input type="checkbox" id="dlAttLeavingComein" value="leavingComein" checked disabled><span>离职证明 · 进门财经<small>2026-07-16 · 最近一家 · 默认提供</small></span></label>
+            <div class="dl-att-ops">
+              <input class="dl-att-name" id="dlAttLeavingComeinName" type="text" maxlength="100" aria-label="进门财经离职证明 附件文件名" data-att-name="leavingComein">
+              <button type="button" class="dl-att-move" data-att-move="up" data-att-key="leavingComein" aria-label="上移进门财经离职证明">↑</button>
+              <button type="button" class="dl-att-move" data-att-move="down" data-att-key="leavingComein" aria-label="下移进门财经离职证明">↓</button>
+            </div>
+          </div>
+          <div class="dl-att-row is-off is-locked" data-att-key="leavingZhishu">
+            <label class="dl-check"><input type="checkbox" id="dlAttLeavingZhishu" value="leavingZhishu" disabled><span>离职证明 · 指数引力<small>2025-11-18 · 深圳指数引力科技有限公司</small></span></label>
+            <div class="dl-att-ops">
+              <input class="dl-att-name" id="dlAttLeavingZhishuName" type="text" maxlength="100" aria-label="指数引力离职证明 附件文件名" data-att-name="leavingZhishu">
+              <button type="button" class="dl-att-move" data-att-move="up" data-att-key="leavingZhishu" aria-label="上移指数引力离职证明">↑</button>
+              <button type="button" class="dl-att-move" data-att-move="down" data-att-key="leavingZhishu" aria-label="下移指数引力离职证明">↓</button>
+            </div>
+          </div>
+          <div class="dl-att-row is-off is-locked" data-att-key="leavingFanggeek">
+            <label class="dl-check"><input type="checkbox" id="dlAttLeavingFanggeek" value="leavingFanggeek" disabled><span>离职证明 · 房极客<small>2024-01-11 · 深圳市房极客网络科技有限公司</small></span></label>
+            <div class="dl-att-ops">
+              <input class="dl-att-name" id="dlAttLeavingFanggeekName" type="text" maxlength="100" aria-label="房极客离职证明 附件文件名" data-att-name="leavingFanggeek">
+              <button type="button" class="dl-att-move" data-att-move="up" data-att-key="leavingFanggeek" aria-label="上移房极客离职证明">↑</button>
+              <button type="button" class="dl-att-move" data-att-move="down" data-att-key="leavingFanggeek" aria-label="下移房极客离职证明">↓</button>
+            </div>
+          </div>
+          <div class="dl-att-row is-off is-locked is-pending" data-att-key="leavingChowsang" data-att-pending="1">
+            <label class="dl-check"><input type="checkbox" id="dlAttLeavingChowsang" value="leavingChowsang" disabled><span>离职证明 · 周生生<small>材料整理中 · 暂不可投递</small></span></label>
+            <div class="dl-att-ops">
+              <input class="dl-att-name" id="dlAttLeavingChowsangName" type="text" maxlength="100" aria-label="周生生离职证明 附件文件名" data-att-name="leavingChowsang">
+              <button type="button" class="dl-att-move" data-att-move="up" data-att-key="leavingChowsang" aria-label="上移周生生离职证明">↑</button>
+              <button type="button" class="dl-att-move" data-att-move="down" data-att-key="leavingChowsang" aria-label="下移周生生离职证明">↓</button>
+            </div>
+          </div>
+        </div>
+        <span class="dl-hint">未获批准前所有材料均不可勾选；批准后勾选的已归档文件才会随信附上，暂未提供的会在邮件正文标注「待补充」。用 ↑ ↓ 调整附件的发送顺序；ZIP 打包只装已备好的文件。</span>
         <div class="dl-zip">
           <label class="dl-check"><input type="checkbox" id="dlZipOn"><span>打包为 ZIP 压缩包<small>邮件只附这一个包：内含 PDF 简历 + 已备好的勾选文件</small></span></label>
           <input class="dl-att-name" id="dlZipName" type="text" maxlength="120" aria-label="压缩包文件名" placeholder="2026_岗位名称_应聘材料_陈培胜.zip">
@@ -898,9 +972,11 @@ body.pv-open { overflow: hidden; }
    · API key 只在 Cloudflare 环境变量里，前端永不接触；
    · file:// 、函数未配置（503）或域名未验证（recipient_not_verified）→ 自动展示 mailto 兜底；
    · 发送中防重复点击；成功后关窗 + 提示。 */
-var DL_STATE = { sending: false, proof: null, proofExp: 0 };
+var DL_STATE = { sending: false, proof: null, proofExp: 0, grant: null };
 var DL_EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 var DL_DEFAULTS = { name: '陈培胜', email: 'hi@chenpeisheng.cn' };
+/* 附加材料统一授权资源：与公司档案 / 学历核验共用 js/secure-access.js 的申请审批入口 */
+var DL_RESOURCE = 'resume-material:delivery';
 var DL_JD_TEMPLATE = [
   '岗位名称：',
   '岗位职责：',
@@ -910,11 +986,17 @@ var DL_JD_TEMPLATE = [
   '1. ',
   '2. '
 ].join('\n');
+/* 8 个材料槽位 = 4 个证件 / 资质 + 4 家离职证明。
+   fileLabel/ext 只影响默认文件名；真正的附件来源在后端的 CERT_SLOTS。 */
 var DL_ATT_DEFS = [
-  { key: 'idCard', box: 'dlAttId', name: 'dlAttIdName', label: '身份证复印件' },
-  { key: 'diploma', box: 'dlAttDip', name: 'dlAttDipName', label: '学历证书' },
-  { key: 'degree', box: 'dlAttDeg', name: 'dlAttDegName', label: '学位证书' },
-  { key: 'other', box: 'dlAttOther', name: 'dlAttOtherName', label: '其他资质证书' }
+  { key: 'idCard', box: 'dlAttId', name: 'dlAttIdName', label: '身份证复印件', fileLabel: '身份证复印件', ext: '.pdf' },
+  { key: 'diploma', box: 'dlAttDip', name: 'dlAttDipName', label: '学历证书', fileLabel: '学历证书', ext: '.pdf' },
+  { key: 'degree', box: 'dlAttDeg', name: 'dlAttDegName', label: '学位证书', fileLabel: '学位证书', ext: '.pdf' },
+  { key: 'other', box: 'dlAttOther', name: 'dlAttOtherName', label: '其他资质证书', fileLabel: '其他相关资质证书', ext: '.pdf' },
+  { key: 'leavingComein', box: 'dlAttLeavingComein', name: 'dlAttLeavingComeinName', label: '离职证明 · 进门财经', fileLabel: '离职证明_进门财经', ext: '.jpg' },
+  { key: 'leavingZhishu', box: 'dlAttLeavingZhishu', name: 'dlAttLeavingZhishuName', label: '离职证明 · 指数引力', fileLabel: '离职证明_指数引力', ext: '.jpg' },
+  { key: 'leavingFanggeek', box: 'dlAttLeavingFanggeek', name: 'dlAttLeavingFanggeekName', label: '离职证明 · 房极客', fileLabel: '离职证明_房极客', ext: '.jpg' },
+  { key: 'leavingChowsang', box: 'dlAttLeavingChowsang', name: 'dlAttLeavingChowsangName', label: '离职证明 · 周生生', fileLabel: '离职证明_周生生', ext: '.jpg' }
 ];
 
 /* 默认投递人 = 当前简历本人：姓名读页面标题（改数据自动跟随），邮箱用简历联系邮箱 */
@@ -930,6 +1012,69 @@ function dlResumeIdentity() {
   };
 }
 
+/* ── 附加材料统一授权态 ─────────────────────────────────────────────
+   设备 ID 与 js/secure-access.js 共用同一把 localStorage 键：申请与投递
+   必须来自同一台设备，服务端才认这条批准记录。 */
+function dlDeviceId() {
+  try {
+    var key = 'wall_device_id';
+    var id = localStorage.getItem(key);
+    if (!id) {
+      id = (window.crypto && typeof window.crypto.randomUUID === 'function')
+        ? window.crypto.randomUUID()
+        : 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2);
+      localStorage.setItem(key, id);
+    }
+    return /^[A-Za-z0-9_-]{8,64}$/.test(id) ? id : '';
+  } catch (e) { return ''; }
+}
+function dlGrant() {
+  try {
+    var g = window.SecureAccess && window.SecureAccess.getGrant
+      ? window.SecureAccess.getGrant(DL_RESOURCE) : null;
+    return g && /^[0-9a-f]{32}$/i.test(g.id) ? g : null;
+  } catch (e) { return null; }
+}
+/* 两组清单（证件 / 离职证明）合并按 DOM 顺序取勾选结果 */
+function dlLockRows() {
+  return document.querySelectorAll('#dlAttList .dl-att-row, #dlLeavingList .dl-att-row');
+}
+/* LOCKED → 全部禁用；APPROVED → 除「整理中」外全部可勾选。
+   服务端 /api/deliver 仍会独立复核授权，这里只是体验层。 */
+function dlRefreshLock() {
+  var grant = dlGrant();
+  DL_STATE.grant = grant;
+  var chip = document.getElementById('dlAttLockChip');
+  if (chip) {
+    chip.textContent = grant ? 'OPEN · 已获批准' : 'LOCK · 需申请权限';
+    chip.classList.toggle('is-open', !!grant);
+  }
+  var rows = dlLockRows();
+  for (var i = 0; i < rows.length; i++) {
+    var row = rows[i];
+    var box = row.querySelector('input[type=checkbox]');
+    var pending = row.getAttribute('data-att-pending') === '1';
+    if (box) box.disabled = pending || !grant;
+    row.classList.toggle('is-locked', !grant);
+    if (pending) row.classList.add('is-pending');
+  }
+  dlRefreshAttRows();
+}
+function dlFocusLock() {
+  var mount = document.getElementById('dlSecureMount');
+  if (mount && mount.scrollIntoView) mount.scrollIntoView({ block: 'center' });
+}
+function dlAskGrant(msg) {
+  var tip = document.getElementById('dlTip');
+  if (tip) { tip.textContent = msg; tip.style.color = '#C62828'; }
+  dlFocusLock();
+}
+/* 组件批准 / 过期 / 换设备时都会广播，投递弹窗实时跟着解锁或重新上锁 */
+document.addEventListener('secure-access:change', function (e) {
+  if (!e.detail || e.detail.resource !== DL_RESOURCE) return;
+  dlRefreshLock();
+});
+
 /* 结果级埋点：只上报状态与数量，不上报邮箱等个人信息 */
 function dlTrack(name, data) {
   if (typeof window.portfolioTrack === 'function') window.portfolioTrack(name, data || {});
@@ -943,13 +1088,13 @@ function dlRecipients() {
   return uniq;
 }
 
-/* 勾选顺序 = DOM 里的上下顺序，服务端按这个顺序放附件 */
+/* 勾选顺序 = DOM 里的上下顺序（证件组在前、离职证明组在后），服务端按这个顺序放附件 */
 function dlAttachments() {
-  var rows = document.querySelectorAll('#dlAttList .dl-att-row');
+  var rows = dlLockRows();
   var out = [];
   for (var i = 0; i < rows.length; i++) {
     var box = rows[i].querySelector('input[type=checkbox]');
-    if (box && box.checked) out.push(rows[i].getAttribute('data-att-key'));
+    if (box && box.checked && !box.disabled) out.push(rows[i].getAttribute('data-att-key'));
   }
   return out;
 }
@@ -961,33 +1106,39 @@ function dlFileNames() {
   });
   return out;
 }
-/* 默认文件名：附件名_本人姓名.pdf */
+/* 默认文件名：材料名_本人姓名.扩展名（离职证明原件是 jpg，其余为 pdf） */
 function dlSyncAttDefaults(force) {
   var who = dlResumeIdentity().name;
   DL_ATT_DEFS.forEach(function (a) {
     var el = document.getElementById(a.name);
-    if (el && (force || !el.value.trim())) el.value = a.label + '_' + who + '.pdf';
+    if (el && (force || !el.value.trim())) el.value = (a.fileLabel || a.label) + '_' + who + (a.ext || '.pdf');
   });
 }
+/* 两组清单各自判断首/末行，↑↓ 只在组内移动，不跨组 */
 function dlRefreshAttRows() {
-  var rows = document.querySelectorAll('#dlAttList .dl-att-row');
-  for (var i = 0; i < rows.length; i++) {
-    var row = rows[i];
-    var box = row.querySelector('input[type=checkbox]');
-    if (box) row.classList.toggle('is-off', !box.checked);
-    var btns = row.querySelectorAll('[data-att-move]');
-    for (var j = 0; j < btns.length; j++) {
-      var dir = btns[j].getAttribute('data-att-move');
-      btns[j].disabled = (dir === 'up' && i === 0) || (dir === 'down' && i === rows.length - 1);
+  var lists = [document.getElementById('dlAttList'), document.getElementById('dlLeavingList')];
+  for (var n = 0; n < lists.length; n++) {
+    var list = lists[n];
+    if (!list) continue;
+    var rows = list.querySelectorAll('.dl-att-row');
+    for (var i = 0; i < rows.length; i++) {
+      var row = rows[i];
+      var box = row.querySelector('input[type=checkbox]');
+      if (box) row.classList.toggle('is-off', !box.checked);
+      var btns = row.querySelectorAll('[data-att-move]');
+      for (var j = 0; j < btns.length; j++) {
+        var dir = btns[j].getAttribute('data-att-move');
+        btns[j].disabled = (dir === 'up' && i === 0) || (dir === 'down' && i === rows.length - 1);
+      }
     }
   }
 }
 function dlMoveAtt(key, dir) {
-  var list = document.getElementById('dlAttList');
-  var row = list.querySelector('[data-att-key="' + key + '"]');
+  var row = document.querySelector('#dlAttList [data-att-key="' + key + '"], #dlLeavingList [data-att-key="' + key + '"]');
   if (!row) return;
+  var list = row.parentNode;
   var sib = dir === 'up' ? row.previousElementSibling : row.nextElementSibling;
-  if (!sib || sib.nodeType !== 1) return;
+  if (!sib || sib.nodeType !== 1 || !sib.classList.contains('dl-att-row')) return;
   if (dir === 'up') list.insertBefore(row, sib);
   else list.insertBefore(sib, row);
   dlRefreshAttRows();
@@ -1024,8 +1175,11 @@ function openDeliver() {
   if (n && !n.value.trim()) n.value = who.name;
   if (em && !em.value.trim()) em.value = who.email;
   dlSyncAttDefaults(false);
-  dlRefreshAttRows();
+  /* 每次打开都重新读一次授权态：批准后解锁、过期后自动重新上锁 */
+  dlRefreshLock();
   dlSyncZipName(false);
+  var tip = document.getElementById('dlTip');
+  if (tip) { tip.textContent = '邮件由系统发送，含 PDF 简历附件与在线简历入口'; tip.style.color = ''; }
   /* 先悄悄取一张投递凭证，用户填表时基本已经算好；失败就等提交时再取 */
   dlEnsureProof(false);
   setTimeout(function () { document.getElementById('dlRecipient').focus(); }, 60);
@@ -1056,21 +1210,24 @@ function closeDeliver() {
     dlSyncZipName(false);
     jd.focus();
   });
-  /* 附件勾选 / ↑↓ 排序 / 重命名 / 压缩包命名 */
+  /* 附件勾选 / ↑↓ 排序 / 重命名 / 压缩包命名（两组清单共用一套委托） */
   DL_ATT_DEFS.forEach(function (a) {
     var box = document.getElementById(a.box);
     if (box) box.addEventListener('change', dlRefreshAttRows);
   });
-  var attList = document.getElementById('dlAttList');
-  if (attList) attList.addEventListener('click', function (e) {
-    var t = e.target;
-    while (t && t !== attList) {
-      if (t.getAttribute && t.getAttribute('data-att-move')) {
-        dlMoveAtt(t.getAttribute('data-att-key'), t.getAttribute('data-att-move'));
-        return;
+  ['dlAttList', 'dlLeavingList'].forEach(function (id) {
+    var attList = document.getElementById(id);
+    if (!attList) return;
+    attList.addEventListener('click', function (e) {
+      var t = e.target;
+      while (t && t !== attList) {
+        if (t.getAttribute && t.getAttribute('data-att-move')) {
+          dlMoveAtt(t.getAttribute('data-att-key'), t.getAttribute('data-att-move'));
+          return;
+        }
+        t = t.parentNode;
       }
-      t = t.parentNode;
-    }
+    });
   });
   var zipName = document.getElementById('dlZipName');
   if (zipName) zipName.addEventListener('input', function () { DL_STATE.zipNameTouched = true; });
@@ -1102,12 +1259,13 @@ function buildMailtoLines() {
   ];
   if (jd) lines = lines.concat(['', '—— 岗位 JD ——', jd]);
   if (note) lines = lines.concat(['', '—— 投递附言 ——', note]);
-  var keys = dlAttachments();
+  /* mailto 兜底也不能列出未获授权的加锁材料（虽只列文件名，口径要一致） */
+  var keys = dlGrant() ? dlAttachments() : [];
   if (keys.length) {
     var names = keys.map(function (key) {
       var def = DL_ATT_DEFS.filter(function (a) { return a.key === key; })[0];
       var el = def && document.getElementById(def.name);
-      return (el && el.value.trim()) || (def ? def.label + '.pdf' : key);
+      return (el && el.value.trim()) || (def ? def.label + (def.ext || '.pdf') : key);
     });
     var all = ['陈培胜-简历-2026.pdf'].concat(names);
     lines = lines.concat(['', '—— 附件（用邮箱客户端发送时需手动添加）——']);
@@ -1136,6 +1294,11 @@ var API_BASES = (function () {
   return ['', 'https://shenge-work.pages.dev'];
 })();
 function apiFetch(path, opts) {
+  /* 投递 / 预览要带设备 ID：服务端据此核对批准记录是不是同一台设备申请的 */
+  if (path.indexOf('/api/deliver') === 0) {
+    opts = opts || {};
+    opts.headers = Object.assign({}, opts.headers, { 'X-Device-Id': dlDeviceId() });
+  }
   var i = 0;
   var tried = {};
   function next() {
@@ -1206,8 +1369,11 @@ function dlProofField(p) {
 
 /* ── 发送前真实预览：先拿服务端用同一套逻辑生成的邮件，确认后才投递 ── */
 function dlPayload() {
-  var order = dlAttachments();
-  return {
+  /* 没有授权就不上报任何加锁材料：只投 PDF 简历的普通流程完全不受影响。
+     有授权时把批准记录 ID 一并交给服务端复核（设备 ID 走 X-Device-Id 头）。 */
+  var grant = dlGrant();
+  var order = grant ? dlAttachments() : [];
+  var payload = {
     to: document.getElementById('dlTo').value.trim(),
     recipient: document.getElementById('dlRecipient').value.trim(),
     name: document.getElementById('dlName').value.trim(),
@@ -1222,6 +1388,8 @@ function dlPayload() {
       name: document.getElementById('dlZipName').value.trim()
     }
   };
+  if (grant) payload.access = { id: grant.id };
+  return payload;
 }
 function dlHtmlText(s) {
   return String(s == null ? '' : s)
@@ -1267,6 +1435,11 @@ function openPreview(payload) {
         '<br><b>附件：</b>' + dlHtmlText(att) + dlHtmlText(pend) +
         (d.replyTo ? '<br><b>回复地址：</b>' + dlHtmlText(d.replyTo) : '');
       frame.srcdoc = d.html;
+    } else if (res.body && res.body.error === 'materials_locked') {
+      /* 授权在预览到确认之间过期 / 被吊销：回到弹窗并重新上锁，别展示误导性预览 */
+      closePreview();
+      dlRefreshLock();
+      dlAskGrant(res.body.message || '附加材料需先申请权限');
     } else if (res.body && String(res.body.error || '').indexOf('verification_') === 0 && !DL_STATE.previewRetried) {
       /* 凭证过期或 IP 变了：重取一次再预览，不让用户看到失败 */
       DL_STATE.previewRetried = true;
@@ -1344,6 +1517,10 @@ function sendDelivery(payload, isRetry) {
         alert('已投递 ✉\n简历已发到：' + sentTo + '\n邮件含' + (zipped ? ' ZIP 压缩包' : ' PDF 附件') + '与在线简历入口，请提醒收件人留意。');
       } else if (res.body && (res.body.error === 'resend_not_configured' || res.body.error === 'recipient_not_verified')) {
         showMailtoFallback(res.body.message || '自动发信暂不可用，请用邮箱客户端发送');
+      } else if (res.body && res.body.error === 'materials_locked') {
+        dlTrack('resume_deliver_result', { status: 'locked' });
+        dlRefreshLock();
+        dlAskGrant(res.body.message || '附加材料需先申请权限');
       } else if (res.body && res.body.error === 'rate_limited') {
         dlTrack('resume_deliver_result', { status: 'rate_limited' });
         fail(res.body.message || '操作过于频繁，请稍后再试');
@@ -1387,6 +1564,9 @@ document.getElementById('dlpSend').addEventListener('click', function () {
    导出的 PDF 栅格化生成（黑白版为像素级灰度化），不靠 CSS 模拟打印效果。
    打印样式里已把原先黑白正式版的三处克制处理（姓名无阴影 / 技能空白方框 /
    序号色块与网页同色）合并进来，不再有第二套 bw-print 模式与灰度头像替换。 */
+
+/* 先按「默认加锁」渲染一次；通用组件挂载后会广播授权态，已批准的记录会自动解锁 */
+try { dlRefreshLock(); } catch (e) {}
 
 /* 简历长图：按需加载 html2canvas（本地自托管，断网/境外 CDN 不可达也能用），
    生成后先进入预览，预览内提供下载 / 取消 */
@@ -1529,7 +1709,7 @@ function exportLongImage(btn) {
 <script src="data/company-profiles.js?v=20261125g"></script>
 <script src="js/cp-panorama.js?v=20261125g" defer></script>
 <script src="js/company-social.js?v=20261125g" defer></script>
-<script src="js/secure-access.js?v=20261125s1" defer></script>
+<script src="js/secure-access.js?v=20261201a" defer></script>
 <script src="js/phone-reveal.js?v=20261201a" defer></script>
 <script src="js/company-profile.js?v=20261128b" defer></script>
 <script>

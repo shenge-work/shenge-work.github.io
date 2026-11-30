@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { buildAccessNotice } from '../functions/lib/verify-access-notify.js';
 import { onRequestPost, onRequestOptions } from '../functions/api/verify-access.js';
+import { DELIVERY_SCOPE } from '../functions/lib/deliver-content.js';
 
 const SCHEMA = readFileSync(new URL('../db/schema.sql', import.meta.url), 'utf8');
 const ORIGIN = 'http://127.0.0.1:8877';
@@ -23,7 +24,8 @@ function fakeDb() {
           if (!row) return null;
           return col ? (row[col] === undefined ? null : row[col]) : row;
         },
-        run: async () => ({ success: true, meta: { changes: 0 } }),
+        /* 真正执行写语句：批量申请的 deliveryScope 要能从库里读回来核对 */
+        run: async () => ({ success: true, meta: { changes: Number(stmt.run(...params).changes) || 0 } }),
       });
       return Object.assign(make([]), { bind: (...params) => make(params) });
     },
@@ -213,4 +215,43 @@ test('Resend 未配置时接口仍返回成功（不让访客卡住）', async (
   const res = await post(BASE_BODY, {}, env);
   assert.equal((await res.json()).ok, true);
   assert.equal(calls.length, 0);
+});
+
+/* ── 自动投递附加材料：一次申请批量覆盖全部材料（统一上锁入口） ───── */
+
+test('批量申请：审批记录与邮件都写清覆盖的全部材料，范围只认白名单', async (t) => {
+  const calls = mockResend(t);
+  const env = envOf();
+  const res = await post({
+    ...BASE_BODY,
+    resource: 'resume-material:delivery',
+    scope: DELIVERY_SCOPE.concat(['../../etc/passwd']),
+  }, { 'X-Device-Id': 'dev-delivery-001' }, env);
+  assert.equal(res.status, 200);
+  const data = await res.json();
+  assert.match(data.requestId, /^[0-9a-f]{32}$/);
+
+  const mail = JSON.parse(calls[0].init.body);
+  assert.match(mail.subject, /附加材料投递权限/);
+  assert.match(mail.text, /本次批量申请覆盖的材料（共 8 项）/);
+  assert.match(mail.text, /离职证明 · 进门财经/);
+  assert.match(mail.html, /BATCH \/ 本次批量申请覆盖的材料/);
+  assert.ok(!mail.text.includes('../../etc/passwd'), '伪造的槽位不能进申请清单');
+
+  const row = await env.DB.prepare('SELECT school_id, meta FROM verify_access_requests WHERE id = ?')
+    .bind(data.requestId).first();
+  assert.equal(row.school_id, 'resume-material:delivery');
+  const meta = JSON.parse(row.meta);
+  assert.deepEqual(meta.deliveryScope, DELIVERY_SCOPE);
+  assert.equal(meta.deviceId, 'dev-delivery-001');
+});
+
+test('普通学历核验申请不带批量材料清单，旧链路文案不变', async (t) => {
+  const calls = mockResend(t);
+  const env = envOf();
+  const data = await (await post(BASE_BODY, {}, env)).json();
+  const row = await env.DB.prepare('SELECT meta FROM verify_access_requests WHERE id = ?')
+    .bind(data.requestId).first();
+  assert.equal(JSON.parse(row.meta).deliveryScope, undefined);
+  assert.ok(!JSON.parse(calls[0].init.body).text.includes('本次批量申请覆盖的材料'));
 });

@@ -40,7 +40,11 @@ export function buildAccessNotice(item, meta, approval, opts) {
   const label = safeMeta(o.label, 40) || '学历核验';
   const resTitle = safeMeta(o.resourceTitle, 80) || label;
   const isSchool = label === '学历核验';
+  const isDelivery = !!o.isDelivery;   // 自动投递附加材料的批量申请
   const target = isSchool ? '学历信息' : (resTitle || label);
+  const scopeLabels = Array.isArray(o.scopeLabels)
+    ? o.scopeLabels.map((s) => safeMeta(s, 60)).filter(Boolean).slice(0, 16)
+    : [];
   const name = safeMeta(i.name, 40) || '未署名申请人';
   const identity = safeMeta(i.identity, 40) || '未填写';
   const org = safeMeta(i.org, 80) || '—';
@@ -78,13 +82,19 @@ export function buildAccessNotice(item, meta, approval, opts) {
   ];
 
   const subject = '【' + label + '】访问申请 · ' + name + ' · ' + time.slice(5, 16);
-  const revealText = isSchool ? '验证码与二维码' : '所申请的材料';
-  const signedNote = '材料链接带服务端签名、5 分钟失效并自动续签；旧链接无法继续访问对象存储。';
+  const revealText = isSchool ? '验证码与二维码' : (isDelivery ? '附加材料的投递权限' : '所申请的材料');
+  const signedNote = isDelivery
+    ? '批准后仅解锁「随信投递」：原件仍存于私有对象存储，不会出现在公开目录；授权 24 小时后自动过期。'
+    : '材料链接带服务端签名、5 分钟失效并自动续签；旧链接无法继续访问对象存储。';
+  const scopeText = scopeLabels.length
+    ? scopeLabels.map((s, i) => (i + 1) + '. ' + s).join('\n')
+    : '';
 
   const textBody = [
     '【' + label + '】收到一条' + target + '查看权限申请',
     '',
     rows.map(([k, v]) => k + '：' + v).join('\n'),
+    ...(scopeText ? ['', '本次批量申请覆盖的材料（共 ' + scopeLabels.length + ' 项）：', scopeText] : []),
     '',
     '查看理由：',
     reason,
@@ -121,9 +131,12 @@ export function buildAccessNotice(item, meta, approval, opts) {
     '<div style="max-width:600px;margin:0 auto;background:#fffdf7;border:2px solid #141311;box-shadow:6px 6px 0 #141311;padding:24px;">',
     '<div style="font:bold 12px/1.5 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em;color:#C4112C;">VERIFY / ACCESS REQUEST</div>',
     '<h1 style="margin:8px 0 4px;font:bold 22px/1.4 \'PingFang SC\',\'Microsoft YaHei\',sans-serif;color:#141311;">' +
-    escapeHtml(label) + '：有人申请查看' + (isSchool ? '验证码' : '材料') + '</h1>',
+    escapeHtml(label) + '：有人申请查看' + (isSchool ? '验证码' : (isDelivery ? '并投递附加材料' : '材料')) + '</h1>',
     '<p style="margin:0 0 16px;font:12px/1.6 \'PingFang SC\',\'Microsoft YaHei\',sans-serif;color:#6b675e;">请核实申请人身份后再决定是否解锁；邮件中的 IP 仅保留哈希。</p>',
     '<table style="border-collapse:collapse;width:100%;">' + tableRows(rows) + '</table>',
+    ...(scopeText
+      ? [block('BATCH / 本次批量申请覆盖的材料（共 ' + scopeLabels.length + ' 项）', scopeText, '#FFF4E5')]
+      : []),
     block('REASON / 查看理由', reason, '#fff'),
     '<div style="margin-top:14px;border:2px solid #141311;background:#f4f1e8;padding:16px;">',
     '<div style="margin-bottom:8px;font:bold 12px/1.5 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.1em;color:#6b675e;">DEVICE &amp; NETWORK / 设备与网络</div>',

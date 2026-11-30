@@ -110,6 +110,17 @@
 .sa-modal-kicker { font: 700 11px/1.5 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .12em; color: var(--sa-accent); }
 .sa-modal-title { font-size: 19px; font-weight: 900; margin: 6px 0 8px; }
 .sa-modal-lead { font-size: 12.5px; line-height: 1.75; color: var(--sa-soft); margin: 0 0 16px; }
+/* 批量申请清单（投递弹窗专用；容器模式非 delivery 时保持 hidden） */
+.sa-scope[hidden] { display: none; }
+.sa-scope {
+  margin: 0 0 16px; padding: 11px 13px; border: 2px solid var(--sa-ink);
+  background: var(--sa-faint); font-size: 12px; line-height: 1.7; color: var(--sa-ink);
+}
+.sa-scope b { display: block; font: 700 10.5px/1.5 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .1em; margin-bottom: 7px; }
+.sa-scope ul { margin: 0; padding-left: 18px; max-height: 168px; overflow-y: auto; }
+.sa-scope li { margin: 2px 0; }
+.sa-scope em { font-style: normal; margin-left: 8px; font-size: 10.5px; color: #B8860B; }
+.sa-scope small { display: block; margin-top: 8px; font-size: 11px; color: var(--sa-soft); }
 .sa-form { display: flex; flex-direction: column; gap: 11px; }
 .sa-field { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; font-weight: 700; }
 .sa-field em { font-style: normal; font-size: 10.5px; color: var(--sa-accent); font-weight: 700; }

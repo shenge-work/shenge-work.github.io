@@ -5,6 +5,11 @@
    填表单，把「陈培胜的简历」发到指定邮箱：正文含动态称呼、简历提炼、可选 JD、
    在线简历入口，附件含 PDF 简历 + 可选证书（文件缺失则标注待补充）。
 
+   ⚠️ 附加材料全部默认加锁：勾选任一材料时，必须带 access:{id}（一次批量申请
+      覆盖全部材料，经 /api/verify-access 由本人邮件批准），服务端在
+      functions/lib/delivery-access.js 统一核验，fail-closed。4 家离职证明的
+      原件只存私有对象存储，由 readAsset 直接读取，绝不进公开静态目录。
+
    ⚠️ 方向：收件人 = 访客填写的邮箱，不是站长邮箱。
    站长只可选收一份 BCC 备案（DELIVER_BCC），默认不发。
 
@@ -14,7 +19,8 @@
 
    接口：
      POST /api/deliver { to, recipient?, name?, email?, note?, jd?, attachments?,
-                         fileNames?, fileOrder?, zip?, verify }
+                         fileNames?, fileOrder?, zip?, verify, access? }
+       access       {id}，附加材料批量申请的批准记录 ID；同时须带 X-Device-Id 头
        to           收件人邮箱，逗号 / 分号 / 空格分隔多个（最多 3 个）
        recipient    投递对象称呼（可选，如「张经理」；留空正文显示「您好」）
        name         投递人称呼（可选，如「张 HR / 某某公司」）
@@ -55,6 +61,10 @@ import {
 } from '../lib/deliver-content.js';
 import { createZip } from '../lib/zip.js';
 import { readResumePdfFromKv } from '../lib/resume-pdf.js';
+import { readAsset } from '../lib/secure-assets.js';
+import {
+  checkDeliveryGrant, deliveryGrantError, needsDeliveryGrant,
+} from '../lib/delivery-access.js';
 import {
   allowedOrigins, corsHeaders, isAllowedOrigin, json,
   certToken, dayKey, hourKey, ipTag, limit, tooLarge, verifyProof,
@@ -163,6 +173,18 @@ async function fetchAttachmentBytes(request, path, env) {
   }
 }
 
+/* 私有材料原件：离职证明不在公开静态目录里，只能经统一私有存储出口读取。
+   读不到（未归档 / 存储未绑定 / 超上限）时返回 null，正文标注「待补充」。 */
+async function fetchPrivateAssetBytes(env, assetId) {
+  try {
+    const a = await readAsset(env, assetId);
+    if (!a || !a.bytes || !a.bytes.byteLength || a.bytes.byteLength > MAX_ATTACH_BYTES) return null;
+    return a.bytes;
+  } catch (e) {
+    return null;
+  }
+}
+
 /* 解析勾选的证书 key：只认白名单内的、去重；fileOrder 决定顺序，未列出的追加在后 */
 function parseCertKeys(raw, order) {
   const picked = [];
@@ -191,7 +213,7 @@ export function parseDelivery(body) {
   const rawNames = body.fileNames && typeof body.fileNames === 'object' ? body.fileNames : {};
   for (const key of Object.keys(CERT_SLOTS)) {
     if (Object.prototype.hasOwnProperty.call(rawNames, key)) {
-      fileNames[key] = cleanFileName(rawNames[key], CERT_SLOTS[key].filename, '.pdf');
+      fileNames[key] = cleanFileName(rawNames[key], CERT_SLOTS[key].filename, CERT_SLOTS[key].ext || '.pdf');
     }
   }
   const zip = body.zip && typeof body.zip === 'object' ? body.zip : {};
@@ -231,7 +253,13 @@ export async function probeAttachments(request, d, withData = true, env) {
 
   for (const key of d.certs) {
     const slot = CERT_SLOTS[key];
-    const bytes = await fetchAttachmentBytes(request, slot.path, env);
+    /* 未归档的私有材料直接标注待补充，不去猜私有存储里的空对象 */
+    const archived = !(slot.assetId && slot.status === 'pending');
+    const bytes = archived
+      ? (slot.assetId
+        ? await fetchPrivateAssetBytes(env, slot.assetId)
+        : await fetchAttachmentBytes(request, slot.path, env))
+      : null;
     if (bytes) {
       const name = (d.fileNames && d.fileNames[key]) || slot.filename;
       files.push({ name, bytes });
@@ -308,6 +336,17 @@ export async function onRequestPost({ request, env }) {
   const parsed = parseDelivery(body);
   if (parsed.error) return json({ ok: false, error: parsed.error, message: parsed.message }, cors, 400);
   const d = parsed.d;
+
+  /* 附加材料的统一授权闸门：前端禁用勾选框只是体验层，真正的一道锁在服务端。
+     勾了任一材料却没有有效批准记录 → 403，绝不静默降级成「只发 PDF」。 */
+  if (needsDeliveryGrant(d)) {
+    const grant = await checkDeliveryGrant(env, request, body.access, d.certs);
+    if (!grant.ok) {
+      console.warn('[deliver] 附加材料授权未通过：' + grant.reason);
+      const denied = deliveryGrantError(grant.reason);
+      return json({ ok: false, error: denied.error, message: denied.message }, cors, 403);
+    }
+  }
 
   /* 限流：收件人 / IP（小时 + 日）/ 全站（小时 + 日），任一超限即拒 */
   const iph = await ipTag(request, env, 12);
