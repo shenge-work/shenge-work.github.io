@@ -104,7 +104,7 @@ export default {
         "label": "年工程经验"
       },
       {
-        "count": 5,
+        "count": 4,
         "suffix": "",
         "label": "段企业经历"
       },
