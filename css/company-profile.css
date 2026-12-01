@@ -443,7 +443,7 @@ body.cp-lock { overflow: hidden; }
   .cp-fold-head::after { flex-basis: 14px; min-width: 14px; }
 }
 
-/* 微信公众号 */
+/* 官方账号（微信生态：公众号 / 服务号 / 视频号 / 小程序） */
 .cp-wechat-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .cp-wechat-item {
   display: flex; gap: 10px; min-width: 0;
@@ -457,10 +457,19 @@ body.cp-lock { overflow: hidden; }
 }
 .cp-wechat-body { min-width: 0; }
 .cp-wechat-name { font-size: 13px; font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; }
+/* 账号类型徽章：公众号 / 服务号 / 视频号 / 小程序 */
+.cp-wechat-kind {
+  display: inline-block; margin-left: 6px; vertical-align: 2px;
+  font-family: var(--font-mono, monospace); font-size: 9.5px; font-weight: 800;
+  letter-spacing: .06em; padding: 1px 5px;
+  border: 1px solid currentColor; color: var(--ink-soft);
+}
 .cp-wechat-id {
   margin-top: 2px; font-size: 11px; color: var(--ink-soft);
   font-family: var(--font-mono, monospace); overflow-wrap: anywhere;
 }
+/* 认证主体与本档案主体不一致时标橙，别让读者误认 */
+.cp-wechat-id.is-warn { color: var(--orange, #FF5A1E); }
 .cp-wechat-note { margin-top: 4px; font-size: 11px; line-height: 1.55; color: var(--ink-soft); }
 .cp-wechat-link {
   display: inline-block; margin-top: 5px; font-size: 11px; font-weight: 700;

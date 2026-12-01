@@ -8,7 +8,7 @@ import { Sup } from './FoldableSection';
 import {
   BusinessBlock, BossProfileBlock, ChartBlock, DataConfidenceBlock, EntityHistoryBlock,
   FundingBlock, InvestorsBlock, KpiBlock, OutlookBlock, PredecessorBlock,
-  RecognitionBlock, WechatBlock,
+  OfficialBlock, RecognitionBlock,
 } from './blocks';
 import {
   CompetitorBlock, InterviewBlock, OfficeBlock, SecureMaterialsBlock,
@@ -124,9 +124,10 @@ export default function CompanyProfilePanel({ c }: { c: Company }) {
       <OfficeBlock c={c} onZoom={openLightbox} />
       <DataConfidenceBlock c={c} />
       <SecureMaterialsBlock c={c} />
-      <SourcesBlock c={c} />
-      <WechatBlock c={c} />
+      {/* 阅读动线：正文 → 官方账号（关注入口）→ 读者互动 → 数据来源收尾 */}
+      <OfficialBlock c={c} />
       <SocialMount cid={c.id} />
+      <SourcesBlock c={c} />
 
       {zoom ? (
         <div

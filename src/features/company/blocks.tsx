@@ -256,20 +256,29 @@ export function DataConfidenceBlock({ c }: { c: Company }) {
   );
 }
 
-/* ── 微信公众号：只收可确证的官方账号；微信号未公开时不编造 ── */
-export function WechatBlock({ c }: { c: Company }) {
+/* ── 官方账号（微信生态）：公众号 / 服务号 / 视频号 / 小程序都收在这里。
+      只收能确证、认证主体对得上的账号；微信号未公开时不编造。
+      认证主体与本档案主体不一致的（如「进门微研」挂在关联公司名下）单独标橙。 ── */
+export function OfficialBlock({ c }: { c: Company }) {
   const wx = c.wechat || [];
   if (!wx.length) return null;
   return (
     <section className="cp-sec">
-      <h4 className="cp-sec-title">微信公众号</h4>
+      <h4 className="cp-sec-title">官方账号</h4>
+      <p className="cp-note">微信生态内的官方账号，按类型列出；认证主体与「{c.shortName || c.name}」不一致的会单独标注。</p>
       <div className="cp-wechat-list">
         {wx.map((w, i) => (
           <div key={i} className="cp-wechat-item">
             <span className="cp-wechat-mark" aria-hidden="true">微</span>
             <div className="cp-wechat-body">
-              <p className="cp-wechat-name">{w.name}<Sup n={w.source || ''} /></p>
+              <p className="cp-wechat-name">{w.name}
+                {w.kind ? <span className="cp-wechat-kind">{w.kind}</span> : null}
+                <Sup n={w.source || ''} />
+              </p>
               {w.account ? <p className="cp-wechat-id">微信号 · {w.account}</p> : null}
+              {w.entity ? (
+                <p className="cp-wechat-id is-warn">认证主体 · {w.entity}{w.entityNote ? `（${w.entityNote}）` : ''}</p>
+              ) : null}
               {w.note ? <p className="cp-wechat-note">{w.note}</p> : null}
               {w.url ? (
                 <a className="cp-wechat-link" href={w.url} target="_blank" rel="noopener noreferrer">查看来源文章 ↗</a>

@@ -224,7 +224,10 @@ export const CompanySchema = z.object({
   })).optional().default([]),
   wechat: z.array(z.object({
     name: z.string(),
+    kind: z.string().optional(),      // 公众号 / 服务号 / 视频号 / 小程序
     account: z.string().optional(),
+    entity: z.string().optional(),    // 认证主体，与本档案主体不一致时前端标橙
+    entityNote: z.string().optional(),
     note: z.string().optional(),
     url: z.string().optional(),
     source: z.union([z.string(), z.number()]).optional(),

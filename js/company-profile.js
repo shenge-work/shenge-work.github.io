@@ -473,24 +473,36 @@
     });
   }
 
-  /* 微信公众号：只收可确证的官方账号；微信号未公开时不编造。 */
-  function wechatBlock(c) {
+  /* 官方账号（微信生态）：公众号 / 服务号 / 视频号 / 小程序都收在这里。
+     只收能确证、认证主体对得上的账号；微信号未公开时不编造。
+     认证主体与本档案主体不一致的（如「进门微研」挂在关联公司名下）单独标橙，
+     避免读者把关联公司的账号当成任职主体的官方号。 */
+  function officialBlock(c) {
     var list = c.wechat || [];
     if (!list.length) return '';
-    var html = '<section class="cp-sec"><h4 class="cp-sec-title">微信公众号</h4><div class="cp-wechat-list">';
+    var html = '<p class="cp-note">微信生态内的官方账号，按类型列出；认证主体与「' +
+      esc(c.shortName || c.name || '') + '」不一致的会单独标注。</p>' +
+      '<div class="cp-wechat-list">';
     list.forEach(function (w) {
       var link = w.url
         ? '<a class="cp-wechat-link" href="' + esc(w.url) +
           '" target="_blank" rel="noopener noreferrer">查看来源文章 ↗</a>'
         : '';
+      var entity = w.entity
+        ? '<p class="cp-wechat-id is-warn">认证主体 · ' + esc(w.entity) +
+          (w.entityNote ? '（' + esc(w.entityNote) + '）' : '') + '</p>'
+        : '';
       html += '<div class="cp-wechat-item">' +
         '<span class="cp-wechat-mark" aria-hidden="true">微</span>' +
-        '<div class="cp-wechat-body"><p class="cp-wechat-name">' + esc(w.name) + sup(w.source || '') + '</p>' +
+        '<div class="cp-wechat-body"><p class="cp-wechat-name">' + esc(w.name) +
+        (w.kind ? '<span class="cp-wechat-kind">' + esc(w.kind) + '</span>' : '') +
+        sup(w.source || '') + '</p>' +
         (w.account ? '<p class="cp-wechat-id">微信号 · ' + esc(w.account) + '</p>' : '') +
+        entity +
         (w.note ? '<p class="cp-wechat-note">' + esc(w.note) + '</p>' : '') +
         link + '</div></div>';
     });
-    return html + '</div></section>';
+    return '<section class="cp-sec"><h4 class="cp-sec-title">官方账号</h4>' + html + '</div></section>';
   }
 
   function recognitionBlock(c) {
@@ -953,9 +965,11 @@
       officeBlock(c, id) +
       dataConfidenceBlock(c) +
       secureMaterialsBlock(c) +
-      sourcesBlock(c) +
-      wechatBlock(c) +
-      (window.CompanySocial ? window.CompanySocial.skeleton(id) : '');
+      officialBlock(c) +
+      /* 阅读动线：正文 → 官方账号（关注入口）→ 读者互动 → 数据来源收尾。
+         来源是附录性质的落款，压在评论区之后，读者要核对出处时往下拉一屏就到。 */
+      (window.CompanySocial ? window.CompanySocial.skeleton(id) : '') +
+      sourcesBlock(c);
     return html;
   }
 
