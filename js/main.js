@@ -502,6 +502,26 @@
           var styleEl = root.querySelector('style');
           var styleText = styleEl && styleEl.textContent ? styleEl.textContent : '';
 
+          /* 浅色 / 深色两张蛇图都会被内联进同一文档，而 Platane/snk 把色板写成
+             <style>:root{--c0…--ce}</style>。内联后 :root 命中的是文档根节点，
+             后插入的深色色板会把浅色整套盖掉——空单元格变 #161b22 黑块、贡献格
+             只剩深绿，浅色主题下几乎分不清等级。这里把色板从 :root 摘出来，
+             改写为 svg 根元素的内联样式（优先级最高、且只作用于自己这棵树），
+             两套色板从此互不干扰。 */
+          var palette = Object.create(null);
+          var paletteBlock = /:root\s*\{([^}]*)\}/.exec(styleText);
+          if (paletteBlock) {
+            styleText = styleText.replace(paletteBlock[0], '');
+            paletteBlock[1].split(';').forEach(function (decl) {
+              var cut = decl.indexOf(':');
+              if (cut < 0) return;
+              var key = decl.slice(0, cut).trim();
+              var val = decl.slice(cut + 1).trim();
+              if (key && val) palette[key] = val;
+            });
+            if (styleEl) styleEl.textContent = styleText;
+          }
+
           /* 原 SVG 的吃块时序烘焙在 @keyframes cN 里：N% 保持原色，N+ε 变回空格。
              实时数据换色后要保持时序、又不能让颜色从旧色慢慢插值到新色，所以用
              每格自己的 --eat-fill 重定义同名 keyframes。 */
@@ -564,6 +584,7 @@
           if (!svg || svg.nodeName.toLowerCase() !== 'svg') return;
           svg.setAttribute('class', (img.getAttribute('class') || '') + ' gh-live');
           svg.setAttribute('aria-hidden', 'true');
+          Object.keys(palette).forEach(function (key) { svg.style.setProperty(key, palette[key]); });
           img.parentNode.replaceChild(svg, img);
         })
         .catch(function () { /* SVG 拿不到就保留原图，不影响统计行 */ });
