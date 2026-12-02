@@ -2666,6 +2666,10 @@ a.cap-ref:hover, a.cap-ref:focus-visible {
   border: 2px dashed var(--ink-soft); padding: 8px 14px;
 }
 
+/* 开发中卡（已开源 · 持续迭代） */
+.work-dev { padding-top: 56px; }
+.work-badge-dev { background: var(--blue); }
+
 @media (max-width: 1024px) {
   .work-card { width: 360px; }
 }
@@ -2673,6 +2677,7 @@ a.cap-ref:hover, a.cap-ref:focus-visible {
   .works-set { gap: 16px; padding-right: 16px; }
   .work-card { width: min(92vw, 360px); padding: 18px 16px; }
   .work-upcoming { padding-top: 52px; }
+  .work-dev { padding-top: 52px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .works-scroller { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }

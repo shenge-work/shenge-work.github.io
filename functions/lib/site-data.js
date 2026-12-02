@@ -600,6 +600,21 @@ export default {
     },
     {
       "no": "W-04",
+      "title": "AegisLoop · Agent 运行时",
+      "titleEn": "AEGISLOOP-RUNTIME",
+      "desc": "可审计的持久化 Agent 运行时（开发中）：事件溯源是唯一事实源，Checkpoint 只负责加速恢复；Task / Attempt / Step 分层，用稳定幂等键 + 请求哈希 + 对账承接「至少一次」语义；租约 + fencing token 拦下过期 Worker 的陈旧提交；工具走受管 Gateway、Skill 版本化按需披露、长期记忆按租户隔离；另附模型 × Harness 可复现基准（96 组首轮矩阵）。Python / FastAPI + PostgreSQL，MIT。",
+      "tech": [
+        "Python",
+        "FastAPI",
+        "事件溯源",
+        "PostgreSQL",
+        "MIT"
+      ],
+      "github": "https://github.com/shenge-work/aegisloop-runtime",
+      "status": "in-progress"
+    },
+    {
+      "no": "W-05",
       "title": "Personal Agent · 贾维斯",
       "titleEn": "PERSONAL AGENT",
       "desc": "个人 AI 智能体（预告）：面向日常任务的个人智能助理，未来着手开发，覆盖任务与社交场景。",
@@ -610,7 +625,7 @@ export default {
       "status": "upcoming"
     },
     {
-      "no": "W-05",
+      "no": "W-06",
       "title": "AI Reply · 社交自动回复",
       "titleEn": "AI-REPLY",
       "desc": "AI 社交回复助手（预告）：自动回复社交 / 产品消息，缓解社恐与线上社交困难；可获取聊天记录、分析对方性格特点与需求，辅助更自然的互动。项目名待定。",
@@ -622,7 +637,7 @@ export default {
       "status": "upcoming"
     },
     {
-      "no": "W-06",
+      "no": "W-07",
       "title": "Skill Hub · 技能中枢",
       "titleEn": "SKILL HUB",
       "desc": "AI 技能中枢（预告）：聚合、规划与按需调用个人 AI 技能包，支持技能检索、索引与持续更新。",
