@@ -306,8 +306,9 @@ const showPeople = peopleVisible(people);
     <div class="works-track" id="worksGrid">
       <div class="works-set">
         {(d.works || []).map((w) => (
-          <article class={`work-card${w.status === 'upcoming' ? ' work-upcoming' : ''}`}>
+          <article class={`work-card${w.status === 'upcoming' ? ' work-upcoming' : ''}${w.status === 'in-progress' ? ' work-dev' : ''}`}>
             {w.status === 'upcoming' && <span class="work-badge">预告 · 规划中</span>}
+            {w.status === 'in-progress' && <span class="work-badge work-badge-dev">开发中 · 持续迭代</span>}
             <div class="work-head">
               <span class="work-no" aria-hidden="true">{w.no}</span>
               <h3 class="work-title">{w.title}<span class="work-title-en">{w.titleEn}</span></h3>
@@ -334,8 +335,9 @@ const showPeople = peopleVisible(people);
       </div>
       <div class="works-set" aria-hidden="true">
         {(d.works || []).map((w) => (
-          <article class={`work-card${w.status === 'upcoming' ? ' work-upcoming' : ''}`}>
+          <article class={`work-card${w.status === 'upcoming' ? ' work-upcoming' : ''}${w.status === 'in-progress' ? ' work-dev' : ''}`}>
             {w.status === 'upcoming' && <span class="work-badge">预告 · 规划中</span>}
+            {w.status === 'in-progress' && <span class="work-badge work-badge-dev">开发中 · 持续迭代</span>}
             <div class="work-head">
               <span class="work-no" aria-hidden="true">{w.no}</span>
               <h3 class="work-title">{w.title}<span class="work-title-en">{w.titleEn}</span></h3>
@@ -362,7 +364,7 @@ const showPeople = peopleVisible(people);
       </div>
     </div>
   </div>
-  <p class="proj-hint"><span class="pixel-arrow" aria-hidden="true">▶▶</span> 已上线作品点击「GitHub 源码」直达仓库；带「预告」角标为规划中的项目，敬请期待</p>
+  <p class="proj-hint"><span class="pixel-arrow" aria-hidden="true">▶▶</span> 已上线作品点击「GitHub 源码」直达仓库；「开发中」为已开源、仍在迭代的半成品；带「预告」角标为规划中的项目，敬请期待</p>
 </section>
 
 <!-- ══════════════ SEC.04 专业技能 ══════════════ -->
