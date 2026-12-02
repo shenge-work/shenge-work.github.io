@@ -976,7 +976,7 @@
       ],
       "summary": {
         "problem": "长任务 Agent 不是「一个 prompt 循环」：Worker 可能在工具成功后崩溃，过期的 Worker 可能提交陈旧结果，模型也可能试图读别的租户的记忆。把这些交给模型自觉，等于没有正确性。",
-        "solution": "做一个事件溯源的 Agent 运行时：事件是唯一事实源，Checkpoint 只加速恢复；Task / Attempt / Step 分层；租约 + fencing token 挡住陈旧提交；工具走受管 Gateway，Skill 版本化按需披露，记忆按租户隔离。",
+        "solution": "做一个事件溯源的 Agent Runtime：事件是唯一事实源，Checkpoint 只加速恢复；Task / Attempt / Step 分层；租约 + fencing token 挡住陈旧提交；工具走受管 Gateway，Skill 版本化按需披露，记忆按租户隔离。",
         "result": "当前是可执行脚手架：可跑 API、领域契约、内存适配器、初始迁移、测试与 96 组基准计划生成器。持久化 Worker、真实模型、生产 OIDC 明确列为路线图，不冒称已完成。"
       },
       "positioning": {
@@ -1299,8 +1299,8 @@
         "quote": "长任务 Agent 的可信度，不来自模型多聪明，而来自崩溃之后还能说清发生了什么。"
       },
       "seo": {
-        "title": "作品案例 · AegisLoop Agent 运行时（开发中）| 陈培胜",
-        "description": "事件溯源的持久化 Agent 运行时：Task / Attempt / Step 分层、租约与 fencing token、受管工具网关、版本化 Skill、租户隔离记忆，以及 96 组模型 × Harness 可复现基准。当前为可执行脚手架。",
+        "title": "作品案例 · AegisLoop Agent Runtime（开发中）| 陈培胜",
+        "description": "事件溯源的持久化 Agent Runtime：Task / Attempt / Step 分层、租约与 fencing token、受管工具网关、版本化 Skill、租户隔离记忆，以及 96 组模型 × Harness 可复现基准。当前为可执行脚手架。",
         "ogDescription": "模型可以提议，但不能自己批准：把长任务 Agent 的恢复、授权与副作用收进控制平面。"
       }
     }

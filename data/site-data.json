@@ -600,10 +600,10 @@
     },
     {
       "no": "W-04",
-      "title": "AegisLoop · Agent 运行时",
+      "title": "AegisLoop · Agent Runtime",
       "titleEn": "AEGISLOOP-RUNTIME",
       "detailId": "aegisloop",
-      "desc": "可审计的持久化 Agent 运行时（开发中）：事件溯源是唯一事实源，Checkpoint 只负责加速恢复；Task / Attempt / Step 分层，用稳定幂等键 + 请求哈希 + 对账承接「至少一次」语义；租约 + fencing token 拦下过期 Worker 的陈旧提交；工具走受管 Gateway、Skill 版本化按需披露、长期记忆按租户隔离；另附模型 × Harness 可复现基准（96 组首轮矩阵）。Python / FastAPI + PostgreSQL，MIT。",
+      "desc": "可审计的持久化 Agent Runtime（开发中）：事件溯源是唯一事实源，Checkpoint 只负责加速恢复；Task / Attempt / Step 分层，用稳定幂等键 + 请求哈希 + 对账承接「至少一次」语义；租约 + fencing token 拦下过期 Worker 的陈旧提交；工具走受管 Gateway、Skill 版本化按需披露、长期记忆按租户隔离；另附模型 × Harness 可复现基准（96 组首轮矩阵）。Python / FastAPI + PostgreSQL，MIT。",
       "tech": [
         "Python",
         "FastAPI",
