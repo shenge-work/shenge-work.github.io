@@ -84,8 +84,11 @@
         if (t.hasAttribute && t.hasAttribute('data-pv-close')) { close(); return; }
         if (t.hasAttribute && t.hasAttribute('data-pv-print')) {
           close();
-          /* 导出链路不变：仍是原来那一次 window.print() */
-          window.print();
+          /* 导出链路不变：仍是原来那一次 window.print()；
+             但打印的是当前 DOM，手机号在页面里是掩码，先确保已揭示
+             （未揭示时弹 Turnstile，通过后号码变明文）再打印，否则
+             导出的 PDF 手机号是脱敏的。 */
+          doPrint();
           return;
         }
         t = t.parentNode;
@@ -100,6 +103,21 @@
     if (!ov) return;
     ov.hidden = true;
     document.body.classList.remove('pv-open');
+  }
+
+  /* 打印前确保手机号已揭示：未揭示先弹 Turnstile，通过后再 window.print()。
+     揭示失败（用户取消 / 组件异常）则不打印，避免导出脱敏简历。 */
+  function doPrint() {
+    var reveal = (window.PhoneReveal && window.PhoneReveal.ensureRevealed) || null;
+    var hasPhone = !!document.querySelector('[data-cp-phone-mask]');
+    if (!reveal || !hasPhone) { window.print(); return; }
+    var doPrintNow = function () { window.print(); };
+    var p;
+    try { p = reveal(); } catch (e) { p = Promise.reject(e); }
+    Promise.resolve(p).then(doPrintNow, function (err) {
+      /* 用户主动取消验证或验证失败：不打印，退回页面让用户重新操作 */
+      try { console.warn('[print-preview] 手机号未揭示，已取消打印', err && err.message); } catch (e) {}
+    });
   }
 
   window.openPrintPreview = function () {

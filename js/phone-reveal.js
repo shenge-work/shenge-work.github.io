@@ -13,6 +13,10 @@
   var busy = false;
   var widget = null;
   var pendingBox = null;
+  /* 打印导出等场景需要「确保号码已揭示」：调用方 await 这个 Promise，
+     已揭示立即 resolve；否则打开 Turnstile 浮层，验证成功才 resolve。 */
+  var pendingResolve = null;
+  var pendingReject = null;
 
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
@@ -67,6 +71,13 @@
     if (box) { box.hidden = true; box.innerHTML = ''; }
   }
 
+  function settle(resolve, reject, err) {
+    pendingResolve = null;
+    pendingReject = null;
+    if (err) { if (reject) reject(err); }
+    else if (resolve) resolve();
+  }
+
   function onToken(token) {
     if (busy || done || !token) return;
     busy = true;
@@ -81,6 +92,7 @@
       .then(function (res) {
         if (res.status === 200 && res.data && res.data.ok) {
           showRevealed(res.data.data || res.data);
+          settle(pendingResolve, pendingReject, null);
           return;
         }
         throw new Error((res.data && res.data.message) || '校验失败');
@@ -91,6 +103,7 @@
           try { window.turnstile.reset(widget); } catch (e) {}
         }
         try { console.warn('[phone-reveal]', err && err.message); } catch (e) {}
+        settle(pendingResolve, pendingReject, err);
         alert('验证未通过：' + ((err && err.message) || '请重试'));
       })
       .then(function () { busy = false; });
@@ -102,7 +115,7 @@
     if (!box) return;
     pendingBox = box;
     box.__cpBtn = btn;
-    btn.textContent = '请在下方完成验证…';
+    if (btn) btn.textContent = '请在下方完成验证…';
     box.hidden = false;
     ensureScript().then(function () {
       if (widget != null) { try { window.turnstile.reset(widget); } catch (e) {} return; }
@@ -114,15 +127,34 @@
         'expired-callback': function () {},
         'error-callback': function () {
           box.hidden = true;
-          btn.textContent = '验证揭示号码';
+          if (btn) btn.textContent = '验证揭示号码';
+          settle(pendingResolve, pendingReject, new Error('验证组件异常，请重试'));
         },
       });
     }).catch(function () {
       box.hidden = true;
-      btn.textContent = '验证揭示号码';
+      if (btn) btn.textContent = '验证揭示号码';
+      settle(pendingResolve, pendingReject, new Error('校验组件加载失败，请稍后重试'));
       alert('校验组件加载失败，请稍后重试');
     });
   }
+
+  /* 打印导出等场景：确保号码已揭示（已揭示立即成功；否则打开验证浮层等待） */
+  function ensureRevealed() {
+    if (done && document.querySelector('[data-cp-phone-revealed]')) return Promise.resolve();
+    return new Promise(function (resolve, reject) {
+      /* 已有等待中的验证，直接复用，不重复弹浮层 */
+      if (pendingResolve) { reject(new Error('请先完成当前号码验证')); return; }
+      pendingResolve = resolve;
+      pendingReject = reject;
+      /* 没有显式按钮时（如打印流程），找一个现有揭示按钮作为浮层的挂靠提示；
+         若页面尚未挂载按钮，则直接打开浮层（openChallenge 已兼容 btn 为空） */
+      var btn = $('[data-cp-reveal]');
+      openChallenge(btn || null);
+    });
+  }
+
+  window.PhoneReveal = { ensureRevealed: ensureRevealed, isRevealed: function () { return done; } };
 
   function mount() {
     if (!document.querySelector('[data-cp-phone-mask]')) return;
