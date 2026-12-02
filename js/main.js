@@ -317,9 +317,13 @@
       var dev = w.status === 'in-progress';
       /* 有 detailId 的作品有独立案例页（work/<id>.html），入口放在链接区第一位 */
       var _caseLink = w.detailId
-        ? '<a class="work-link work-case" href="work/' + esc(w.detailId) + '.html" target="_blank" rel="noopener noreferrer" aria-label="查看 ' + esc(w.title) + ' 的项目案例">查看案例 →</a>'
+        ? '<a class="work-link work-case" href="work/' + esc(w.detailId) + '.html" aria-label="查看 ' + esc(w.title) + ' 的项目案例">查看案例 →</a>'
         : '';
-      return '<article class="work-card' + (up ? ' work-upcoming' : '') + (dev ? ' work-dev' : '') + '">' +
+      var _cardHit = w.detailId
+        ? '<a class="work-card-hit" href="work/' + esc(w.detailId) + '.html" tabindex="-1" aria-hidden="true"></a>'
+        : '';
+      return '<article class="work-card' + (w.detailId ? ' has-case' : '') + (up ? ' work-upcoming' : '') + (dev ? ' work-dev' : '') + '">' +
+        _cardHit +
         (up ? '<span class="work-badge">预告 · 规划中</span>' : '') +
         (dev ? '<span class="work-badge work-badge-dev">开发中 · 持续迭代</span>' : '') +
         '<div class="work-head"><span class="work-no" aria-hidden="true">' + esc(w.no) + '</span>' +

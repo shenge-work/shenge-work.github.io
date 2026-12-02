@@ -1,7 +1,7 @@
 {
   "meta": {
     "_note": "个人作品案例（CASE STUDY）唯一真相源。首页 SEC.06 作品卡通过 works[].detailId 找到这里，由 scripts/render_work_details.mjs 生成 work/<id>.html。所有指标必须能对应到仓库里的事实；标题/技术栈复用 site-data.json 的 works 条目，避免两处漂移。",
-    "updated": "2026-11-22"
+    "updated": "2026-12-03"
   },
   "works": {
     "portfolio": {
@@ -238,6 +238,1070 @@
         "title": "作品案例 · 求职作品集本站 | 陈培胜",
         "description": "从 0 到 1 独立完成的个人求职作品集：单一数据源驱动首页、简历、作品案例与 RAG 问答，2 页简历自动校验，静态优先架构与三条真实难题的处置过程。",
         "ogDescription": "一份 JSON 驱动四个消费端，用生成脚本与 CI 门禁守住 2 页红线 —— 一个人做完整套内容系统。"
+      }
+    },
+    "career-agent": {
+      "tagline": "把求职杂活收进一台本地服务器，简历与情报不出本机",
+      "role": "独立完成 · 产品定义 / 全栈 / 桌面端 / 同步协议 / 部署",
+      "period": "2026.06 — 至今",
+      "status": "本地可用 · v2 持续迭代",
+      "liveLabel": "产品页",
+      "links": {
+        "live": "https://career-agent-3gi.pages.dev/",
+        "repo": "https://github.com/shenge-work/career-agent"
+      },
+      "heroMetrics": [
+        {
+          "value": "22",
+          "unit": "条",
+          "label": "业务路由",
+          "note": "HashRouter，单页应用"
+        },
+        {
+          "value": "372",
+          "unit": "项",
+          "label": "自动化测试",
+          "note": "369 通过 / 3 跳过，2026-11 基线"
+        },
+        {
+          "value": "20",
+          "unit": "个",
+          "label": "数据库迁移",
+          "note": "手写 SQL，可逐条回放"
+        },
+        {
+          "value": "0",
+          "unit": "业务库",
+          "label": "留在云端",
+          "note": "E2EE，云端只见密文"
+        }
+      ],
+      "summary": {
+        "problem": "投递、改简历、查公司、跟内推、记面试复盘，全散在招聘 App、Excel、Word 和聊天记录里。云端简历工具更省事，代价是把履历、投递记录和公司情报交给第三方。",
+        "solution": "做成本地优先的求职工作台：岗位是「第一公民」，本地 NestJS 服务 + PGlite 存业务数据，附件按内容寻址落在本机；AI 只读写本机，跨设备同步走端到端加密的哑云。",
+        "result": "22 条业务路由、20 个迁移、369 项测试通过；双版 PDF、六维公司档案、AI 面试练习、附件库与恢复码同步全部在本机闭环，关掉云也能用。"
+      },
+      "positioning": {
+        "forWho": "正在密集投递、又在意简历与求职记录隐私的人；愿意在自己电脑上装一次本地服务的人。",
+        "notFor": [
+          "不做多用户 SaaS：没有管理员、没有成员体系，账号一律平等",
+          "不做云端业务库：E2EE 下托管数据库的查询、触发器、RLS 全部失效",
+          "不做通用 ATS：服务对象是个人求职者，不是企业招聘流程"
+        ],
+        "why": "求职周期短、数据极敏感、几乎都是单人使用 —— 这三个条件决定了「本地优先 + 可替换同步通道」比云端协作更划算。"
+      },
+      "architecture": {
+        "intro": "浏览器 / Electron 壳只连本机 127.0.0.1；业务数据、附件字节、渲染引擎都在本地，云端只承担「存密文」这一件事。",
+        "layers": [
+          {
+            "key": "client",
+            "name": "客户端",
+            "role": "React SPA + Electron 壳，负责交互与桌面能力",
+            "items": [
+              "Vite + React 19",
+              "HashRouter · 22 条业务路由",
+              "Electron 首次建号向导"
+            ]
+          },
+          {
+            "key": "api",
+            "name": "本机服务",
+            "role": "NestJS + Fastify，业务与权限的唯一入口",
+            "items": [
+              "auth / tenant（行级隔离）",
+              "resumes / render / ai",
+              "collect（BOSS 聊天采集）",
+              "security（回环守卫）"
+            ]
+          },
+          {
+            "key": "store",
+            "name": "本地存储",
+            "role": "业务数据与附件字节分开存，各自可替换",
+            "items": [
+              "PGlite（PostgreSQL WASM，./pgdata）",
+              "blobs/sha256/<前2>/<后62>",
+              "attachments 表只存元数据",
+              "可平替真 PostgreSQL"
+            ]
+          },
+          {
+            "key": "render",
+            "name": "渲染孤岛",
+            "role": "v1 渲染引擎继续服役，预览与 PDF 同源",
+            "items": [
+              "legacy/ 8 个 JS + css（vm 沙箱）",
+              "headless Chrome 分页",
+              "矢量 PDF（文字可选中）",
+              "图片版 PDF（精确分页）"
+            ]
+          },
+          {
+            "key": "sync",
+            "name": "同步通道",
+            "role": "换云厂商只换 Transport，业务代码不动",
+            "items": [
+              "离线增量包（目录 + JSON）",
+              "自建 /v1（SQLite + 磁盘 blob）",
+              "Cloudflare / CloudBase 适配（保留）",
+              "恢复码 → scrypt → HKDF → AES-256-GCM"
+            ]
+          }
+        ],
+        "flow": [
+          "本地登录",
+          "写入岗位 / 简历",
+          "PGlite 落库",
+          "预览 / 导出 PDF",
+          "change_log 记账",
+          "E2EE 封包",
+          "云端只存密文"
+        ]
+      },
+      "stackChoices": [
+        {
+          "choice": "PGlite，而不是 Docker 里的 PostgreSQL",
+          "why": "装好即用、数据就是一个目录，还能平替切换真 PG。求职工具不该要求用户先学容器。",
+          "rejected": "Docker Compose、云数据库；代价是单进程、并发能力弱"
+        },
+        {
+          "choice": "本机服务 + Electron 壳，而不是纯浏览器应用",
+          "why": "要读本地文件、起子进程、跑无头 Chrome、监听回环端口，浏览器权限模型给不了。",
+          "rejected": "纯 Web App；代价是安装包、签名与双平台发版"
+        },
+        {
+          "choice": "附件按 sha256 内容寻址，元数据入库",
+          "why": "同内容天然去重，换存储只要实现一个 BlobStore 接口；云端 object key 可复用同一个 hash。",
+          "rejected": "把字节塞进数据库；代价是软删除与 blob GC 要自己管"
+        },
+        {
+          "choice": "E2EE 哑云，而不是托管业务库",
+          "why": "云端只需设备授权、分配递增 seq、存加密事件流与 blob，看不到任何业务内容。",
+          "rejected": "Supabase 等托管 PG；代价是恢复码丢失就无法解密，服务端也帮不了"
+        },
+        {
+          "choice": "22 条路由全走 HashRouter",
+          "why": "本地文件与深链都简单，不依赖服务端 rewrite；这个产品也不需要 SSR 和 SEO。",
+          "rejected": "多页 / SSR；代价是首屏包体与路由分层成本"
+        }
+      ],
+      "capabilities": [
+        {
+          "name": "岗位主线",
+          "problem": "投递状态、JD、用的哪版简历、聊了什么，分散在四五个地方。",
+          "how": "以 Application 为核心：6 态推进 + application_events 时间线，挂 JD、关联简历、投递话术与面试复盘。",
+          "proof": "#/applications · 6 态状态机"
+        },
+        {
+          "name": "简历编辑器",
+          "problem": "改一句话就要重新导出、重新数页，版本改错还回不去。",
+          "how": "左栏 A4 实时预览、右栏结构表单，停 800ms 自动保存；本地版本历史自动留痕，手动快照永不清理，恢复前再备份一次。",
+          "proof": "矢量 / 图片双版 PDF · 可逆恢复"
+        },
+        {
+          "name": "公司档案与内推",
+          "problem": "面试前查公司要跳十几个页面，内推跟进全靠记忆。",
+          "how": "六维调研、行业检索、招聘官网与内推信息关联；列表按「进行中优先 + 下次跟进日」排序，逾期直接标红。",
+          "proof": "#/companies · #/referrals · 一键简报"
+        },
+        {
+          "name": "AI 面试练习",
+          "problem": "对着题库背答案，练不出针对这份 JD 的追问。",
+          "how": "简历 + JD + 面经 + 复盘四源出题，有限动态追问，6 维 1–4 档 Rubric 评分；弱项回流到下一场，形成成长曲线。",
+          "proof": "5 张 practice_* 表 · 无 Key 本地题库降级"
+        },
+        {
+          "name": "附件库",
+          "problem": "证书、作品集、离职证明散落各处，上传后不敢确定安不安全。",
+          "how": "拖拽上传、20MB 上限、magic number 白名单判类型；字节按 sha256 落盘，只留一个带会话鉴权的读取端点。",
+          "proof": "GET /api/attachments/:id/raw · nosniff + CSP sandbox"
+        },
+        {
+          "name": "跨设备同步",
+          "problem": "换电脑就得重来，又不想把求职数据交给云。",
+          "how": "恢复码派生 vaultId / authKey / encKey / macKey；事件与 blob AES-256-GCM 加密，pull 时校验 seq 严格递增，冲突走 CAS 与快照恢复。",
+          "proof": "4 套 Transport 共用同一协议"
+        }
+      ],
+      "pipeline": {
+        "title": "一条投递从创建到复盘，全程留在本机",
+        "steps": [
+          {
+            "no": "01",
+            "name": "建岗位",
+            "desc": "录入公司、JD、渠道，指定主简历"
+          },
+          {
+            "no": "02",
+            "name": "改简历",
+            "desc": "按 JD 派生版本，A4 预览 + 体检规则"
+          },
+          {
+            "no": "03",
+            "name": "投出去",
+            "desc": "导出双版 PDF，记录投递事件与话术"
+          },
+          {
+            "no": "04",
+            "name": "做调研",
+            "desc": "公司档案 / 内推 / 面试简报就地生成"
+          },
+          {
+            "no": "05",
+            "name": "复盘",
+            "desc": "面试练习评分与弱项回流下一场"
+          }
+        ],
+        "tree": [
+          "src/web/        React SPA（22 条路由）",
+          "src/server/     NestJS：auth / tenant / resumes / render / ai / collect",
+          "legacy/         v1 渲染引擎（vm 沙箱，只读引用）",
+          "drizzle/        手写迁移 SQL（0000–0020）",
+          "blobs/sha256/   附件字节（内容寻址，不进库）",
+          "cloud/sync-*/   离线包 / 自建 /v1 / Cloudflare / CloudBase"
+        ]
+      },
+      "issues": [
+        {
+          "id": "ISSUE-01",
+          "title": "三个「序号」差点把同步写废",
+          "symptom": "本地增量游标、跨设备因果时钟、云端事件顺序混着用，偶尔漏事件、偶尔误判冲突。",
+          "diagnosis": "change_log.hlc、业务行 hlc、云端 seq 看起来都是「时间」，职责却完全不同；混用会让断点续传和 LWW 互相打架。",
+          "fix": "拆开三层：change_log.hlc 只做本地拉取游标，行业务 hlc 只做跨设备 LWW，云端 seq 只管断点续传、绝不参与冲突判定。",
+          "result": "断点续传可重放、冲突判定可解释，三种通道跑同一套协议。"
+        },
+        {
+          "id": "ISSUE-02",
+          "title": "云端选了四轮，最后回到一台轻量服务器",
+          "symptom": "Cloudflare R2 卡在订阅结账、workers.dev 在本地网络不可达；CloudBase 代码写完却没法在控制台完成部署。",
+          "diagnosis": "把「云厂商」当成了架构的一部分，实际上业务只依赖 SyncTransport 的六个方法。",
+          "fix": "把协议与存储解耦，复用账号下已有的一台 2 核 2G 轻量服务器，跑同一套 /v1 + SQLite + 磁盘 blob。",
+          "result": "零新增成本、公网可达；换云厂商变成换一个适配器，业务代码一行不改。"
+        },
+        {
+          "id": "ISSUE-03",
+          "title": "附件不能信扩展名，也不能直挂目录",
+          "symptom": "上传 .svg / .zip 后，浏览器可能按 HTML 解释；如果把 blobs 目录静态暴露，等于绕开鉴权。",
+          "diagnosis": "客户端的 content-type 与扩展名都可以伪造；文件字节一旦被当作页面渲染，就是存储型 XSS。",
+          "fix": "类型只认 magic number 白名单；读取只留 /api/attachments/:id/raw 一条路，带会话鉴权、nosniff 与 CSP sandbox，SVG / zip / 文本强制下载。",
+          "result": "附件可预览、可下载，但无法在本站上下文里执行。"
+        }
+      ],
+      "outcomes": {
+        "metrics": [
+          {
+            "value": "22",
+            "unit": "条",
+            "label": "业务路由"
+          },
+          {
+            "value": "372",
+            "unit": "项",
+            "label": "测试（369 通过）"
+          },
+          {
+            "value": "20",
+            "unit": "个",
+            "label": "数据库迁移"
+          },
+          {
+            "value": "4",
+            "unit": "套",
+            "label": "同步 Transport"
+          },
+          {
+            "value": "0",
+            "unit": "字节",
+            "label": "业务数据上云"
+          }
+        ],
+        "evidence": [
+          {
+            "label": "源码仓库",
+            "href": "https://github.com/shenge-work/career-agent"
+          },
+          {
+            "label": "产品页",
+            "href": "https://career-agent-3gi.pages.dev/"
+          },
+          {
+            "label": "v2 重构归档",
+            "href": "https://github.com/shenge-work/career-agent/tree/main/docs"
+          }
+        ]
+      },
+      "highlights": [
+        {
+          "title": "岗位是第一公民",
+          "so": "所有简历版本、公司情报、内推与复盘都挂在同一个岗位上，翻记录不用再拼线索。"
+        },
+        {
+          "title": "本地优先不是口号",
+          "so": "断网可用、云端零业务库；连同步都是可选的，关掉不影响核心流程。"
+        },
+        {
+          "title": "渲染同源",
+          "so": "编辑器预览与导出的 PDF 走同一套 v1 渲染引擎，所见即所得，不靠两套样式对齐。"
+        },
+        {
+          "title": "恢复码即密钥",
+          "so": "换设备只抄一串码，不改密码、不找回邮箱；云端连 salt 都只存公开的一半。"
+        },
+        {
+          "title": "可替换的云",
+          "so": "离线包、自建、Cloudflare、CloudBase 四套 Transport 平级，选型失败不会拖死产品。"
+        }
+      ],
+      "roadmap": {
+        "now": [
+          "岗位聚合视图收口：把 tracker 与 applications 合成一条主线",
+          "桌面安装包在两台真机上跑通恢复码加入"
+        ],
+        "next": [
+          "补真 .docx 导出（当前 doc 是 HTML 伪装）",
+          "D7 公司相册 / PNG 简报，snippets 进入同步清单"
+        ],
+        "later": [
+          "更多招聘渠道的本地采集",
+          "把同步协议抽成独立的开源小包"
+        ]
+      },
+      "retro": {
+        "learned": [
+          "先想清楚「什么必须留在本机」，再谈云；顺序反了，架构会被厂商牵着走。",
+          "把时间、顺序、因果拆开命名，比写注释更能防错。",
+          "安全边界要放在唯一的读写入口上，而不是散落在每个调用点。",
+          "可替换性不是抽象层多，而是协议稳定、实现可以随时换。"
+        ],
+        "reusable": [
+          "E2EE 同步协议：恢复码派生密钥 + 加密事件流 + CAS 冲突",
+          "内容寻址附件存储与单点鉴权读取",
+          "四套 Transport 的契约测试骨架"
+        ],
+        "quote": "本地优先的难点不是把数据放本机，而是让「不上云」这件事不影响体验。"
+      },
+      "seo": {
+        "title": "作品案例 · CareerAgent 求职工作台 | 陈培胜",
+        "description": "本地优先的 AI 求职工作台：岗位主线、双版 PDF 简历、公司档案与内推、AI 面试练习、内容寻址附件与 E2EE 跨设备同步。22 条业务路由、20 个迁移、369 项测试通过。",
+        "ogDescription": "把投递、改简历、查公司、练面试收进一台本地服务器；云端只存密文，关掉云也能用。"
+      }
+    },
+    "im-gateway": {
+      "tagline": "把五个 IM 平台的差异，收进一份与平台无关的语义模型",
+      "role": "独立完成 · 架构设计 / Go 实现 / 分布式协调 / 部署",
+      "period": "2026.10 — 至今",
+      "status": "可运行 · 持续补平台",
+      "liveLabel": "源码",
+      "links": {
+        "repo": "https://github.com/shenge-work/im-gateway"
+      },
+      "heroMetrics": [
+        {
+          "value": "5+1",
+          "unit": "个",
+          "label": "接入平台",
+          "note": "飞书 / 钉钉 / 企微 / 微信 / QQ + Generic"
+        },
+        {
+          "value": "6",
+          "unit": "段",
+          "label": "消息流水线",
+          "note": "接入 → 归一化 → 总线 → 路由 → 处理 → 出站"
+        },
+        {
+          "value": "5",
+          "unit": "个",
+          "label": "分布式原语",
+          "note": "租约 / 总线 / 去重 / 限流 / 存储"
+        },
+        {
+          "value": "0",
+          "unit": "依赖",
+          "label": "运行时",
+          "note": "Go 静态编译，单二进制"
+        }
+      ],
+      "summary": {
+        "problem": "每个 IM 平台的报文、限额、回调方式都不一样。业务侧每接一个平台就要重写一遍适配，多实例部署后又要面对重复推送、并发配额和滚动发布丢消息。",
+        "solution": "做一个统一网关：平台差异封在适配器与能力矩阵里，分布式正确性封在协调层里；上层只面对 core.Event 这一份语义模型。",
+        "result": "一套代码接 5 个平台 + Generic；同一事件只生效一次、同一会话分区内有序、滚动发布不丢消息；本地 mem 与生产 redis 共用同一组接口。"
+      },
+      "positioning": {
+        "forWho": "要把多个 IM 平台接进同一套机器人 / 客服 / 告警系统的团队；需要多实例扩容又不想自己处理幂等的人。",
+        "notFor": [
+          "不做 IM 客户端：只做服务端网关，不碰 UI 与消息渲染",
+          "不做平台 SDK 大杂烩：适配器只做协议翻译，不承诺平台全部高级能力",
+          "不假设 exactly-once：平台不保证的语义，网关只用租约 + 去重逼近"
+        ],
+        "why": "平台会继续增加，业务不该跟着重写。把「差异」和「正确性」分别收敛到两层，是这类网关唯一可持续的结构。"
+      },
+      "architecture": {
+        "intro": "六段流水线，每段有明确输入输出；协调层五个原语接口可换实现，单机用内存，生产用 Redis。",
+        "layers": [
+          {
+            "key": "channel",
+            "name": "接入适配",
+            "role": "把平台报文翻译成 RawInbound",
+            "items": [
+              "飞书 / 钉钉 / 企微 / 微信 / QQ",
+              "Generic：配置驱动任意 HTTP 平台",
+              "Capabilities 能力矩阵"
+            ]
+          },
+          {
+            "key": "normalize",
+            "name": "归一化",
+            "role": "RawInbound → core.Event，抹平字段差异",
+            "items": [
+              "统一消息类型与附件模型",
+              "平台原始字段保留在 metadata",
+              "失败可回放"
+            ]
+          },
+          {
+            "key": "bus",
+            "name": "共享队列",
+            "role": "按 chat_id 分区，分区内严格有序",
+            "items": [
+              "coord.Bus",
+              "mem 单机 / redis 多实例",
+              "副本之间分摊会话"
+            ]
+          },
+          {
+            "key": "router",
+            "name": "会话路由",
+            "role": "同一会话只落在一个副本，避免乱序",
+            "items": [
+              "hash(chat_id) 分区",
+              "租约持有者消费长连接 / 轮询",
+              "Deduper 幂等窗口"
+            ]
+          },
+          {
+            "key": "handler",
+            "name": "处理器",
+            "role": "业务机器人只处理 core.Event",
+            "items": [
+              "echo 联调",
+              "可替换 agent 接口",
+              "限流与重试在出站前"
+            ]
+          },
+          {
+            "key": "outbound",
+            "name": "出站约束",
+            "role": "按平台能力降级，统一限流与分片",
+            "items": [
+              "单条字节上限",
+              "Burst/s 令牌桶",
+              "不支持编辑则重发",
+              "附件数量降级"
+            ]
+          }
+        ],
+        "flow": [
+          "平台回调",
+          "适配解析",
+          "core.Event",
+          "总线分区",
+          "处理器",
+          "出站降级",
+          "平台发送"
+        ]
+      },
+      "stackChoices": [
+        {
+          "choice": "Go 静态编译，单二进制",
+          "why": "网关是长期在线的基础设施，部署越简单越不容易出运维事故；容器与 K8s 都不需要额外运行时。",
+          "rejected": "Node / Python 多进程；代价是镜像更大、依赖更多"
+        },
+        {
+          "choice": "五个分布式原语做成接口",
+          "why": "单机联调不需要 Redis，生产再换；同时把「租约、去重、限流」的语义显式写出来，而不是散在业务代码里。",
+          "rejected": "直接绑死 Redis 客户端；代价是本地调试要起依赖"
+        },
+        {
+          "choice": "按 chat_id 分区，而不是全局串行",
+          "why": "同一会话必须有序，不同会话可以并行；按会话哈希能同时拿到顺序与吞吐。",
+          "rejected": "全局单队列；代价是吞吐被一把锁卡死"
+        },
+        {
+          "choice": "能力矩阵 + 出站降级",
+          "why": "平台能力不一致是常态，与其在业务里判断平台，不如让适配器声明能力、出站层统一消费。",
+          "rejected": "每个平台单独写出站逻辑；代价是组合爆炸"
+        },
+        {
+          "choice": "租约 + 消费侧去重，而不是承诺 exactly-once",
+          "why": "平台可能重推、也可能不广播；网关只能保证「同一时刻一个持有者」+「同一事件只生效一次」。",
+          "rejected": "对外宣称精确一次；代价是隐藏了真实语义"
+        }
+      ],
+      "capabilities": [
+        {
+          "name": "多平台适配",
+          "problem": "每接一个平台都要重写报文解析与发送。",
+          "how": "实现 channel.Channel 一个包，在 bootstrap 注册一行；主链路、配置、部署都不动。",
+          "proof": "internal/channel/* · docs/add-a-platform.md"
+        },
+        {
+          "name": "六段流水线",
+          "problem": "消息从进来到发出，中间状态没人说得清。",
+          "how": "接入 → 归一化 → 总线 → 路由 → 处理器 → 出站，每段单一职责，失败可定位到具体一段。",
+          "proof": "docs/architecture.md"
+        },
+        {
+          "name": "分布式租约",
+          "problem": "平台不广播时，长连接 / 轮询只能有一个实例持有。",
+          "how": "LeaseManager 单例租约，续约失败自动释放；配合 readiness 翻转完成交接。",
+          "proof": "coord.LeaseManager"
+        },
+        {
+          "name": "幂等与限流",
+          "problem": "平台重推导致重复回复；配额按应用全局计，多副本各自限流会超。",
+          "how": "Deduper 幂等窗口去重；Limiter 集中式令牌桶按「平台 + 应用」计数。",
+          "proof": "coord.Deduper · coord.Limiter"
+        },
+        {
+          "name": "优雅退出",
+          "problem": "滚动发布时进程被 kill，正在处理的消息丢失。",
+          "how": "六步 Drain：停止接新、等待在途、释放租约、翻转 readiness、preStop 缓冲、再退出。",
+          "proof": "deploy/k8s · terminationGracePeriodSeconds"
+        },
+        {
+          "name": "运维与部署",
+          "problem": "配置写错只能等上线后才发现。",
+          "how": "imctl config check 本地校验，status 拉运行快照；Compose 一键起 Redis + 2 副本，K8s 带 HPA。",
+          "proof": "cmd/imctl · deploy/"
+        }
+      ],
+      "pipeline": {
+        "title": "一条消息的完整生命周期",
+        "steps": [
+          {
+            "no": "01",
+            "name": "回调",
+            "desc": "平台 POST /webhook/{platform}/{app_id}"
+          },
+          {
+            "no": "02",
+            "name": "解析",
+            "desc": "适配器验签、解析成 RawInbound"
+          },
+          {
+            "no": "03",
+            "name": "归一",
+            "desc": "转 core.Event，补齐会话与发送者"
+          },
+          {
+            "no": "04",
+            "name": "路由",
+            "desc": "按 chat_id 进分区，租约持有者消费"
+          },
+          {
+            "no": "05",
+            "name": "处理",
+            "desc": "业务 agent 产出回复与附件"
+          },
+          {
+            "no": "06",
+            "name": "出站",
+            "desc": "能力降级、限流、分片、重试"
+          }
+        ],
+        "tree": [
+          "cmd/            gatewayd 主进程 + imctl 运维 CLI",
+          "internal/channel/  平台适配器与能力矩阵",
+          "internal/coord/    租约 / 总线 / 去重 / 限流 / 存储",
+          "internal/gateway/  六段流水线与优雅退出",
+          "configs/        示例配置（mem / redis 两种后端）",
+          "deploy/         Docker Compose 与 K8s 清单"
+        ]
+      },
+      "issues": [
+        {
+          "id": "ISSUE-01",
+          "title": "平台不广播，消息只落到随机一个副本",
+          "symptom": "多副本下同一会话的长连接只能活在一个实例上，平台回调却可能打到任意副本，另一半消息没人处理。",
+          "diagnosis": "这不是消费逻辑问题，而是「谁有资格持有连接」的所有权问题；靠重试解决不了。",
+          "fix": "引入 LeaseManager：同一时刻只有一个持有者，续约失败自动释放；readiness 跟随租约状态翻转。",
+          "result": "长连接与轮询都变成单例，扩缩容不再依赖运气。"
+        },
+        {
+          "id": "ISSUE-02",
+          "title": "同一事件被平台重推两次",
+          "symptom": "用户收到两条一样的回复，日志里却是两个不同实例处理的。",
+          "diagnosis": "平台只承诺 at-least-once；多实例各自消费时，没有共享的去重窗口。",
+          "fix": "Deduper 以平台事件 ID 做幂等窗口，先占位再处理；窗口长度按平台重推习惯配置。",
+          "result": "重复推送只生效一次，重试不再放大成用户可见的噪音。"
+        },
+        {
+          "id": "ISSUE-03",
+          "title": "滚动发布丢消息",
+          "symptom": "发版时总有少量消息没有回复，重启后也不会补。",
+          "diagnosis": "Pod 被摘除的瞬间仍有在途请求；直接退出会丢掉队列里未确认的消息。",
+          "fix": "六步 Drain：停止接新 → 等待在途 → 释放租约 → readiness 翻红 → preStop 缓冲 → 退出；配合 terminationGracePeriodSeconds。",
+          "result": "发版期间消息由其它副本接手，滚动更新可以做到零丢失。"
+        }
+      ],
+      "outcomes": {
+        "metrics": [
+          {
+            "value": "5+1",
+            "unit": "个",
+            "label": "接入平台"
+          },
+          {
+            "value": "6",
+            "unit": "段",
+            "label": "流水线"
+          },
+          {
+            "value": "5",
+            "unit": "个",
+            "label": "分布式原语"
+          },
+          {
+            "value": "2",
+            "unit": "个",
+            "label": "可执行产物"
+          },
+          {
+            "value": "0",
+            "unit": "依赖",
+            "label": "运行时"
+          }
+        ],
+        "evidence": [
+          {
+            "label": "源码仓库",
+            "href": "https://github.com/shenge-work/im-gateway"
+          },
+          {
+            "label": "架构文档",
+            "href": "https://github.com/shenge-work/im-gateway/blob/main/docs/architecture.md"
+          },
+          {
+            "label": "能力矩阵",
+            "href": "https://github.com/shenge-work/im-gateway/blob/main/docs/capability-matrix.md"
+          }
+        ]
+      },
+      "highlights": [
+        {
+          "title": "差异收敛在适配器",
+          "so": "新增平台只写一个 channel 包 + 注册一行，主链路与部署零改动。"
+        },
+        {
+          "title": "正确性收敛在协调层",
+          "so": "租约、去重、限流、分区各管一件事，业务代码不需要理解分布式细节。"
+        },
+        {
+          "title": "不假装 exactly-once",
+          "so": "文档直接写 at-least-once，用幂等键与去重窗口逼近，而不是藏在实现里。"
+        },
+        {
+          "title": "本地可联调",
+          "so": "mem 后端跑单机 echo，生产才换 redis；不需要为了调试先起一套基础设施。"
+        }
+      ],
+      "roadmap": {
+        "now": [
+          "补齐各平台附件与富文本的出站差异",
+          "补集成测试：多副本 + 故障注入"
+        ],
+        "next": [
+          "租约可视化：状态页展示持有者与续约延迟",
+          "出站重试的退避策略按平台可配"
+        ],
+        "later": [
+          "插件化 agent 接口，接更多业务机器人",
+          "把协调层抽成独立库，供其它长连接网关复用"
+        ]
+      },
+      "retro": {
+        "learned": [
+          "平台差异要用数据结构声明，不要用 if/else 堆出来。",
+          "分布式问题先问「谁是所有者」，再谈重试与补偿。",
+          "对外语义要写清楚 at-least-once，含糊的承诺最后都会变成线上事故。",
+          "优雅退出是网关的必备功能，不是运维的选修课。"
+        ],
+        "reusable": [
+          "Lease + Deduper + Limiter 三件套的接口设计与 mem/redis 双实现",
+          "能力矩阵驱动的出站降级模型",
+          "六步 Drain 的 K8s 落地清单"
+        ],
+        "quote": "网关的价值不是「接了多少平台」，而是新增一个平台时，主链路可以一行不改。"
+      },
+      "seo": {
+        "title": "作品案例 · IM Gateway 多平台统一网关 | 陈培胜",
+        "description": "Go 实现的多平台 IM 统一网关：飞书 / 钉钉 / 企微 / 微信 / QQ 适配器、六段消息流水线、租约 / 去重 / 限流 / 分区五种分布式原语，单一二进制零运行时依赖。",
+        "ogDescription": "平台差异封在适配器，分布式正确性封在协调层；新增平台只注册一行，主链路不改。"
+      }
+    },
+    "aegisloop": {
+      "tagline": "把长任务 Agent 的正确性，从模型手里收回控制平面",
+      "role": "独立完成 · 领域建模 / 运行时设计 / API / 基准方案",
+      "period": "2026.11 — 至今",
+      "status": "开发中 · 可执行脚手架",
+      "liveLabel": "源码",
+      "links": {
+        "repo": "https://github.com/shenge-work/aegisloop-runtime"
+      },
+      "heroMetrics": [
+        {
+          "value": "96",
+          "unit": "组",
+          "label": "首轮基准计划",
+          "note": "8 案例 × 2 模型 × 2 Harness × 3 次"
+        },
+        {
+          "value": "3",
+          "unit": "层",
+          "label": "执行语义",
+          "note": "Task / Attempt / Step 分离"
+        },
+        {
+          "value": "6",
+          "unit": "张",
+          "label": "初始表",
+          "note": "事件 / 尝试 / 工具 / 检查点 / Outbox"
+        },
+        {
+          "value": "0",
+          "unit": "条",
+          "label": "伪造指标",
+          "note": "初始状态只有 PLANNED"
+        }
+      ],
+      "summary": {
+        "problem": "长任务 Agent 不是「一个 prompt 循环」：Worker 可能在工具成功后崩溃，过期的 Worker 可能提交陈旧结果，模型也可能试图读别的租户的记忆。把这些交给模型自觉，等于没有正确性。",
+        "solution": "做一个事件溯源的 Agent 运行时：事件是唯一事实源，Checkpoint 只加速恢复；Task / Attempt / Step 分层；租约 + fencing token 挡住陈旧提交；工具走受管 Gateway，Skill 版本化按需披露，记忆按租户隔离。",
+        "result": "当前是可执行脚手架：可跑 API、领域契约、内存适配器、初始迁移、测试与 96 组基准计划生成器。持久化 Worker、真实模型、生产 OIDC 明确列为路线图，不冒称已完成。"
+      },
+      "positioning": {
+        "forWho": "要跑长任务、工具调用与多租户记忆的 Agent 团队；关心「崩溃后怎么恢复、重复副作用怎么收口」的工程师。",
+        "notFor": [
+          "不做 Prompt 编排框架：不比拼链式语法，重点在运行时正确性",
+          "不承诺 exactly-once：只承诺可验证的 at-least-once + 幂等键 + 对账",
+          "不把评测混进运行时：模型质量与运行时正确性分两套基准"
+        ],
+        "why": "Agent 落地后最先暴露的不是「模型不够聪明」，而是崩溃恢复、越权访问与重复副作用。控制平面必须先于模型能力成熟。"
+      },
+      "architecture": {
+        "intro": "控制平面只做确定性的事：校验身份、校验命令、落事件、发租约；数据平面才碰模型与工具。模型可以提议，但不能自己批准。",
+        "layers": [
+          {
+            "key": "api",
+            "name": "接入层",
+            "role": "HTTP API 与控制台，先过身份与策略再进业务",
+            "items": [
+              "FastAPI + OpenAPI",
+              "server-mapped 本地身份",
+              "ownership 校验 + default-deny",
+              "预算与取消入口"
+            ]
+          },
+          {
+            "key": "control",
+            "name": "控制平面",
+            "role": "唯一能提交状态的地方",
+            "items": [
+              "Task 状态机 / 预算 / 取消",
+              "Event Store（事实源）",
+              "Queue + Lease + Fencing Token",
+              "Outbox / Reaper（路线图）"
+            ]
+          },
+          {
+            "key": "data",
+            "name": "数据平面",
+            "role": "模型、工具、技能、记忆都在这层，但都受控",
+            "items": [
+              "Planner / Model Provider",
+              "Tool Gateway → MCP Registry",
+              "Skill Registry / Loader",
+              "Memory Service → PostgreSQL + pgvector",
+              "Artifact Store → S3 / MinIO"
+            ]
+          },
+          {
+            "key": "evidence",
+            "name": "证据层",
+            "role": "恢复与评测都只信落盘的东西",
+            "items": [
+              "Task / Attempt / Step 事件",
+              "工具调用与审批记录",
+              "OpenTelemetry Trace",
+              "Benchmark 原始结果"
+            ]
+          },
+          {
+            "key": "bench",
+            "name": "基准层",
+            "role": "把「模型多强」和「运行时多稳」拆开测",
+            "items": [
+              "8 个受控案例",
+              "H1 基础循环 / H2 记忆 + 技能 + 预算",
+              "FakeModel 测恢复与安全",
+              "96 组确定性矩阵"
+            ]
+          }
+        ],
+        "flow": [
+          "身份校验",
+          "策略 / 所有权",
+          "命令校验",
+          "事件追加",
+          "租约派发",
+          "Worker 执行",
+          "工具受管调用",
+          "结果落事件",
+          "恢复 / 对账"
+        ]
+      },
+      "stackChoices": [
+        {
+          "choice": "事件溯源，Checkpoint 只做加速",
+          "why": "崩溃后不能靠「最后一份快照」猜状态；事件日志可重放、可审计，Checkpoint 丢了也能重建。",
+          "rejected": "只存 Checkpoint；代价是恢复语义不可解释"
+        },
+        {
+          "choice": "Task / Attempt / Step 三层分离",
+          "why": "重试不该抹掉用户可见的历史；一次 Task 可以有多次 Attempt，每次 Attempt 有多个 Step。",
+          "rejected": "单表单状态；代价是重试即丢历史"
+        },
+        {
+          "choice": "租约 + fencing token",
+          "why": "过期 Worker 即使还活着，也不能用旧 token 提交；存储侧按 token 拒绝陈旧写入。",
+          "rejected": "只靠心跳 / 超时；代价是网络分区下双写"
+        },
+        {
+          "choice": "FastAPI + Pydantic 契约优先",
+          "why": "领域契约先写成可校验模型，内存适配器与 PostgreSQL 适配器共用同一套类型。",
+          "rejected": "先写 ORM 再补契约；代价是领域被数据库结构绑死"
+        },
+        {
+          "choice": "Python 3.12–3.14 + PostgreSQL",
+          "why": "模型与工具生态在 Python 侧最完整；PostgreSQL 负责事件、租约、幂等与 pgvector 记忆。",
+          "rejected": "一开始就上分布式消息队列；代价是脚手架阶段复杂度失控"
+        },
+        {
+          "choice": "基准只产出 PLANNED，不编造成功率",
+          "why": "首轮只生成确定性 run ID 与计划摘要；真实模型跑完之前，任何排名都是假的。",
+          "rejected": "先写一份好看的对比表；代价是可信度一次性透支"
+        }
+      ],
+      "capabilities": [
+        {
+          "name": "Task API",
+          "problem": "创建、重试、取消要幂等，查询要能增量读事件。",
+          "how": "POST /v1/tasks 用 client_request_id 去重；GET /events?after=seq 增量读；取消走状态机而不是直接杀进程。",
+          "proof": "src/aegisloop/api · 可跑 OpenAPI"
+        },
+        {
+          "name": "事件存储与恢复",
+          "problem": "Worker 崩溃后，不知道哪些步骤已经完成、哪些副作用已发生。",
+          "how": "事件是事实源，Checkpoint 只是索引；恢复先重放事件到最后一个已提交 Step，再决定是否重试。",
+          "proof": "domain/event_store 契约 · tests/contract"
+        },
+        {
+          "name": "租约与防陈旧提交",
+          "problem": "网络分区后旧 Worker 复活，可能用过期结果覆盖新状态。",
+          "how": "Lease 带 fencing token，每次续约单调递增；提交时存储侧校验 token，过期一律拒绝。",
+          "proof": "execution/lease · tests/recovery"
+        },
+        {
+          "name": "受管工具网关",
+          "problem": "工具调用可能重复、可能越权，模型不该自己决定能不能调。",
+          "how": "稳定幂等键 + 规范请求哈希；Tool Gateway 统一鉴权、预算与结果落事件，MCP Registry 在路线图中。",
+          "proof": "tools/idempotency · 请求哈希"
+        },
+        {
+          "name": "Skill 与记忆隔离",
+          "problem": "技能无版本、记忆跨租户串读，都会变成难查的线上问题。",
+          "how": "Skill 用版本化 manifest + 渐进披露摘要；MemoryRecord 按租户与所有权隔离，pgvector 存储与召回在路线图。",
+          "proof": "skills/manifest · memory/contract"
+        },
+        {
+          "name": "可复现基准",
+          "problem": "模型升级后，说不清是模型变强还是运行时变稳。",
+          "how": "固定 8 案例，H1/H2 两套 Harness，真模型测任务质量、FakeModel 测恢复与安全；生成 96 组确定性计划。",
+          "proof": "benchmark/matrix-plan.json"
+        }
+      ],
+      "pipeline": {
+        "title": "一次长任务从提议到可恢复",
+        "steps": [
+          {
+            "no": "01",
+            "name": "建任务",
+            "desc": "身份 → 策略 → 预算，写入 Task"
+          },
+          {
+            "no": "02",
+            "name": "派发",
+            "desc": "租约分配 Attempt，带 fencing token"
+          },
+          {
+            "no": "03",
+            "name": "执行",
+            "desc": "Planner 产出 Step，工具经 Gateway 调用"
+          },
+          {
+            "no": "04",
+            "name": "落证据",
+            "desc": "模型输出、工具结果、审批决定先落事件"
+          },
+          {
+            "no": "05",
+            "name": "提交",
+            "desc": "控制平面校验后推进状态机"
+          },
+          {
+            "no": "06",
+            "name": "恢复",
+            "desc": "崩溃后重放事件，对账副作用再重试"
+          }
+        ],
+        "tree": [
+          "src/aegisloop/api/           FastAPI 组合、身份依赖、路由",
+          "src/aegisloop/domain/        Task / Event 模型、状态机、错误",
+          "src/aegisloop/execution/     Lease、Worker、Reaper 入口",
+          "src/aegisloop/infrastructure/ 内存仓储 / 事件存储 / FakeModel",
+          "src/aegisloop/tools/          幂等键与规范请求哈希",
+          "src/aegisloop/skills/         manifest 与渐进披露",
+          "src/aegisloop/memory/         长期记忆契约",
+          "benchmark/                   案例 / 矩阵 / 原始结果 / 报告",
+          "migrations/                  事件 / 租约 / 幂等初始表"
+        ]
+      },
+      "issues": [
+        {
+          "id": "ISSUE-01",
+          "title": "工具成功了，Worker 却崩了",
+          "symptom": "外部副作用已经发生，运行时却不知道这一步算不算完成；重试就会重复下单 / 重复发消息。",
+          "diagnosis": "没有把「工具结果」先落成证据，恢复时只能靠猜；模型输出与工具结果必须在提交前持久化。",
+          "fix": "工具调用生成稳定幂等键与规范请求哈希，结果先写事件；恢复时按事件对账，已发生的副作用只补记录不重放。",
+          "result": "恢复语义从「猜」变成「重放 + 对账」，重复副作用可检测、可收敛。"
+        },
+        {
+          "id": "ISSUE-02",
+          "title": "过期 Worker 提交了陈旧结果",
+          "symptom": "网络抖动后旧 Worker 复活，把上一轮的结果写回任务，覆盖了新状态。",
+          "diagnosis": "只靠心跳判活，无法阻止「还活着但已失去所有权」的进程写入。",
+          "fix": "租约带单调递增的 fencing token，提交时由存储侧校验；token 过期一律拒绝，Worker 只能重新申请租约。",
+          "result": "双写被存储层挡住，所有权与写入权限绑定。"
+        },
+        {
+          "id": "ISSUE-03",
+          "title": "模型差点读到别人的记忆",
+          "symptom": "多租户场景下，检索接口只按语义相似度召回，没有把租户与所有权作为硬条件。",
+          "diagnosis": "把授权交给模型或 Prompt 是错的；身份、范围、所有权必须在控制平面确定。",
+          "fix": "身份由服务端映射，MemoryRecord 带租户与 owner；检索先过策略与所有权，再谈相似度；默认拒绝。",
+          "result": "模型可以提议读哪段记忆，但不能决定自己有没有权限。"
+        }
+      ],
+      "outcomes": {
+        "metrics": [
+          {
+            "value": "96",
+            "unit": "组",
+            "label": "首轮基准计划"
+          },
+          {
+            "value": "8",
+            "unit": "个",
+            "label": "受控案例"
+          },
+          {
+            "value": "6",
+            "unit": "张",
+            "label": "初始表"
+          },
+          {
+            "value": "5",
+            "unit": "类",
+            "label": "测试分层",
+            "note": "unit / contract / recovery / security / integration"
+          },
+          {
+            "value": "0",
+            "unit": "条",
+            "label": "伪造结果"
+          }
+        ],
+        "evidence": [
+          {
+            "label": "源码仓库",
+            "href": "https://github.com/shenge-work/aegisloop-runtime"
+          },
+          {
+            "label": "架构与执行语义",
+            "href": "https://github.com/shenge-work/aegisloop-runtime/blob/main/docs"
+          },
+          {
+            "label": "基准说明",
+            "href": "https://github.com/shenge-work/aegisloop-runtime/blob/main/benchmark/README.md"
+          }
+        ]
+      },
+      "highlights": [
+        {
+          "title": "事件是唯一事实源",
+          "so": "Checkpoint 可以丢、可以重建；恢复只看事件，审计也只看事件。"
+        },
+        {
+          "title": "模型不掌握授权",
+          "so": "身份、范围、预算、提交都在控制平面，模型只能提议命令。"
+        },
+        {
+          "title": "诚实的能力边界",
+          "so": "README 明确写「executable scaffold」，未完成项逐条列出，不用完成度包装。"
+        },
+        {
+          "title": "评测拆成两件事",
+          "so": "真模型测任务质量，FakeModel 测恢复与安全；混在一起就说不清好坏来自哪。"
+        },
+        {
+          "title": "默认拒绝",
+          "so": "工具、技能、记忆都先过策略与所有权，未明确允许的一律拒绝。"
+        }
+      ],
+      "roadmap": {
+        "now": [
+          "补齐 Attempt / Step reducer 与完整命令处理",
+          "PostgreSQL 事务适配器：事件追加 + 状态更新 + Outbox 同事务"
+        ],
+        "next": [
+          "持久化 Worker：队列租约、心跳、重放与 Checkpoint",
+          "MCP Registry 与远程工具调用对账",
+          "pgvector 记忆召回、冲突更新与遗忘"
+        ],
+        "later": [
+          "生产 OIDC / RBAC / ABAC 与 RLS",
+          "Braintrust / Langfuse 结果接入，跑完 96 组真实矩阵",
+          "多租户配额与成本治理"
+        ]
+      },
+      "retro": {
+        "learned": [
+          "Agent 的难点不在「会不会做」，而在「做了一半崩了怎么办」。",
+          "把「至少一次」写进文档，比偷偷假设精确一次更专业。",
+          "授权必须是确定性代码，不能是 Prompt 里的一句叮嘱。",
+          "先定义证据，再谈恢复；没有落盘的结果，等于没发生。"
+        ],
+        "reusable": [
+          "事件溯源 + 租约 + fencing token 的运行时骨架",
+          "工具幂等键与规范请求哈希的实现",
+          "模型 × Harness 的确定性基准计划生成器"
+        ],
+        "quote": "长任务 Agent 的可信度，不来自模型多聪明，而来自崩溃之后还能说清发生了什么。"
+      },
+      "seo": {
+        "title": "作品案例 · AegisLoop Agent 运行时（开发中）| 陈培胜",
+        "description": "事件溯源的持久化 Agent 运行时：Task / Attempt / Step 分层、租约与 fencing token、受管工具网关、版本化 Skill、租户隔离记忆，以及 96 组模型 × Harness 可复现基准。当前为可执行脚手架。",
+        "ogDescription": "模型可以提议，但不能自己批准：把长任务 Agent 的恢复、授权与副作用收进控制平面。"
       }
     }
   }

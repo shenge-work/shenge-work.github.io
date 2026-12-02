@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<!-- 由 scripts/render_work_details.mjs 生成，请勿手改 -->
+<!-- 真相源：data/work-details.json + data/site-data.json(works)；模板：templates/work-detail.template.html -->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>作品案例 · AegisLoop Agent 运行时（开发中）| 陈培胜</title>
+<meta name="description" content="事件溯源的持久化 Agent 运行时：Task / Attempt / Step 分层、租约与 fencing token、受管工具网关、版本化 Skill、租户隔离记忆，以及 96 组模型 × Harness 可复现基准。当前为可执行脚手架。">
+<meta name="theme-color" content="#F3EEE2">
+<link rel="canonical" href="https://chenpeisheng.cn/work/aegisloop.html">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-64.png">
+<link rel="apple-touch-icon" href="../favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="作品案例 · AegisLoop Agent 运行时（开发中）| 陈培胜">
+<meta property="og:description" content="模型可以提议，但不能自己批准：把长任务 Agent 的恢复、授权与副作用收进控制平面。">
+<meta property="og:url" content="https://chenpeisheng.cn/work/aegisloop.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../css/fonts.css?v=20261111a">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"AegisLoop · Agent 运行时","alternateName":"AEGISLOOP-RUNTIME","applicationCategory":"WebApplication","operatingSystem":"Web","url":"https://chenpeisheng.cn/work/aegisloop.html","description":"事件溯源的持久化 Agent 运行时：Task / Attempt / Step 分层、租约与 fencing token、受管工具网关、版本化 Skill、租户隔离记忆，以及 96 组模型 × Harness 可复现基准。当前为可执行脚手架。","author":{"@type":"Person","name":"陈培胜"},"inLanguage":"zh-CN"}</script>
+<style>
+/* ── 主题：与首页 / 简历同一套配色（后台默认主题优先，访客手动切换覆盖）── */
+html[data-theme="blueprint"] {
+  --paper: #E9F1F8; --card: #F5FAFE; --ink: #123A5C; --ink-soft: #48678A;
+  --orange: #E03E36; --blue: #1D6FB8; --green: #2E8B57;
+}
+html[data-theme="newsprint"] {
+  --paper: #F4EDDA; --card: #FAF5E6; --ink: #1C1812; --ink-soft: #59503E;
+  --orange: #C4112C; --blue: #1E3A5F; --green: #2F7D46;
+}
+html[data-theme="noir"] {
+  --paper: #100E1A; --card: #1A1729; --ink: #ECE7FF; --ink-soft: #8F87AD;
+  --orange: #FF3D8F; --blue: #22D3EE; --green: #9EE86B;
+}
+
+:root {
+  --paper: #F3EEE2; --card: #FFFCF4; --ink: #141311; --ink-soft: #4A463F;
+  --orange: #FF5A1E; --blue: #2B4BE0; --green: #1FA658;
+  --border: 3px solid var(--ink);
+  --shadow: 6px 6px 0 var(--ink);
+  --shadow-sm: 4px 4px 0 var(--ink);
+  --font-cn: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-mono: 'Space Mono', 'SF Mono', Consolas, monospace;
+  --font-tech: 'Share Tech Mono', 'Space Mono', monospace;
+  --wrap: 1160px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 78px; overflow-x: clip; }
+body {
+  background: var(--paper); color: var(--ink);
+  font-family: var(--font-cn); font-size: 16px; line-height: 1.75;
+  -webkit-font-smoothing: antialiased; overflow-x: clip;
+}
+a { color: inherit; text-decoration: none; }
+ul, ol { list-style: none; }
+::selection { background: var(--orange); color: #fff; }
+
+/* ── 顶栏 ── */
+.topbar {
+  position: sticky; top: 0; z-index: 60;
+  background: var(--ink); color: var(--paper);
+  border-bottom: var(--border);
+}
+.topbar-inner {
+  max-width: var(--wrap); margin: 0 auto; padding: 10px 22px;
+  display: flex; align-items: center; gap: 16px; justify-content: space-between;
+}
+.topbar a { font-family: var(--font-mono); font-size: 12px; letter-spacing: .06em; }
+.topbar a:hover { color: var(--orange); }
+.tb-left, .tb-right { display: flex; align-items: center; gap: 14px; }
+.tb-brand { font-weight: 900; letter-spacing: .12em; font-size: 12px; }
+.tb-tag {
+  display: inline-block; padding: 2px 8px; border: 1.5px solid var(--paper);
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: .1em;
+}
+.tb-live { color: var(--orange); }
+
+/* ── 布局：内容 + 右侧目录 ── */
+.wrap {
+  max-width: var(--wrap); margin: 0 auto; padding: 34px 22px 90px;
+  display: grid; grid-template-columns: minmax(0, 1fr) 208px; gap: 40px;
+  align-items: start;
+}
+main { min-width: 0; order: 1; }
+
+/* 目录 */
+.toc { position: sticky; top: 86px; font-family: var(--font-mono); font-size: 11px; order: 2; }
+.toc-title { font-size: 10px; letter-spacing: .18em; color: var(--ink-soft); margin-bottom: 10px; }
+.toc a {
+  display: flex; gap: 11px; padding: 5px 0; color: var(--ink-soft);
+  border-left: 2px solid transparent; padding-left: 9px;
+  transition: color .15s, border-color .15s;
+}
+.toc a:hover { color: var(--ink); }
+.toc a.is-on { color: var(--ink); border-left-color: var(--orange); font-weight: 700; }
+.toc a span { color: var(--ink-soft); opacity: .7; }
+.toc-print { margin-top: 18px; padding-top: 12px; border-top: 1.5px dashed var(--ink-soft); }
+.toc-print a { display: block; border: 0; padding-left: 0; color: var(--ink); text-decoration: underline; }
+
+/* ── 通用区块 ── */
+.sec { margin-bottom: 56px; scroll-margin-top: 88px; }
+.sec-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.sec-no {
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: .16em;
+  background: var(--ink); color: var(--paper); padding: 3px 7px;
+}
+.sec-title { font-size: clamp(21px, 2.4vw, 27px); font-weight: 900; letter-spacing: -.01em; line-height: 1.2; }
+.sec-en {
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: .2em;
+  color: var(--blue); text-transform: uppercase;
+}
+.sec-lead { font-size: 14px; color: var(--ink-soft); max-width: 62ch; margin-bottom: 18px; }
+
+.card { background: var(--card); border: var(--border); box-shadow: var(--shadow-sm); padding: 18px 20px; }
+.card + .card { margin-top: 14px; }
+
+/* ── Hero ── */
+.hero { border-bottom: var(--border); padding-bottom: 30px; margin-bottom: 34px; }
+.hero-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.hero-no {
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: .14em;
+  background: var(--orange); color: #fff; padding: 3px 8px; font-weight: 700;
+}
+.hero-kicker {
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: .18em;
+  border: 1.5px solid var(--ink); padding: 2px 8px; color: var(--ink-soft);
+}
+.hero h1 { font-size: clamp(30px, 4.4vw, 46px); font-weight: 900; line-height: 1.14; letter-spacing: -.02em; }
+.hero-en {
+  display: block; margin-top: 6px; font-family: var(--font-mono);
+  font-size: 11px; letter-spacing: .26em; color: var(--blue);
+}
+.hero-tagline {
+  margin-top: 14px; font-size: clamp(16px, 1.8vw, 19px); font-weight: 700; line-height: 1.6;
+  max-width: 34ch; border-left: 5px solid var(--orange); padding-left: 14px;
+}
+.hero-meta {
+  display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px;
+  font-family: var(--font-mono); font-size: 11px;
+}
+.hero-meta span { border: 1.5px solid var(--ink); padding: 3px 9px; background: var(--card); }
+.hero-meta .is-key { background: var(--ink); color: var(--paper); }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--font-mono); font-size: 12px; letter-spacing: .04em;
+  border: var(--border); padding: 9px 15px; background: var(--card); color: var(--ink);
+  box-shadow: 4px 4px 0 var(--ink); transition: transform .12s, box-shadow .12s;
+}
+.btn:hover { transform: translate(-1px, -1px); box-shadow: 6px 6px 0 var(--ink); }
+.btn-solid { background: var(--ink); color: var(--paper); }
+.btn-solid:hover { background: var(--orange); color: #fff; }
+.btn-blue { background: var(--blue); color: #fff; }
+
+/* KPI */
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 24px; }
+.kpi {
+  border: var(--border); background: var(--card); padding: 12px 13px;
+  box-shadow: var(--shadow-sm);
+}
+.kpi-num { font-family: var(--font-tech); font-size: 34px; line-height: 1; letter-spacing: -.02em; }
+.kpi-num small { font-size: 12px; font-family: var(--font-mono); margin-left: 3px; color: var(--ink-soft); }
+.kpi-label { margin-top: 7px; font-size: 12px; font-weight: 700; }
+.kpi-note { margin-top: 2px; font-family: var(--font-mono); font-size: 10px; color: var(--ink-soft); }
+
+/* ── 一页看懂 ── */
+.psr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.psr-item { border: var(--border); background: var(--card); padding: 16px; position: relative; }
+.psr-item::before {
+  content: attr(data-k); position: absolute; top: -1px; right: -1px;
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: .12em;
+  background: var(--ink); color: var(--paper); padding: 2px 7px;
+}
+.psr-item h3 { font-size: 14px; margin-bottom: 8px; }
+.psr-item p { font-size: 13.5px; color: var(--ink-soft); line-height: 1.7; }
+
+/* ── 定位 ── */
+.pos-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 14px; }
+.pos-for { border-left: 5px solid var(--green); }
+.pos-not { border-left: 5px solid var(--orange); }
+.pos h3 { font-size: 13px; font-family: var(--font-mono); letter-spacing: .06em; margin-bottom: 8px; }
+.pos p, .pos li { font-size: 13.5px; color: var(--ink-soft); }
+.pos li { position: relative; padding-left: 15px; margin-top: 7px; }
+.pos li::before { content: '✕'; position: absolute; left: 0; color: var(--orange); font-size: 11px; }
+.pos-why {
+  margin-top: 14px; padding: 14px 16px; border: 2px dashed var(--ink);
+  font-size: 14px; font-weight: 700; background: transparent;
+}
+
+/* ── 架构 ── */
+.arch { display: flex; flex-direction: column; gap: 0; border: var(--border); background: var(--card); box-shadow: var(--shadow-sm); }
+.arch-row {
+  display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 0;
+  border-bottom: 2px solid var(--ink);
+}
+.arch-row:last-child { border-bottom: 0; }
+.arch-key {
+  background: var(--ink); color: var(--paper); padding: 14px 12px;
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: .1em;
+  display: flex; flex-direction: column; justify-content: center; gap: 4px;
+}
+.arch-key b { font-size: 13px; letter-spacing: .04em; font-family: var(--font-cn); font-weight: 900; }
+.arch-key small { font-size: 9.5px; opacity: .7; letter-spacing: .04em; text-transform: uppercase; }
+.arch-body { padding: 12px 16px; }
+.arch-role { font-size: 11.5px; color: var(--ink-soft); font-family: var(--font-mono); margin-bottom: 8px; }
+.arch-items { display: flex; flex-wrap: wrap; gap: 6px; }
+.arch-items span {
+  font-family: var(--font-mono); font-size: 10.5px; padding: 3px 8px;
+  border: 1.5px solid var(--ink); background: var(--paper);
+}
+.flow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 14px; }
+.flow-step {
+  font-family: var(--font-mono); font-size: 10.5px; padding: 4px 8px;
+  background: var(--ink); color: var(--paper);
+}
+.flow-arrow { font-family: var(--font-mono); color: var(--orange); font-weight: 700; }
+
+/* ── 表格 ── */
+.tbl-wrap { overflow-x: auto; border: var(--border); background: var(--card); box-shadow: var(--shadow-sm); }
+table.tbl { width: 100%; border-collapse: collapse; min-width: 640px; }
+.tbl th, .tbl td { text-align: left; padding: 12px 14px; border-bottom: 2px solid var(--ink); vertical-align: top; font-size: 13.5px; }
+.tbl th { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .1em; background: var(--ink); color: var(--paper); }
+.tbl tr:last-child td { border-bottom: 0; }
+.tbl td.ch { font-weight: 700; width: 30%; }
+.tbl td.why { color: var(--ink-soft); }
+.tbl td.rj { font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-soft); }
+
+/* ── 能力卡 ── */
+.caps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.cap { border: var(--border); background: var(--card); box-shadow: var(--shadow-sm); padding: 16px 17px; }
+.cap-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.cap h3 { font-size: 15px; font-weight: 900; }
+.cap-dot { width: 10px; height: 10px; background: var(--orange); border: 1.5px solid var(--ink); flex: 0 0 auto; }
+.cap-row { margin-top: 9px; font-size: 13px; color: var(--ink-soft); }
+.cap-row b { display: block; font-family: var(--font-mono); font-size: 10px; letter-spacing: .1em; color: var(--ink); margin-bottom: 2px; }
+.cap-proof {
+  margin-top: 11px; padding-top: 9px; border-top: 1.5px dashed var(--ink-soft);
+  font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-soft);
+}
+
+/* ── 数据链路 ── */
+.steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border: var(--border); background: var(--card); box-shadow: var(--shadow-sm); }
+.step { padding: 14px 13px; border-right: 2px solid var(--ink); }
+.step:last-child { border-right: 0; }
+.step-no { font-family: var(--font-mono); font-size: 10px; color: var(--orange); letter-spacing: .1em; }
+.step h4 { font-size: 13.5px; margin: 4px 0 5px; }
+.step p { font-size: 12px; color: var(--ink-soft); line-height: 1.6; }
+.tree {
+  margin-top: 14px; border: var(--border); background: var(--ink); color: var(--paper);
+  padding: 16px 18px; overflow-x: auto;
+}
+.tree pre { font-family: var(--font-mono); font-size: 11.5px; line-height: 1.9; white-space: pre; }
+
+/* ── 难题 ── */
+.issue { border: var(--border); background: var(--card); box-shadow: var(--shadow-sm); margin-bottom: 14px; }
+.issue-head { display: flex; align-items: center; gap: 10px; padding: 11px 16px; border-bottom: 2px solid var(--ink); background: var(--paper); }
+.issue-id { font-family: var(--font-mono); font-size: 10px; background: var(--orange); color: #fff; padding: 2px 7px; letter-spacing: .08em; }
+.issue-head h3 { font-size: 15px; font-weight: 900; }
+.issue-body { padding: 6px 16px 14px; }
+.issue-row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; padding: 10px 0; border-bottom: 1.5px dashed var(--ink-soft); }
+.issue-row:last-child { border-bottom: 0; }
+.issue-k { font-family: var(--font-mono); font-size: 10px; letter-spacing: .1em; color: var(--ink-soft); padding-top: 3px; }
+.issue-v { font-size: 13.5px; }
+.issue-v.is-result { font-weight: 700; color: var(--green); }
+
+/* ── 成果 ── */
+.metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.metric { border: var(--border); background: var(--card); padding: 14px 15px; box-shadow: var(--shadow-sm); }
+.metric-num { font-family: var(--font-tech); font-size: 30px; line-height: 1; }
+.metric-num small { font-family: var(--font-mono); font-size: 11px; margin-left: 3px; color: var(--ink-soft); }
+.metric-label { margin-top: 6px; font-size: 12px; color: var(--ink-soft); }
+.evidence { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.evidence a {
+  font-family: var(--font-mono); font-size: 11px; border: 1.5px solid var(--ink);
+  padding: 5px 10px; background: var(--card);
+}
+.evidence a:hover { background: var(--ink); color: var(--paper); }
+
+/* ── 亮点 ── */
+.hls { display: flex; flex-direction: column; gap: 10px; }
+.hl { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 12px; border: var(--border); background: var(--card); padding: 13px 15px; }
+.hl-no { font-family: var(--font-tech); font-size: 22px; line-height: 1; color: var(--orange); }
+.hl h3 { font-size: 14.5px; margin-bottom: 3px; }
+.hl p { font-size: 13px; color: var(--ink-soft); }
+
+/* ── 路线 ── */
+.road { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.road-col { border: var(--border); background: var(--card); padding: 14px 15px; box-shadow: var(--shadow-sm); }
+.road-col h3 {
+  font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .14em;
+  padding-bottom: 8px; margin-bottom: 9px; border-bottom: 2px solid var(--ink);
+}
+.road-col.now h3 { color: var(--orange); }
+.road-col li { font-size: 13px; color: var(--ink-soft); position: relative; padding-left: 14px; margin-top: 7px; }
+.road-col li::before { content: '▸'; position: absolute; left: 0; color: var(--orange); }
+
+/* ── 复盘 ── */
+.quote {
+  border: var(--border); border-left-width: 9px; background: var(--card);
+  padding: 20px 22px; font-size: clamp(16px, 1.9vw, 20px); font-weight: 900; line-height: 1.7;
+  box-shadow: var(--shadow-sm);
+}
+.retro-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+.retro-col { border: var(--border); background: var(--card); padding: 15px 16px; }
+.retro-col h3 { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .12em; margin-bottom: 9px; }
+.retro-col li { font-size: 13px; color: var(--ink-soft); position: relative; padding-left: 16px; margin-top: 8px; }
+.retro-col li::before { content: counter(item, decimal-leading-zero); counter-increment: item; position: absolute; left: 0; font-family: var(--font-mono); font-size: 10px; color: var(--orange); top: 4px; }
+.retro-col ol { counter-reset: item; }
+
+/* ── 页尾 CTA ── */
+.cta {
+  border: var(--border); background: var(--ink); color: var(--paper);
+  padding: 24px; display: flex; flex-wrap: wrap; gap: 14px;
+  align-items: center; justify-content: space-between;
+}
+.cta p { font-size: 14px; max-width: 46ch; opacity: .85; }
+.cta .btn { box-shadow: 4px 4px 0 var(--orange); border-color: var(--paper); }
+.cta .btn-solid { background: var(--orange); color: #fff; border-color: var(--orange); }
+
+.foot {
+  max-width: var(--wrap); margin: 0 auto; padding: 18px 22px 40px;
+  font-family: var(--font-mono); font-size: 11px; color: var(--ink-soft);
+  display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between;
+}
+
+/* ── 响应式 ── */
+@media (max-width: 1080px) {
+  .wrap { grid-template-columns: minmax(0, 1fr); padding-top: 22px; }
+  .toc { position: static; display: flex; flex-wrap: wrap; gap: 6px; order: -1; }
+  .toc-title, .toc-print { display: none; }
+  .toc a {
+    border: 1.5px solid var(--ink); padding: 3px 9px; font-size: 10.5px;
+    background: var(--card);
+  }
+  .toc a.is-on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .pos-grid { grid-template-columns: minmax(0, 1fr); }
+  .caps { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 760px) {
+  body { font-size: 15px; }
+  /* 11 个章节在手机上横排会占三行，改成单行横滑，正文优先 */
+  .toc { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+  .toc::-webkit-scrollbar { display: none; }
+  .toc a { flex: 0 0 auto; }
+  .wrap { padding: 16px 14px 60px; gap: 18px; }
+  .hero h1 { font-size: 30px; }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .psr { grid-template-columns: minmax(0, 1fr); }
+  .arch-row { grid-template-columns: 86px minmax(0, 1fr); }
+  .arch-key { padding: 10px 8px; }
+  .arch-items span { font-size: 10px; }
+  .steps { grid-template-columns: minmax(0, 1fr); }
+  .step { border-right: 0; border-bottom: 2px solid var(--ink); }
+  .step:last-child { border-bottom: 0; }
+  .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .road { grid-template-columns: minmax(0, 1fr); }
+  .retro-grid { grid-template-columns: minmax(0, 1fr); }
+  .issue-row { grid-template-columns: minmax(0, 1fr); gap: 3px; }
+  .issue-k { padding-top: 0; }
+  .tb-right .tb-extra { display: none; }
+}
+
+/* ── 打印：HR 直接存 PDF ── */
+@media print {
+  /* 打印一律黑白：html[data-theme] 特异性高于 :root，必须显式覆盖，
+     否则访客停在 dark 主题时打印会输出整页深色块 */
+  html,
+  html[data-theme],
+  html[data-theme="blueprint"],
+  html[data-theme="newsprint"],
+  html[data-theme="noir"] {
+    --paper: #fff; --card: #fff; --ink: #000; --ink-soft: #333;
+    --orange: #000; --blue: #000; --green: #000;
+  }
+  body { background: #fff; color: #000; }
+  body { font-size: 11pt; }
+  .topbar, .toc, .hero-actions, .cta .btn, .evidence, .foot { display: none !important; }
+  .wrap { display: block; max-width: none; padding: 0; }
+  .sec { margin-bottom: 22px; break-inside: avoid; }
+  .card, .kpi, .cap, .issue, .metric, .road-col, .retro-col, .arch, .tbl-wrap, .steps, .quote {
+    box-shadow: none; border-color: #000;
+  }
+  .tree { background: #fff; color: #000; border-color: #000; }
+  .hero { border-bottom: 2px solid #000; }
+  a { text-decoration: none; color: #000; }
+  .issue, .cap, .metric, .road-col { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="tb-left">
+      <a href="../index.html#works">← 个人作品</a>
+      <span class="tb-brand">W-04 / CASE FILE</span>
+    </div>
+    <div class="tb-right">
+      <span class="tb-tag">独立 0→1</span>
+      <a class="tb-live tb-extra" href="../resume.html">网页简历 ↗</a>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="toc" aria-label="章节导航">
+    <p class="toc-title">CONTENTS</p>
+    <a href="#overview"><span>01</span> 概览</a>
+    <a href="#positioning"><span>02</span> 产品定位</a>
+    <a href="#architecture"><span>03</span> 整体架构</a>
+    <a href="#stack"><span>04</span> 技术选型</a>
+    <a href="#capabilities"><span>05</span> 能力拆解</a>
+    <a href="#pipeline"><span>06</span> 数据链路</a>
+    <a href="#issues"><span>07</span> 难题档案</a>
+    <a href="#outcomes"><span>08</span> 成果</a>
+    <a href="#highlights"><span>09</span> 亮点</a>
+    <a href="#roadmap"><span>10</span> 迭代路线</a>
+    <a href="#retro"><span>11</span> 复盘沉淀</a>
+    <p class="toc-print"><a href="javascript:window.print()">打印 / 存为 PDF</a></p>
+  </nav>
+
+  <main>
+  <header class="hero" id="overview"><div class="hero-top"><span class="hero-no">W-04</span><span class="hero-kicker">CASE STUDY · 独立从 0 到 1</span></div><h1>AegisLoop · Agent 运行时<span class="hero-en">AEGISLOOP-RUNTIME</span></h1><p class="hero-tagline">把长任务 Agent 的正确性，从模型手里收回控制平面</p><div class="hero-meta"><span class="is-key">独立完成 · 领域建模 / 运行时设计 / API / 基准方案</span><span>2026.11 — 至今</span><span>开发中 · 可执行脚手架</span><span>Python</span><span>FastAPI</span><span>事件溯源</span><span>PostgreSQL</span><span>MIT</span></div><div class="hero-actions"><a class="btn" href="https://github.com/shenge-work/aegisloop-runtime" target="_blank" rel="noopener noreferrer">GitHub 源码 ↗</a></div><div class="kpis"><div class="kpi"><p class="kpi-num">96<small>组</small></p><p class="kpi-label">首轮基准计划</p><p class="kpi-note">8 案例 × 2 模型 × 2 Harness × 3 次</p></div><div class="kpi"><p class="kpi-num">3<small>层</small></p><p class="kpi-label">执行语义</p><p class="kpi-note">Task / Attempt / Step 分离</p></div><div class="kpi"><p class="kpi-num">6<small>张</small></p><p class="kpi-label">初始表</p><p class="kpi-note">事件 / 尝试 / 工具 / 检查点 / Outbox</p></div><div class="kpi"><p class="kpi-num">0<small>条</small></p><p class="kpi-label">伪造指标</p><p class="kpi-note">初始状态只有 PLANNED</p></div></div><div style="margin-top:26px"><div class="psr"><div class="psr-item" data-k="PROBLEM"><h3>问题</h3><p>长任务 Agent 不是「一个 prompt 循环」：Worker 可能在工具成功后崩溃，过期的 Worker 可能提交陈旧结果，模型也可能试图读别的租户的记忆。把这些交给模型自觉，等于没有正确性。</p></div><div class="psr-item" data-k="SOLUTION"><h3>方案</h3><p>做一个事件溯源的 Agent 运行时：事件是唯一事实源，Checkpoint 只加速恢复；Task / Attempt / Step 分层；租约 + fencing token 挡住陈旧提交；工具走受管 Gateway，Skill 版本化按需披露，记忆按租户隔离。</p></div><div class="psr-item" data-k="RESULT"><h3>结果</h3><p>当前是可执行脚手架：可跑 API、领域契约、内存适配器、初始迁移、测试与 96 组基准计划生成器。持久化 Worker、真实模型、生产 OIDC 明确列为路线图，不冒称已完成。</p></div></div></div></header>
+  <section class="sec" id="positioning"><div class="sec-head"><span class="sec-no">02</span><h2 class="sec-title">产品定位</h2><span class="sec-en">POSITIONING</span></div><p class="sec-lead">一个页面该不该有某个功能，先看它服务谁，再看它是否值得维护。</p><div class="pos-grid"><div class="pos card pos-for"><h3>为谁做</h3><p>要跑长任务、工具调用与多租户记忆的 Agent 团队；关心「崩溃后怎么恢复、重复副作用怎么收口」的工程师。</p></div><div class="pos card pos-not"><h3>明确不做</h3><ul><li>不做 Prompt 编排框架：不比拼链式语法，重点在运行时正确性</li><li>不承诺 exactly-once：只承诺可验证的 at-least-once + 幂等键 + 对账</li><li>不把评测混进运行时：模型质量与运行时正确性分两套基准</li></ul></div></div><p class="pos-why">为什么这样取舍：Agent 落地后最先暴露的不是「模型不够聪明」，而是崩溃恢复、越权访问与重复副作用。控制平面必须先于模型能力成熟。</p></section>
+  <section class="sec" id="architecture"><div class="sec-head"><span class="sec-no">03</span><h2 class="sec-title">整体架构</h2><span class="sec-en">ARCHITECTURE</span></div><p class="sec-lead">控制平面只做确定性的事：校验身份、校验命令、落事件、发租约；数据平面才碰模型与工具。模型可以提议，但不能自己批准。</p><div class="arch"><div class="arch-row"><div class="arch-key"><b>接入层</b><small>api</small></div><div class="arch-body"><p class="arch-role">HTTP API 与控制台，先过身份与策略再进业务</p><div class="arch-items"><span>FastAPI + OpenAPI</span><span>server-mapped 本地身份</span><span>ownership 校验 + default-deny</span><span>预算与取消入口</span></div></div></div><div class="arch-row"><div class="arch-key"><b>控制平面</b><small>control</small></div><div class="arch-body"><p class="arch-role">唯一能提交状态的地方</p><div class="arch-items"><span>Task 状态机 / 预算 / 取消</span><span>Event Store（事实源）</span><span>Queue + Lease + Fencing Token</span><span>Outbox / Reaper（路线图）</span></div></div></div><div class="arch-row"><div class="arch-key"><b>数据平面</b><small>data</small></div><div class="arch-body"><p class="arch-role">模型、工具、技能、记忆都在这层，但都受控</p><div class="arch-items"><span>Planner / Model Provider</span><span>Tool Gateway → MCP Registry</span><span>Skill Registry / Loader</span><span>Memory Service → PostgreSQL + pgvector</span><span>Artifact Store → S3 / MinIO</span></div></div></div><div class="arch-row"><div class="arch-key"><b>证据层</b><small>evidence</small></div><div class="arch-body"><p class="arch-role">恢复与评测都只信落盘的东西</p><div class="arch-items"><span>Task / Attempt / Step 事件</span><span>工具调用与审批记录</span><span>OpenTelemetry Trace</span><span>Benchmark 原始结果</span></div></div></div><div class="arch-row"><div class="arch-key"><b>基准层</b><small>bench</small></div><div class="arch-body"><p class="arch-role">把「模型多强」和「运行时多稳」拆开测</p><div class="arch-items"><span>8 个受控案例</span><span>H1 基础循环 / H2 记忆 + 技能 + 预算</span><span>FakeModel 测恢复与安全</span><span>96 组确定性矩阵</span></div></div></div></div><div class="flow"><span class="flow-step">身份校验</span><span class="flow-arrow">→</span><span class="flow-step">策略 / 所有权</span><span class="flow-arrow">→</span><span class="flow-step">命令校验</span><span class="flow-arrow">→</span><span class="flow-step">事件追加</span><span class="flow-arrow">→</span><span class="flow-step">租约派发</span><span class="flow-arrow">→</span><span class="flow-step">Worker 执行</span><span class="flow-arrow">→</span><span class="flow-step">工具受管调用</span><span class="flow-arrow">→</span><span class="flow-step">结果落事件</span><span class="flow-arrow">→</span><span class="flow-step">恢复 / 对账</span></div></section>
+  <section class="sec" id="stack"><div class="sec-head"><span class="sec-no">04</span><h2 class="sec-title">技术选型</h2><span class="sec-en">STACK &amp; TRADE-OFFS</span></div><p class="sec-lead">每个选择都写清代价；没有代价的技术选型，通常意味着没想过。</p><div class="tbl-wrap"><table class="tbl"><thead><tr><th>选择</th><th>为什么</th><th>放弃了什么</th></tr></thead><tbody><tr><td class="ch">事件溯源，Checkpoint 只做加速</td><td class="why">崩溃后不能靠「最后一份快照」猜状态；事件日志可重放、可审计，Checkpoint 丢了也能重建。</td><td class="rj">只存 Checkpoint；代价是恢复语义不可解释</td></tr><tr><td class="ch">Task / Attempt / Step 三层分离</td><td class="why">重试不该抹掉用户可见的历史；一次 Task 可以有多次 Attempt，每次 Attempt 有多个 Step。</td><td class="rj">单表单状态；代价是重试即丢历史</td></tr><tr><td class="ch">租约 + fencing token</td><td class="why">过期 Worker 即使还活着，也不能用旧 token 提交；存储侧按 token 拒绝陈旧写入。</td><td class="rj">只靠心跳 / 超时；代价是网络分区下双写</td></tr><tr><td class="ch">FastAPI + Pydantic 契约优先</td><td class="why">领域契约先写成可校验模型，内存适配器与 PostgreSQL 适配器共用同一套类型。</td><td class="rj">先写 ORM 再补契约；代价是领域被数据库结构绑死</td></tr><tr><td class="ch">Python 3.12–3.14 + PostgreSQL</td><td class="why">模型与工具生态在 Python 侧最完整；PostgreSQL 负责事件、租约、幂等与 pgvector 记忆。</td><td class="rj">一开始就上分布式消息队列；代价是脚手架阶段复杂度失控</td></tr><tr><td class="ch">基准只产出 PLANNED，不编造成功率</td><td class="why">首轮只生成确定性 run ID 与计划摘要；真实模型跑完之前，任何排名都是假的。</td><td class="rj">先写一份好看的对比表；代价是可信度一次性透支</td></tr></tbody></table></div></section>
+  <section class="sec" id="capabilities"><div class="sec-head"><span class="sec-no">05</span><h2 class="sec-title">能力拆解</h2><span class="sec-en">WHAT IT DOES</span></div><p class="sec-lead">六个模块，每个都从「解决什么问题」讲起，最后落到可验证的位置。</p><div class="caps"><article class="cap"><div class="cap-top"><h3>Task API</h3><span class="cap-dot" aria-hidden="true"></span></div><p class="cap-row"><b>解决什么</b>创建、重试、取消要幂等，查询要能增量读事件。</p><p class="cap-row"><b>怎么实现</b>POST /v1/tasks 用 client_request_id 去重；GET /events?after=seq 增量读；取消走状态机而不是直接杀进程。</p><p class="cap-proof">src/aegisloop/api · 可跑 OpenAPI</p></article><article class="cap"><div class="cap-top"><h3>事件存储与恢复</h3><span class="cap-dot" aria-hidden="true"></span></div><p class="cap-row"><b>解决什么</b>Worker 崩溃后，不知道哪些步骤已经完成、哪些副作用已发生。</p><p class="cap-row"><b>怎么实现</b>事件是事实源，Checkpoint 只是索引；恢复先重放事件到最后一个已提交 Step，再决定是否重试。</p><p class="cap-proof">domain/event_store 契约 · tests/contract</p></article><article class="cap"><div class="cap-top"><h3>租约与防陈旧提交</h3><span class="cap-dot" aria-hidden="true"></span></div><p class="cap-row"><b>解决什么</b>网络分区后旧 Worker 复活，可能用过期结果覆盖新状态。</p><p class="cap-row"><b>怎么实现</b>Lease 带 fencing token，每次续约单调递增；提交时存储侧校验 token，过期一律拒绝。</p><p class="cap-proof">execution/lease · tests/recovery</p></article><article class="cap"><div class="cap-top"><h3>受管工具网关</h3><span class="cap-dot" aria-hidden="true"></span></div><p class="cap-row"><b>解决什么</b>工具调用可能重复、可能越权，模型不该自己决定能不能调。</p><p class="cap-row"><b>怎么实现</b>稳定幂等键 + 规范请求哈希；Tool Gateway 统一鉴权、预算与结果落事件，MCP Registry 在路线图中。</p><p class="cap-proof">tools/idempotency · 请求哈希</p></article><article class="cap"><div class="cap-top"><h3>Skill 与记忆隔离</h3><span class="cap-dot" aria-hidden="true"></span></div><p class="cap-row"><b>解决什么</b>技能无版本、记忆跨租户串读，都会变成难查的线上问题。</p><p class="cap-row"><b>怎么实现</b>Skill 用版本化 manifest + 渐进披露摘要；MemoryRecord 按租户与所有权隔离，pgvector 存储与召回在路线图。</p><p class="cap-proof">skills/manifest · memory/contract</p></article><article class="cap"><div class="cap-top"><h3>可复现基准</h3><span class="cap-dot" aria-hidden="true"></span></div><p class="cap-row"><b>解决什么</b>模型升级后，说不清是模型变强还是运行时变稳。</p><p class="cap-row"><b>怎么实现</b>固定 8 案例，H1/H2 两套 Harness，真模型测任务质量、FakeModel 测恢复与安全；生成 96 组确定性计划。</p><p class="cap-proof">benchmark/matrix-plan.json</p></article></div></section>
+  <section class="sec" id="pipeline"><div class="sec-head"><span class="sec-no">06</span><h2 class="sec-title">数据源与实现方案</h2><span class="sec-en">DATA PIPELINE</span></div><p class="sec-lead">一次长任务从提议到可恢复</p><div class="steps"><div class="step"><span class="step-no">01</span><h4>建任务</h4><p>身份 → 策略 → 预算，写入 Task</p></div><div class="step"><span class="step-no">02</span><h4>派发</h4><p>租约分配 Attempt，带 fencing token</p></div><div class="step"><span class="step-no">03</span><h4>执行</h4><p>Planner 产出 Step，工具经 Gateway 调用</p></div><div class="step"><span class="step-no">04</span><h4>落证据</h4><p>模型输出、工具结果、审批决定先落事件</p></div><div class="step"><span class="step-no">05</span><h4>提交</h4><p>控制平面校验后推进状态机</p></div><div class="step"><span class="step-no">06</span><h4>恢复</h4><p>崩溃后重放事件，对账副作用再重试</p></div></div><div class="tree"><pre>src/aegisloop/api/           FastAPI 组合、身份依赖、路由
+src/aegisloop/domain/        Task / Event 模型、状态机、错误
+src/aegisloop/execution/     Lease、Worker、Reaper 入口
+src/aegisloop/infrastructure/ 内存仓储 / 事件存储 / FakeModel
+src/aegisloop/tools/          幂等键与规范请求哈希
+src/aegisloop/skills/         manifest 与渐进披露
+src/aegisloop/memory/         长期记忆契约
+benchmark/                   案例 / 矩阵 / 原始结果 / 报告
+migrations/                  事件 / 租约 / 幂等初始表</pre></div></section>
+  <section class="sec" id="issues"><div class="sec-head"><span class="sec-no">07</span><h2 class="sec-title">难题档案</h2><span class="sec-en">PROBLEM FILES</span></div><p class="sec-lead">三个真正卡住过进度的问题：现象、怎么定位、最后怎么解决、留下了什么。</p><article class="issue"><div class="issue-head"><span class="issue-id">ISSUE-01</span><h3>工具成功了，Worker 却崩了</h3></div><div class="issue-body"><div class="issue-row"><span class="issue-k">SYMPTOM · 症状</span><p class="issue-v">外部副作用已经发生，运行时却不知道这一步算不算完成；重试就会重复下单 / 重复发消息。</p></div><div class="issue-row"><span class="issue-k">DIAGNOSIS · 诊断</span><p class="issue-v">没有把「工具结果」先落成证据，恢复时只能靠猜；模型输出与工具结果必须在提交前持久化。</p></div><div class="issue-row"><span class="issue-k">FIX · 处置</span><p class="issue-v">工具调用生成稳定幂等键与规范请求哈希，结果先写事件；恢复时按事件对账，已发生的副作用只补记录不重放。</p></div><div class="issue-row"><span class="issue-k">RESULT · 结果</span><p class="issue-v is-result">恢复语义从「猜」变成「重放 + 对账」，重复副作用可检测、可收敛。</p></div></div></article><article class="issue"><div class="issue-head"><span class="issue-id">ISSUE-02</span><h3>过期 Worker 提交了陈旧结果</h3></div><div class="issue-body"><div class="issue-row"><span class="issue-k">SYMPTOM · 症状</span><p class="issue-v">网络抖动后旧 Worker 复活，把上一轮的结果写回任务，覆盖了新状态。</p></div><div class="issue-row"><span class="issue-k">DIAGNOSIS · 诊断</span><p class="issue-v">只靠心跳判活，无法阻止「还活着但已失去所有权」的进程写入。</p></div><div class="issue-row"><span class="issue-k">FIX · 处置</span><p class="issue-v">租约带单调递增的 fencing token，提交时由存储侧校验；token 过期一律拒绝，Worker 只能重新申请租约。</p></div><div class="issue-row"><span class="issue-k">RESULT · 结果</span><p class="issue-v is-result">双写被存储层挡住，所有权与写入权限绑定。</p></div></div></article><article class="issue"><div class="issue-head"><span class="issue-id">ISSUE-03</span><h3>模型差点读到别人的记忆</h3></div><div class="issue-body"><div class="issue-row"><span class="issue-k">SYMPTOM · 症状</span><p class="issue-v">多租户场景下，检索接口只按语义相似度召回，没有把租户与所有权作为硬条件。</p></div><div class="issue-row"><span class="issue-k">DIAGNOSIS · 诊断</span><p class="issue-v">把授权交给模型或 Prompt 是错的；身份、范围、所有权必须在控制平面确定。</p></div><div class="issue-row"><span class="issue-k">FIX · 处置</span><p class="issue-v">身份由服务端映射，MemoryRecord 带租户与 owner；检索先过策略与所有权，再谈相似度；默认拒绝。</p></div><div class="issue-row"><span class="issue-k">RESULT · 结果</span><p class="issue-v is-result">模型可以提议读哪段记忆，但不能决定自己有没有权限。</p></div></div></article></section>
+  <section class="sec" id="outcomes"><div class="sec-head"><span class="sec-no">08</span><h2 class="sec-title">成果</h2><span class="sec-en">OUTCOMES</span></div><p class="sec-lead">数字都来自仓库与线上，点开即可核对。</p><div class="metrics"><div class="metric"><p class="metric-num">96<small>组</small></p><p class="metric-label">首轮基准计划</p></div><div class="metric"><p class="metric-num">8<small>个</small></p><p class="metric-label">受控案例</p></div><div class="metric"><p class="metric-num">6<small>张</small></p><p class="metric-label">初始表</p></div><div class="metric"><p class="metric-num">5<small>类</small></p><p class="metric-label">测试分层</p></div><div class="metric"><p class="metric-num">0<small>条</small></p><p class="metric-label">伪造结果</p></div></div><div class="evidence"><a href="https://github.com/shenge-work/aegisloop-runtime" target="_blank" rel="noopener noreferrer">源码仓库 ↗</a><a href="https://github.com/shenge-work/aegisloop-runtime/blob/main/docs" target="_blank" rel="noopener noreferrer">架构与执行语义 ↗</a><a href="https://github.com/shenge-work/aegisloop-runtime/blob/main/benchmark/README.md" target="_blank" rel="noopener noreferrer">基准说明 ↗</a></div></section>
+  <section class="sec" id="highlights"><div class="sec-head"><span class="sec-no">09</span><h2 class="sec-title">亮点</h2><span class="sec-en">WHY IT WORKS</span></div><div class="hls"><div class="hl"><span class="hl-no">01</span><div><h3>事件是唯一事实源</h3><p>Checkpoint 可以丢、可以重建；恢复只看事件，审计也只看事件。</p></div></div><div class="hl"><span class="hl-no">02</span><div><h3>模型不掌握授权</h3><p>身份、范围、预算、提交都在控制平面，模型只能提议命令。</p></div></div><div class="hl"><span class="hl-no">03</span><div><h3>诚实的能力边界</h3><p>README 明确写「executable scaffold」，未完成项逐条列出，不用完成度包装。</p></div></div><div class="hl"><span class="hl-no">04</span><div><h3>评测拆成两件事</h3><p>真模型测任务质量，FakeModel 测恢复与安全；混在一起就说不清好坏来自哪。</p></div></div><div class="hl"><span class="hl-no">05</span><div><h3>默认拒绝</h3><p>工具、技能、记忆都先过策略与所有权，未明确允许的一律拒绝。</p></div></div></div></section>
+  <section class="sec" id="roadmap"><div class="sec-head"><span class="sec-no">10</span><h2 class="sec-title">迭代路线</h2><span class="sec-en">ROADMAP</span></div><div class="road"><div class="road-col now"><h3>NOW · 正在做</h3><ul><li>补齐 Attempt / Step reducer 与完整命令处理</li><li>PostgreSQL 事务适配器：事件追加 + 状态更新 + Outbox 同事务</li></ul></div><div class="road-col next"><h3>NEXT · 接下来</h3><ul><li>持久化 Worker：队列租约、心跳、重放与 Checkpoint</li><li>MCP Registry 与远程工具调用对账</li><li>pgvector 记忆召回、冲突更新与遗忘</li></ul></div><div class="road-col later"><h3>LATER · 之后</h3><ul><li>生产 OIDC / RBAC / ABAC 与 RLS</li><li>Braintrust / Langfuse 结果接入，跑完 96 组真实矩阵</li><li>多租户配额与成本治理</li></ul></div></div></section>
+  <section class="sec" id="retro"><div class="sec-head"><span class="sec-no">11</span><h2 class="sec-title">复盘沉淀</h2><span class="sec-en">RETROSPECTIVE</span></div><blockquote class="quote">长任务 Agent 的可信度，不来自模型多聪明，而来自崩溃之后还能说清发生了什么。</blockquote><div class="retro-grid"><div class="retro-col"><h3>LEARNED · 学到了什么</h3><ol><li>Agent 的难点不在「会不会做」，而在「做了一半崩了怎么办」。</li><li>把「至少一次」写进文档，比偷偷假设精确一次更专业。</li><li>授权必须是确定性代码，不能是 Prompt 里的一句叮嘱。</li><li>先定义证据，再谈恢复；没有落盘的结果，等于没发生。</li></ol></div><div class="retro-col"><h3>REUSABLE · 沉淀下的资产</h3><ol><li>事件溯源 + 租约 + fencing token 的运行时骨架</li><li>工具幂等键与规范请求哈希的实现</li><li>模型 × Harness 的确定性基准计划生成器</li></ol></div></div><div class="cta" style="margin-top:22px"><p>想聊实现细节，或者看别的案例？简历与源码都在外面。</p><div class="hero-actions" style="margin:0"><a class="btn btn-solid" href="https://github.com/shenge-work/aegisloop-runtime" target="_blank" rel="noopener noreferrer">读源码 ↗</a></div></div></section>
+  </main>
+</div>
+
+<footer class="foot">
+  <span>W-04 · AEGISLOOP-RUNTIME · 陈培胜 CHEN PEISHENG</span>
+  <span>本页由 data/work-details.json 生成 · 请勿手改</span>
+</footer>
+
+<script>
+/* 主题引导：?theme= > 手动锁定 > 后台默认 > 固定默认 ARCHIVE（每日轮换已暂停）
+   与首页 / 简历同一套线路规则：纯静态域名下接口在 pages.dev。 */
+(function () {
+  var T = ['archive', 'blueprint', 'newsprint', 'noir'];
+  var qs = new URLSearchParams(location.search).get('theme');
+  /* 每日自动轮换已暂停（AUTO_ROTATE=false）：默认固定橙色档案纸 ARCHIVE。
+     一次性清掉轮换期间留下的手动锁定，避免老访客仍停在深色主题；
+     之后访客主动切换风格仍然有效。把 AUTO_ROTATE 改回 true 可恢复旧轮换逻辑。 */
+  var AUTO_ROTATE = false;
+  var DEFAULT_THEME = 'archive';
+  try {
+    if (!AUTO_ROTATE && localStorage.getItem('portfolio_theme_rotation_off') !== '1') {
+      localStorage.removeItem('portfolio_theme_mode');
+      localStorage.removeItem('portfolio_theme_manual');
+      localStorage.setItem('portfolio_theme_rotation_off', '1');
+    }
+  } catch (e) {}
+  var manual = null;
+  try { if (localStorage.getItem('portfolio_theme_mode') === 'manual') manual = localStorage.getItem('portfolio_theme_manual'); } catch (e) {}
+  var t = T.indexOf(qs) >= 0 ? qs : (T.indexOf(manual) >= 0 ? manual : null);
+  if (!t) {
+    var n = new Date();
+    var day = Math.floor((n - new Date(n.getFullYear(), 0, 0)) / 864e5);
+    t = AUTO_ROTATE ? T[day % T.length] : DEFAULT_THEME;
+    if (T.indexOf(qs) < 0 && !manual) {
+      var bases = (function () {
+        var host = location.hostname || '';
+        if (/^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(host)) return [''];
+        if (/\.github\.io$/i.test(host)) return ['https://shenge-work.pages.dev'];
+        return ['', 'https://shenge-work.pages.dev'];
+      })();
+      (function next(i) {
+        if (i >= bases.length) return;
+        fetch(new URL(bases[i] + '/api/theme', location.href).href, { credentials: 'omit' }).then(function (r) {
+          var ct = r.headers.get('content-type') || '';
+          if (!r.ok || ct.indexOf('application/json') < 0) return next(i + 1);
+          return r.json().then(function (d) {
+            if (d && d.ok && T.indexOf(d.theme) >= 0) document.documentElement.setAttribute('data-theme', d.theme);
+            else next(i + 1);
+          }, function () { next(i + 1); });
+        }, function () { next(i + 1); });
+      })(0);
+    }
+  }
+  if (t) document.documentElement.setAttribute('data-theme', t);
+})();
+
+/* 目录高亮：IntersectionObserver，滚动时标出当前章节 */
+(function () {
+  var links = [].slice.call(document.querySelectorAll('.toc a[href^="#"]'));
+  if (!links.length || !('IntersectionObserver' in window)) return;
+  var map = {};
+  links.forEach(function (a) { map[a.getAttribute('href').slice(1)] = a; });
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (!en.isIntersecting) return;
+      links.forEach(function (a) { a.classList.remove('is-on'); });
+      if (map[en.target.id]) map[en.target.id].classList.add('is-on');
+    });
+  }, { rootMargin: '-20% 0px -70% 0px', threshold: 0 });
+  document.querySelectorAll('main section[id]').forEach(function (s) { io.observe(s); });
+})();
+</script>
+</body>
+</html>

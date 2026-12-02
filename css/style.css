@@ -2615,6 +2615,12 @@ a.cap-ref:hover, a.cap-ref:focus-visible {
   transition: transform .15s ease, box-shadow .15s ease;
 }
 .work-card:hover { transform: translate(-3px, -3px); box-shadow: var(--shadow-lg); }
+/* 整卡可点：透明覆盖层负责跳详情页，内部链接抬到上层保留自己的行为 */
+.work-card.has-case { cursor: pointer; }
+.work-card-hit { position: absolute; inset: 0; z-index: 1; }
+.work-card-hit:focus-visible { outline: 3px solid var(--blue); outline-offset: -5px; }
+.work-card .work-links { position: relative; z-index: 2; }
+.work-card.has-case:hover .work-title { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .work-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px; }
 .work-no {
   font-family: var(--font-mono); font-size: 12px; font-weight: 700;

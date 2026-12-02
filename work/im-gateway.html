@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<!-- 由 scripts/render_work_details.mjs 生成，请勿手改 -->
+<!-- 真相源：data/work-details.json + data/site-data.json(works)；模板：templates/work-detail.template.html -->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>作品案例 · IM Gateway 多平台统一网关 | 陈培胜</title>
+<meta name="description" content="Go 实现的多平台 IM 统一网关：飞书 / 钉钉 / 企微 / 微信 / QQ 适配器、六段消息流水线、租约 / 去重 / 限流 / 分区五种分布式原语，单一二进制零运行时依赖。">
+<meta name="theme-color" content="#F3EEE2">
+<link rel="canonical" href="https://chenpeisheng.cn/work/im-gateway.html">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-64.png">
+<link rel="apple-touch-icon" href="../favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="作品案例 · IM Gateway 多平台统一网关 | 陈培胜">
+<meta property="og:description" content="平台差异封在适配器，分布式正确性封在协调层；新增平台只注册一行，主链路不改。">
+<meta property="og:url" content="https://chenpeisheng.cn/work/im-gateway.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../css/fonts.css?v=20261111a">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"IM Gateway · 分布式 IM 网关","alternateName":"IM-GATEWAY","applicationCategory":"WebApplication","operatingSystem":"Web","url":"https://chenpeisheng.cn/work/im-gateway.html","description":"Go 实现的多平台 IM 统一网关：飞书 / 钉钉 / 企微 / 微信 / QQ 适配器、六段消息流水线、租约 / 去重 / 限流 / 分区五种分布式原语，单一二进制零运行时依赖。","author":{"@type":"Person","name":"陈培胜"},"inLanguage":"zh-CN"}</script>
+<style>
+/* ── 主题：与首页 / 简历同一套配色（后台默认主题优先，访客手动切换覆盖）── */
+html[data-theme="blueprint"] {
+  --paper: #E9F1F8; --card: #F5FAFE; --ink: #123A5C; --ink-soft: #48678A;
+  --orange: #E03E36; --blue: #1D6FB8; --green: #2E8B57;
+}
+html[data-theme="newsprint"] {
+  --paper: #F4EDDA; --card: #FAF5E6; --ink: #1C1812; --ink-soft: #59503E;
+  --orange: #C4112C; --blue: #1E3A5F; --green: #2F7D46;
+}
+html[data-theme="noir"] {
+  --paper: #100E1A; --card: #1A1729; --ink: #ECE7FF; --ink-soft: #8F87AD;
+  --orange: #FF3D8F; --blue: #22D3EE; --green: #9EE86B;
+}
+
+:root {
+  --paper: #F3EEE2; --card: #FFFCF4; --ink: #141311; --ink-soft: #4A463F;
+  --orange: #FF5A1E; --blue: #2B4BE0; --green: #1FA658;
+  --border: 3px solid var(--ink);
+  --shadow: 6px 6px 0 var(--ink);
+  --shadow-sm: 4px 4px 0 var(--ink);
+  --font-cn: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-mono: 'Space Mono', 'SF Mono', Consolas, monospace;
+  --font-tech: 'Share Tech Mono', 'Space Mono', monospace;
+  --wrap: 1160px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 78px; overflow-x: clip; }
+body {
+  background: var(--paper); color: var(--ink);
+  font-family: var(--font-cn); font-size: 16px; line-height: 1.75;
+  -webkit-font-smoothing: antialiased; overflow-x: clip;
+}
+a { color: inherit; text-decoration: none; }
+ul, ol { list-style: none; }
+::selection { background: var(--orange); color: #fff; }
+
+/* ── 顶栏 ── */
+.topbar {
+  position: sticky; top: 0; z-index: 60;
+  background: var(--ink); color: var(--paper);
+  border-bottom: var(--border);
+}
+.topbar-inner {
+  max-width: var(--wrap); margin: 0 auto; padding: 10px 22px;
+  display: flex; align-items: center; gap: 16px; justify-content: space-between;
+}
+.topbar a { font-family: var(--font-mono); font-size: 12px; letter-spacing: .06em; }
+.topbar a:hover { color: var(--orange); }
+.tb-left, .tb-right { display: flex; align-items: center; gap: 14px; }
+.tb-brand { font-weight: 900; letter-spacing: .12em; font-size: 12px; }
+.tb-tag {
+  display: inline-block; padding: 2px 8px; border: 1.5px solid var(--paper);
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: .1em;
+}
+.tb-live { color: var(--orange); }
+
+/* ── 布局：内容 + 右侧目录 ── */
+.wrap {
+  max-width: var(--wrap); margin: 0 auto; padding: 34px 22px 90px;
+  display: grid; grid-template-columns: minmax(0, 1fr) 208px; gap: 40px;
+  align-items: start;
+}
+main { min-width: 0; order: 1; }
+
+/* 目录 */
+.toc { position: sticky; top: 86px; font-family: var(--font-mono); font-size: 11px; order: 2; }
+.toc-title { font-size: 10px; letter-spacing: .18em; color: var(--ink-soft); margin-bottom: 10px; }
+.toc a {
+  display: flex; gap: 11px; padding: 5px 0; color: var(--ink-soft);
+  border-left: 2px solid transparent; padding-left: 9px;
+  transition: color .15s, border-color .15s;
+}
+.toc a:hover { color: var(--ink); }
+.toc a.is-on { color: var(--ink); border-left-color: var(--orange); font-weight: 700; }
+.toc a span { color: var(--ink-soft); opacity: .7; }
+.toc-print { margin-top: 18px; padding-top: 12px; border-top: 1.5px dashed var(--ink-soft); }
+.toc-print a { display: block; border: 0; padding-left: 0; color: var(--ink); text-decoration: underline; }
+
+/* ── 通用区块 ── */
+.sec { margin-bottom: 56px; scroll-margin-top: 88px; }
+.sec-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.sec-no {
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: .16em;
+  background: var(--ink); color: var(--paper); padding: 3px 7px;
+}
+.sec-title { font-size: clamp(21px, 2.4vw, 27px); font-weight: 900; letter-spacing: -.01em; line-height: 1.2; }
+.sec-en {
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: .2em;
+  color: var(--blue); text-transform: uppercase;
+}
+.sec-lead { font-size: 14px; color: var(--ink-soft); max-width: 62ch; margin-bottom: 18px; }
+
+.card { background: var(--card); border: var(--border); box-shadow: var(--shadow-sm); padding: 18px 20px; }
+.card + .card { margin-top: 14px; }
+
+/* ── Hero ── */
+.hero { border-bottom: var(--border); padding-bottom: 30px; margin-bottom: 34px; }
+.hero-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.hero-no {
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: .14em;
+  background: var(--orange); color: #fff; padding: 3px 8px; font-weight: 700;
+}
+.hero-kicker {
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: .18em;
+  border: 1.5px solid var(--ink); padding: 2px 8px; color: var(--ink-soft);
+}
+.hero h1 { font-size: clamp(30px, 4.4vw, 46px); font-weight: 900; line-height: 1.14; letter-spacing: -.02em; }
+.hero-en {
+  display: block; margin-top: 6px; font-family: var(--font-mono);
+  font-size: 11px; letter-spacing: .26em; color: var(--blue);
+}
+.hero-tagline {
+  margin-top: 14px; font-size: clamp(16px, 1.8vw, 19px); font-weight: 700; line-height: 1.6;
+  max-width: 34ch; border-left: 5px solid var(--orange); padding-left: 14px;
+}
+.hero-meta {
+  display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px;
+  font-family: var(--font-mono); font-size: 11px;
+}
+.hero-meta span { border: 1.5px solid var(--ink); padding: 3px 9px; background: var(--card); }
+.hero-meta .is-key { background: var(--ink); color: var(--paper); }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--font-mono); font-size: 12px; letter-spacing: .04em;
+  border: var(--border); padding: 9px 15px; background: var(--card); color: var(--ink);
+  box-shadow: 4px 4px 0 var(--ink); transition: transform .12s, box-shadow .12s;
+}
+.btn:hover { transform: translate(-1px, -1px); box-shadow: 6px 6px 0 var(--ink); }
+.btn-solid { background: var(--ink); color: var(--paper); }
+.btn-solid:hover { background: var(--orange); color: #fff; }
+.btn-blue { background: var(--blue); color: #fff; }
+
+/* KPI */
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 24px; }
+.kpi {
+  border: var(--border); background: var(--card); padding: 12px 13px;
+  box-shadow: var(--shadow-sm);
+}
+.kpi-num { font-family: var(--font-tech); font-size: 34px; line-height: 1; letter-spacing: -.02em; }
+.kpi-num small { font-size: 12px; font-family: var(--font-mono); margin-left: 3px; color: var(--ink-soft); }
+.kpi-label { margin-top: 7px; font-size: 12px; font-weight: 700; }
+.kpi-note { margin-top: 2px; font-family: var(--font-mono); font-size: 10px; color: var(--ink-soft); }
+
+/* ── 一页看懂 ── */
+.psr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.psr-item { border: var(--border); background: var(--card); padding: 16px; position: relative; }
+.psr-item::before {
+  content: attr(data-k); position: absolute; top: -1px; right: -1px;
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: .12em;
+  background: var(--ink); color: var(--paper); padding: 2px 7px;
+}
+.psr-item h3 { font-size: 14px; margin-bottom: 8px; }
+.psr-item p { font-size: 13.5px; color: var(--ink-soft); line-height: 1.7; }
+
+/* ── 定位 ── */
+.pos-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 14px; }
+.pos-for { border-left: 5px solid var(--green); }
+.pos-not { border-left: 5px solid var(--orange); }
+.pos h3 { font-size: 13px; font-family: var(--font-mono); letter-spacing: .06em; margin-bottom: 8px; }
+.pos p, .pos li { font-size: 13.5px; color: var(--ink-soft); }
+.pos li { position: relative; padding-left: 15px; margin-top: 7px; }
+.pos li::before { content: '✕'; position: absolute; left: 0; color: var(--orange); font-size: 11px; }
+.pos-why {
+  margin-top: 14px; padding: 14px 16px; border: 2px dashed var(--ink);
+  font-size: 14px; font-weight: 700; background: transparent;
+}
+
+/* ── 架构 ── */
+.arch { display: flex; flex-direction: column; gap: 0; border: var(--border); background: var(--card); box-shadow: var(--shadow-sm); }
+.arch-row {
+  display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 0;
+  border-bottom: 2px solid var(--ink);
+}
+.arch-row:last-child { border-bottom: 0; }
+.arch-key {
+  background: var(--ink); color: var(--paper); padding: 14px 12px;
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: .1em;
+  display: flex; flex-direction: column; justify-content: center; gap: 4px;
+}
+.arch-key b { font-size: 13px; letter-spacing: .04em; font-family: var(--font-cn); font-weight: 900; }
+.arch-key small { font-size: 9.5px; opacity: .7; letter-spacing: .04em; text-transform: uppercase; }
+.arch-body { padding: 12px 16px; }
+.arch-role { font-size: 11.5px; color: var(--ink-soft); font-family: var(--font-mono); margin-bottom: 8px; }
+.arch-items { display: flex; flex-wrap: wrap; gap: 6px; }
+.arch-items span {
+  font-family: var(--font-mono); font-size: 10.5px; padding: 3px 8px;
+  border: 1.5px solid var(--ink); background: var(--paper);
+}
+.flow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 14px; }
+.flow-step {
+  font-family: var(--font-mono); font-size: 10.5px; padding: 4px 8px;
+  background: var(--ink); color: var(--paper);
+}
+.flow-arrow { font-family: var(--font-mono); color: var(--orange); font-weight: 700; }
+
+/* ── 表格 ── */
+.tbl-wrap { overflow-x: auto; border: var(--border); background: var(--card); box-shadow: var(--shadow-sm); }
+table.tbl { width: 100%; border-collapse: collapse; min-width: 640px; }
+.tbl th, .tbl td { text-align: left; padding: 12px 14px; border-bottom: 2px solid var(--ink); vertical-align: top; font-size: 13.5px; }
+.tbl th { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .1em; background: var(--ink); color: var(--paper); }
+.tbl tr:last-child td { border-bottom: 0; }
+.tbl td.ch { font-weight: 700; width: 30%; }
+.tbl td.why { color: var(--ink-soft); }
+.tbl td.rj { font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-soft); }
+
+/* ── 能力卡 ── */
+.caps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.cap { border: var(--border); background: var(--card); box-shadow: var(--shadow-sm); padding: 16px 17px; }
+.cap-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.cap h3 { font-size: 15px; font-weight: 900; }
+.cap-dot { width: 10px; height: 10px; background: var(--orange); border: 1.5px solid var(--ink); flex: 0 0 auto; }
+.cap-row { margin-top: 9px; font-size: 13px; color: var(--ink-soft); }
+.cap-row b { display: block; font-family: var(--font-mono); font-size: 10px; letter-spacing: .1em; color: var(--ink); margin-bottom: 2px; }
+.cap-proof {
+  margin-top: 11px; padding-top: 9px; border-top: 1.5px dashed var(--ink-soft);
+  font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-soft);
+}
+
+/* ── 数据链路 ── */
+.steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border: var(--border); background: var(--card); box-shadow: var(--shadow-sm); }
+.step { padding: 14px 13px; border-right: 2px solid var(--ink); }
+.step:last-child { border-right: 0; }
+.step-no { font-family: var(--font-mono); font-size: 10px; color: var(--orange); letter-spacing: .1em; }
+.step h4 { font-size: 13.5px; margin: 4px 0 5px; }
+.step p { font-size: 12px; color: var(--ink-soft); line-height: 1.6; }
+.tree {
+  margin-top: 14px; border: var(--border); background: var(--ink); color: var(--paper);
+  padding: 16px 18px; overflow-x: auto;
+}
+.tree pre { font-family: var(--font-mono); font-size: 11.5px; line-height: 1.9; white-space: pre; }
+
+/* ── 难题 ── */
+.issue { border: var(--border); background: var(--card); box-shadow: var(--shadow-sm); margin-bottom: 14px; }
+.issue-head { display: flex; align-items: center; gap: 10px; padding: 11px 16px; border-bottom: 2px solid var(--ink); background: var(--paper); }
+.issue-id { font-family: var(--font-mono); font-size: 10px; background: var(--orange); color: #fff; padding: 2px 7px; letter-spacing: .08em; }
+.issue-head h3 { font-size: 15px; font-weight: 900; }
+.issue-body { padding: 6px 16px 14px; }
+.issue-row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; padding: 10px 0; border-bottom: 1.5px dashed var(--ink-soft); }
+.issue-row:last-child { border-bottom: 0; }
+.issue-k { font-family: var(--font-mono); font-size: 10px; letter-spacing: .1em; color: var(--ink-soft); padding-top: 3px; }
+.issue-v { font-size: 13.5px; }
+.issue-v.is-result { font-weight: 700; color: var(--green); }
+
+/* ── 成果 ── */
+.metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.metric { border: var(--border); background: var(--card); padding: 14px 15px; box-shadow: var(--shadow-sm); }
+.metric-num { font-family: var(--font-tech); font-size: 30px; line-height: 1; }
+.metric-num small { font-family: var(--font-mono); font-size: 11px; margin-left: 3px; color: var(--ink-soft); }
+.metric-label { margin-top: 6px; font-size: 12px; color: var(--ink-soft); }
+.evidence { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.evidence a {
+  font-family: var(--font-mono); font-size: 11px; border: 1.5px solid var(--ink);
+  padding: 5px 10px; background: var(--card);
+}
+.evidence a:hover { background: var(--ink); color: var(--paper); }
+
+/* ── 亮点 ── */
+.hls { display: flex; flex-direction: column; gap: 10px; }
+.hl { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 12px; border: var(--border); background: var(--card); padding: 13px 15px; }
+.hl-no { font-family: var(--font-tech); font-size: 22px; line-height: 1; color: var(--orange); }
+.hl h3 { font-size: 14.5px; margin-bottom: 3px; }
+.hl p { font-size: 13px; color: var(--ink-soft); }
+
+/* ── 路线 ── */
+.road { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.road-col { border: var(--border); background: var(--card); padding: 14px 15px; box-shadow: var(--shadow-sm); }
+.road-col h3 {
+  font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .14em;
+  padding-bottom: 8px; margin-bottom: 9px; border-bottom: 2px solid var(--ink);
+}
+.road-col.now h3 { color: var(--orange); }
+.road-col li { font-size: 13px; color: var(--ink-soft); position: relative; padding-left: 14px; margin-top: 7px; }
+.road-col li::before { content: '▸'; position: absolute; left: 0; color: var(--orange); }
+
+/* ── 复盘 ── */
+.quote {
+  border: var(--border); border-left-width: 9px; background: var(--card);
+  padding: 20px 22px; font-size: clamp(16px, 1.9vw, 20px); font-weight: 900; line-height: 1.7;
+  box-shadow: var(--shadow-sm);
+}
+.retro-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+.retro-col { border: var(--border); background: var(--card); padding: 15px 16px; }
+.retro-col h3 { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .12em; margin-bottom: 9px; }
+.retro-col li { font-size: 13px; color: var(--ink-soft); position: relative; padding-left: 16px; margin-top: 8px; }
+.retro-col li::before { content: counter(item, decimal-leading-zero); counter-increment: item; position: absolute; left: 0; font-family: var(--font-mono); font-size: 10px; color: var(--orange); top: 4px; }
+.retro-col ol { counter-reset: item; }
+
+/* ── 页尾 CTA ── */
+.cta {
+  border: var(--border); background: var(--ink); color: var(--paper);
+  padding: 24px; display: flex; flex-wrap: wrap; gap: 14px;
+  align-items: center; justify-content: space-between;
+}
+.cta p { font-size: 14px; max-width: 46ch; opacity: .85; }
+.cta .btn { box-shadow: 4px 4px 0 var(--orange); border-color: var(--paper); }
+.cta .btn-solid { background: var(--orange); color: #fff; border-color: var(--orange); }
+
+.foot {
+  max-width: var(--wrap); margin: 0 auto; padding: 18px 22px 40px;
+  font-family: var(--font-mono); font-size: 11px; color: var(--ink-soft);
+  display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between;
+}
+
+/* ── 响应式 ── */
+@media (max-width: 1080px) {
+  .wrap { grid-template-columns: minmax(0, 1fr); padding-top: 22px; }
+  .toc { position: static; display: flex; flex-wrap: wrap; gap: 6px; order: -1; }
+  .toc-title, .toc-print { display: none; }
+  .toc a {
+    border: 1.5px solid var(--ink); padding: 3px 9px; font-size: 10.5px;
+    background: var(--card);
+  }
+  .toc a.is-on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .pos-grid { grid-template-columns: minmax(0, 1fr); }
+  .caps { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 760px) {
+  body { font-size: 15px; }
+  /* 11 个章节在手机上横排会占三行，改成单行横滑，正文优先 */
+  .toc { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+  .toc::-webkit-scrollbar { display: none; }
+  .toc a { flex: 0 0 auto; }
+  .wrap { padding: 16px 14px 60px; gap: 18px; }
+  .hero h1 { font-size: 30px; }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .psr { grid-template-columns: minmax(0, 1fr); }
+  .arch-row { grid-template-columns: 86px minmax(0, 1fr); }
+  .arch-key { padding: 10px 8px; }
+  .arch-items span { font-size: 10px; }
+  .steps { grid-template-columns: minmax(0, 1fr); }
+  .step { border-right: 0; border-bottom: 2px solid var(--ink); }
+  .step:last-child { border-bottom: 0; }
+  .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .road { grid-template-columns: minmax(0, 1fr); }
+  .retro-grid { grid-template-columns: minmax(0, 1fr); }
+  .issue-row { grid-template-columns: minmax(0, 1fr); gap: 3px; }
+  .issue-k { padding-top: 0; }
+  .tb-right .tb-extra { display: none; }
+}
+
+/* ── 打印：HR 直接存 PDF ── */
+@media print {
+  /* 打印一律黑白：html[data-theme] 特异性高于 :root，必须显式覆盖，
+     否则访客停在 dark 主题时打印会输出整页深色块 */
+  html,
+  html[data-theme],
+  html[data-theme="blueprint"],
+  html[data-theme="newsprint"],
+  html[data-theme="noir"] {
+    --paper: #fff; --card: #fff; --ink: #000; --ink-soft: #333;
+    --orange: #000; --blue: #000; --green: #000;
+  }
+  body { background: #fff; color: #000; }
+  body { font-size: 11pt; }
+  .topbar, .toc, .hero-actions, .cta .btn, .evidence, .foot { display: none !important; }
+  .wrap { display: block; max-width: none; padding: 0; }
+  .sec { margin-bottom: 22px; break-inside: avoid; }
+  .card, .kpi, .cap, .issue, .metric, .road-col, .retro-col, .arch, .tbl-wrap, .steps, .quote {
+    box-shadow: none; border-color: #000;
+  }
+  .tree { background: #fff; color: #000; border-color: #000; }
+  .hero { border-bottom: 2px solid #000; }
+  a { text-decoration: none; color: #000; }
+  .issue, .cap, .metric, .road-col { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="tb-left">
+      <a href="../index.html#works">← 个人作品</a>
+      <span class="tb-brand">W-03 / CASE FILE</span>
+    </div>
+    <div class="tb-right">
+      <span class="tb-tag">独立 0→1</span>
+      <a class="tb-live tb-extra" href="../resume.html">网页简历 ↗</a>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="toc" aria-label="章节导航">
+    <p class="toc-title">CONTENTS</p>
+    <a href="#overview"><span>01</span> 概览</a>
+    <a href="#positioning"><span>02</span> 产品定位</a>
+    <a href="#architecture"><span>03</span> 整体架构</a>
+    <a href="#stack"><span>04</span> 技术选型</a>
+    <a href="#capabilities"><span>05</span> 能力拆解</a>
+    <a href="#pipeline"><span>06</span> 数据链路</a>
+    <a href="#issues"><span>07</span> 难题档案</a>
+    <a href="#outcomes"><span>08</span> 成果</a>
+    <a href="#highlights"><span>09</span> 亮点</a>
+    <a href="#roadmap"><span>10</span> 迭代路线</a>
+    <a href="#retro"><span>11</span> 复盘沉淀</a>
+    <p class="toc-print"><a href="javascript:window.print()">打印 / 存为 PDF</a></p>
+  </nav>
+
+  <main>
+  <header class="hero" id="overview"><div class="hero-top"><span class="hero-no">W-03</span><span class="hero-kicker">CASE STUDY · 独立从 0 到 1</span></div><h1>IM Gateway · 分布式 IM 网关<span class="hero-en">IM-GATEWAY</span></h1><p class="hero-tagline">把五个 IM 平台的差异，收进一份与平台无关的语义模型</p><div class="hero-meta"><span class="is-key">独立完成 · 架构设计 / Go 实现 / 分布式协调 / 部署</span><span>2026.10 — 至今</span><span>可运行 · 持续补平台</span><span>Go</span><span>分布式</span><span>Apache-2.0</span></div><div class="hero-actions"><a class="btn" href="https://github.com/shenge-work/im-gateway" target="_blank" rel="noopener noreferrer">GitHub 源码 ↗</a></div><div class="kpis"><div class="kpi"><p class="kpi-num">5+1<small>个</small></p><p class="kpi-label">接入平台</p><p class="kpi-note">飞书 / 钉钉 / 企微 / 微信 / QQ + Generic</p></div><div class="kpi"><p class="kpi-num">6<small>段</small></p><p class="kpi-label">消息流水线</p><p class="kpi-note">接入 → 归一化 → 总线 → 路由 → 处理 → 出站</p></div><div class="kpi"><p class="kpi-num">5<small>个</small></p><p class="kpi-label">分布式原语</p><p class="kpi-note">租约 / 总线 / 去重 / 限流 / 存储</p></div><div class="kpi"><p class="kpi-num">0<small>依赖</small></p><p class="kpi-label">运行时</p><p class="kpi-note">Go 静态编译，单二进制</p></div></div><div style="margin-top:26px"><div class="psr"><div class="psr-item" data-k="PROBLEM"><h3>问题</h3><p>每个 IM 平台的报文、限额、回调方式都不一样。业务侧每接一个平台就要重写一遍适配，多实例部署后又要面对重复推送、并发配额和滚动发布丢消息。</p></div><div class="psr-item" data-k="SOLUTION"><h3>方案</h3><p>做一个统一网关：平台差异封在适配器与能力矩阵里，分布式正确性封在协调层里；上层只面对 core.Event 这一份语义模型。</p></div><div class="psr-item" data-k="RESULT"><h3>结果</h3><p>一套代码接 5 个平台 + Generic；同一事件只生效一次、同一会话分区内有序、滚动发布不丢消息；本地 mem 与生产 redis 共用同一组接口。</p></div></div></div></header>
+  <section class="sec" id="positioning"><div class="sec-head"><span class="sec-no">02</span><h2 class="sec-title">产品定位</h2><span class="sec-en">POSITIONING</span></div><p class="sec-lead">一个页面该不该有某个功能，先看它服务谁，再看它是否值得维护。</p><div class="pos-grid"><div class="pos card pos-for"><h3>为谁做</h3><p>要把多个 IM 平台接进同一套机器人 / 客服 / 告警系统的团队；需要多实例扩容又不想自己处理幂等的人。</p></div><div class="pos card pos-not"><h3>明确不做</h3><ul><li>不做 IM 客户端：只做服务端网关，不碰 UI 与消息渲染</li><li>不做平台 SDK 大杂烩：适配器只做协议翻译，不承诺平台全部高级能力</li><li>不假设 exactly-once：平台不保证的语义，网关只用租约 + 去重逼近</li></ul></div></div><p class="pos-why">为什么这样取舍：平台会继续增加，业务不该跟着重写。把「差异」和「正确性」分别收敛到两层，是这类网关唯一可持续的结构。</p></section>
+  <section class="sec" id="architecture"><div class="sec-head"><span class="sec-no">03</span><h2 class="sec-title">整体架构</h2><span class="sec-en">ARCHITECTURE</span></div><p class="sec-lead">六段流水线，每段有明确输入输出；协调层五个原语接口可换实现，单机用内存，生产用 Redis。</p><div class="arch"><div class="arch-row"><div class="arch-key"><b>接入适配</b><small>channel</small></div><div class="arch-body"><p class="arch-role">把平台报文翻译成 RawInbound</p><div class="arch-items"><span>飞书 / 钉钉 / 企微 / 微信 / QQ</span><span>Generic：配置驱动任意 HTTP 平台</span><span>Capabilities 能力矩阵</span></div></div></div><div class="arch-row"><div class="arch-key"><b>归一化</b><small>normalize</small></div><div class="arch-body"><p class="arch-role">RawInbound → core.Event，抹平字段差异</p><div class="arch-items"><span>统一消息类型与附件模型</span><span>平台原始字段保留在 metadata</span><span>失败可回放</span></div></div></div><div class="arch-row"><div class="arch-key"><b>共享队列</b><small>bus</small></div><div class="arch-body"><p class="arch-role">按 chat_id 分区，分区内严格有序</p><div class="arch-items"><span>coord.Bus</span><span>mem 单机 / redis 多实例</span><span>副本之间分摊会话</span></div></div></div><div class="arch-row"><div class="arch-key"><b>会话路由</b><small>router</small></div><div class="arch-body"><p class="arch-role">同一会话只落在一个副本，避免乱序</p><div class="arch-items"><span>hash(chat_id) 分区</span><span>租约持有者消费长连接 / 轮询</span><span>Deduper 幂等窗口</span></div></div></div><div class="arch-row"><div class="arch-key"><b>处理器</b><small>handler</small></div><div class="arch-body"><p class="arch-role">业务机器人只处理 core.Event</p><div class="arch-items"><span>echo 联调</span><span>可替换 agent 接口</span><span>限流与重试在出站前</span></div></div></div><div class="arch-row"><div class="arch-key"><b>出站约束</b><small>outbound</small></div><div class="arch-body"><p class="arch-role">按平台能力降级，统一限流与分片</p><div class="arch-items"><span>单条字节上限</span><span>Burst/s 令牌桶</span><span>不支持编辑则重发</span><span>附件数量降级</span></div></div></div></div><div class="flow"><span class="flow-step">平台回调</span><span class="flow-arrow">→</span><span class="flow-step">适配解析</span><span class="flow-arrow">→</span><span class="flow-step">core.Event</span><span class="flow-arrow">→</span><span class="flow-step">总线分区</span><span class="flow-arrow">→</span><span class="flow-step">处理器</span><span class="flow-arrow">→</span><span class="flow-step">出站降级</span><span class="flow-arrow">→</span><span class="flow-step">平台发送</span></div></section>
+  <section class="sec" id="stack"><div class="sec-head"><span class="sec-no">04</span><h2 class="sec-title">技术选型</h2><span class="sec-en">STACK &amp; TRADE-OFFS</span></div><p class="sec-lead">每个选择都写清代价；没有代价的技术选型，通常意味着没想过。</p><div class="tbl-wrap"><table class="tbl"><thead><tr><th>选择</th><th>为什么</th><th>放弃了什么</th></tr></thead><tbody><tr><td class="ch">Go 静态编译，单二进制</td><td class="why">网关是长期在线的基础设施，部署越简单越不容易出运维事故；容器与 K8s 都不需要额外运行时。</td><td class="rj">Node / Python 多进程；代价是镜像更大、依赖更多</td></tr><tr><td class="ch">五个分布式原语做成接口</td><td class="why">单机联调不需要 Redis，生产再换；同时把「租约、去重、限流」的语义显式写出来，而不是散在业务代码里。</td><td class="rj">直接绑死 Redis 客户端；代价是本地调试要起依赖</td></tr><tr><td class="ch">按 chat_id 分区，而不是全局串行</td><td class="why">同一会话必须有序，不同会话可以并行；按会话哈希能同时拿到顺序与吞吐。</td><td class="rj">全局单队列；代价是吞吐被一把锁卡死</td></tr><tr><td class="ch">能力矩阵 + 出站降级</td><td class="why">平台能力不一致是常态，与其在业务里判断平台，不如让适配器声明能力、出站层统一消费。</td><td class="rj">每个平台单独写出站逻辑；代价是组合爆炸</td></tr><tr><td class="ch">租约 + 消费侧去重，而不是承诺 exactly-once</td><td class="why">平台可能重推、也可能不广播；网关只能保证「同一时刻一个持有者」+「同一事件只生效一次」。</td><td class="rj">对外宣称精确一次；代价是隐藏了真实语义</td></tr></tbody></table></div></section>
+  <section class="sec" id="capabilities"><div class="sec-head"><span class="sec-no">05</span><h2 class="sec-title">能力拆解</h2><span class="sec-en">WHAT IT DOES</span></div><p class="sec-lead">六个模块，每个都从「解决什么问题」讲起，最后落到可验证的位置。</p><div class="caps"><article class="cap"><div class="cap-top"><h3>多平台适配</h3><span class="cap-dot" aria-hidden="true"></span></div><p class="cap-row"><b>解决什么</b>每接一个平台都要重写报文解析与发送。</p><p class="cap-row"><b>怎么实现</b>实现 channel.Channel 一个包，在 bootstrap 注册一行；主链路、配置、部署都不动。</p><p class="cap-proof">internal/channel/* · docs/add-a-platform.md</p></article><article class="cap"><div class="cap-top"><h3>六段流水线</h3><span class="cap-dot" aria-hidden="true"></span></div><p class="cap-row"><b>解决什么</b>消息从进来到发出，中间状态没人说得清。</p><p class="cap-row"><b>怎么实现</b>接入 → 归一化 → 总线 → 路由 → 处理器 → 出站，每段单一职责，失败可定位到具体一段。</p><p class="cap-proof">docs/architecture.md</p></article><article class="cap"><div class="cap-top"><h3>分布式租约</h3><span class="cap-dot" aria-hidden="true"></span></div><p class="cap-row"><b>解决什么</b>平台不广播时，长连接 / 轮询只能有一个实例持有。</p><p class="cap-row"><b>怎么实现</b>LeaseManager 单例租约，续约失败自动释放；配合 readiness 翻转完成交接。</p><p class="cap-proof">coord.LeaseManager</p></article><article class="cap"><div class="cap-top"><h3>幂等与限流</h3><span class="cap-dot" aria-hidden="true"></span></div><p class="cap-row"><b>解决什么</b>平台重推导致重复回复；配额按应用全局计，多副本各自限流会超。</p><p class="cap-row"><b>怎么实现</b>Deduper 幂等窗口去重；Limiter 集中式令牌桶按「平台 + 应用」计数。</p><p class="cap-proof">coord.Deduper · coord.Limiter</p></article><article class="cap"><div class="cap-top"><h3>优雅退出</h3><span class="cap-dot" aria-hidden="true"></span></div><p class="cap-row"><b>解决什么</b>滚动发布时进程被 kill，正在处理的消息丢失。</p><p class="cap-row"><b>怎么实现</b>六步 Drain：停止接新、等待在途、释放租约、翻转 readiness、preStop 缓冲、再退出。</p><p class="cap-proof">deploy/k8s · terminationGracePeriodSeconds</p></article><article class="cap"><div class="cap-top"><h3>运维与部署</h3><span class="cap-dot" aria-hidden="true"></span></div><p class="cap-row"><b>解决什么</b>配置写错只能等上线后才发现。</p><p class="cap-row"><b>怎么实现</b>imctl config check 本地校验，status 拉运行快照；Compose 一键起 Redis + 2 副本，K8s 带 HPA。</p><p class="cap-proof">cmd/imctl · deploy/</p></article></div></section>
+  <section class="sec" id="pipeline"><div class="sec-head"><span class="sec-no">06</span><h2 class="sec-title">数据源与实现方案</h2><span class="sec-en">DATA PIPELINE</span></div><p class="sec-lead">一条消息的完整生命周期</p><div class="steps"><div class="step"><span class="step-no">01</span><h4>回调</h4><p>平台 POST /webhook/{platform}/{app_id}</p></div><div class="step"><span class="step-no">02</span><h4>解析</h4><p>适配器验签、解析成 RawInbound</p></div><div class="step"><span class="step-no">03</span><h4>归一</h4><p>转 core.Event，补齐会话与发送者</p></div><div class="step"><span class="step-no">04</span><h4>路由</h4><p>按 chat_id 进分区，租约持有者消费</p></div><div class="step"><span class="step-no">05</span><h4>处理</h4><p>业务 agent 产出回复与附件</p></div><div class="step"><span class="step-no">06</span><h4>出站</h4><p>能力降级、限流、分片、重试</p></div></div><div class="tree"><pre>cmd/            gatewayd 主进程 + imctl 运维 CLI
+internal/channel/  平台适配器与能力矩阵
+internal/coord/    租约 / 总线 / 去重 / 限流 / 存储
+internal/gateway/  六段流水线与优雅退出
+configs/        示例配置（mem / redis 两种后端）
+deploy/         Docker Compose 与 K8s 清单</pre></div></section>
+  <section class="sec" id="issues"><div class="sec-head"><span class="sec-no">07</span><h2 class="sec-title">难题档案</h2><span class="sec-en">PROBLEM FILES</span></div><p class="sec-lead">三个真正卡住过进度的问题：现象、怎么定位、最后怎么解决、留下了什么。</p><article class="issue"><div class="issue-head"><span class="issue-id">ISSUE-01</span><h3>平台不广播，消息只落到随机一个副本</h3></div><div class="issue-body"><div class="issue-row"><span class="issue-k">SYMPTOM · 症状</span><p class="issue-v">多副本下同一会话的长连接只能活在一个实例上，平台回调却可能打到任意副本，另一半消息没人处理。</p></div><div class="issue-row"><span class="issue-k">DIAGNOSIS · 诊断</span><p class="issue-v">这不是消费逻辑问题，而是「谁有资格持有连接」的所有权问题；靠重试解决不了。</p></div><div class="issue-row"><span class="issue-k">FIX · 处置</span><p class="issue-v">引入 LeaseManager：同一时刻只有一个持有者，续约失败自动释放；readiness 跟随租约状态翻转。</p></div><div class="issue-row"><span class="issue-k">RESULT · 结果</span><p class="issue-v is-result">长连接与轮询都变成单例，扩缩容不再依赖运气。</p></div></div></article><article class="issue"><div class="issue-head"><span class="issue-id">ISSUE-02</span><h3>同一事件被平台重推两次</h3></div><div class="issue-body"><div class="issue-row"><span class="issue-k">SYMPTOM · 症状</span><p class="issue-v">用户收到两条一样的回复，日志里却是两个不同实例处理的。</p></div><div class="issue-row"><span class="issue-k">DIAGNOSIS · 诊断</span><p class="issue-v">平台只承诺 at-least-once；多实例各自消费时，没有共享的去重窗口。</p></div><div class="issue-row"><span class="issue-k">FIX · 处置</span><p class="issue-v">Deduper 以平台事件 ID 做幂等窗口，先占位再处理；窗口长度按平台重推习惯配置。</p></div><div class="issue-row"><span class="issue-k">RESULT · 结果</span><p class="issue-v is-result">重复推送只生效一次，重试不再放大成用户可见的噪音。</p></div></div></article><article class="issue"><div class="issue-head"><span class="issue-id">ISSUE-03</span><h3>滚动发布丢消息</h3></div><div class="issue-body"><div class="issue-row"><span class="issue-k">SYMPTOM · 症状</span><p class="issue-v">发版时总有少量消息没有回复，重启后也不会补。</p></div><div class="issue-row"><span class="issue-k">DIAGNOSIS · 诊断</span><p class="issue-v">Pod 被摘除的瞬间仍有在途请求；直接退出会丢掉队列里未确认的消息。</p></div><div class="issue-row"><span class="issue-k">FIX · 处置</span><p class="issue-v">六步 Drain：停止接新 → 等待在途 → 释放租约 → readiness 翻红 → preStop 缓冲 → 退出；配合 terminationGracePeriodSeconds。</p></div><div class="issue-row"><span class="issue-k">RESULT · 结果</span><p class="issue-v is-result">发版期间消息由其它副本接手，滚动更新可以做到零丢失。</p></div></div></article></section>
+  <section class="sec" id="outcomes"><div class="sec-head"><span class="sec-no">08</span><h2 class="sec-title">成果</h2><span class="sec-en">OUTCOMES</span></div><p class="sec-lead">数字都来自仓库与线上，点开即可核对。</p><div class="metrics"><div class="metric"><p class="metric-num">5+1<small>个</small></p><p class="metric-label">接入平台</p></div><div class="metric"><p class="metric-num">6<small>段</small></p><p class="metric-label">流水线</p></div><div class="metric"><p class="metric-num">5<small>个</small></p><p class="metric-label">分布式原语</p></div><div class="metric"><p class="metric-num">2<small>个</small></p><p class="metric-label">可执行产物</p></div><div class="metric"><p class="metric-num">0<small>依赖</small></p><p class="metric-label">运行时</p></div></div><div class="evidence"><a href="https://github.com/shenge-work/im-gateway" target="_blank" rel="noopener noreferrer">源码仓库 ↗</a><a href="https://github.com/shenge-work/im-gateway/blob/main/docs/architecture.md" target="_blank" rel="noopener noreferrer">架构文档 ↗</a><a href="https://github.com/shenge-work/im-gateway/blob/main/docs/capability-matrix.md" target="_blank" rel="noopener noreferrer">能力矩阵 ↗</a></div></section>
+  <section class="sec" id="highlights"><div class="sec-head"><span class="sec-no">09</span><h2 class="sec-title">亮点</h2><span class="sec-en">WHY IT WORKS</span></div><div class="hls"><div class="hl"><span class="hl-no">01</span><div><h3>差异收敛在适配器</h3><p>新增平台只写一个 channel 包 + 注册一行，主链路与部署零改动。</p></div></div><div class="hl"><span class="hl-no">02</span><div><h3>正确性收敛在协调层</h3><p>租约、去重、限流、分区各管一件事，业务代码不需要理解分布式细节。</p></div></div><div class="hl"><span class="hl-no">03</span><div><h3>不假装 exactly-once</h3><p>文档直接写 at-least-once，用幂等键与去重窗口逼近，而不是藏在实现里。</p></div></div><div class="hl"><span class="hl-no">04</span><div><h3>本地可联调</h3><p>mem 后端跑单机 echo，生产才换 redis；不需要为了调试先起一套基础设施。</p></div></div></div></section>
+  <section class="sec" id="roadmap"><div class="sec-head"><span class="sec-no">10</span><h2 class="sec-title">迭代路线</h2><span class="sec-en">ROADMAP</span></div><div class="road"><div class="road-col now"><h3>NOW · 正在做</h3><ul><li>补齐各平台附件与富文本的出站差异</li><li>补集成测试：多副本 + 故障注入</li></ul></div><div class="road-col next"><h3>NEXT · 接下来</h3><ul><li>租约可视化：状态页展示持有者与续约延迟</li><li>出站重试的退避策略按平台可配</li></ul></div><div class="road-col later"><h3>LATER · 之后</h3><ul><li>插件化 agent 接口，接更多业务机器人</li><li>把协调层抽成独立库，供其它长连接网关复用</li></ul></div></div></section>
+  <section class="sec" id="retro"><div class="sec-head"><span class="sec-no">11</span><h2 class="sec-title">复盘沉淀</h2><span class="sec-en">RETROSPECTIVE</span></div><blockquote class="quote">网关的价值不是「接了多少平台」，而是新增一个平台时，主链路可以一行不改。</blockquote><div class="retro-grid"><div class="retro-col"><h3>LEARNED · 学到了什么</h3><ol><li>平台差异要用数据结构声明，不要用 if/else 堆出来。</li><li>分布式问题先问「谁是所有者」，再谈重试与补偿。</li><li>对外语义要写清楚 at-least-once，含糊的承诺最后都会变成线上事故。</li><li>优雅退出是网关的必备功能，不是运维的选修课。</li></ol></div><div class="retro-col"><h3>REUSABLE · 沉淀下的资产</h3><ol><li>Lease + Deduper + Limiter 三件套的接口设计与 mem/redis 双实现</li><li>能力矩阵驱动的出站降级模型</li><li>六步 Drain 的 K8s 落地清单</li></ol></div></div><div class="cta" style="margin-top:22px"><p>想聊实现细节，或者看别的案例？简历与源码都在外面。</p><div class="hero-actions" style="margin:0"><a class="btn btn-solid" href="https://github.com/shenge-work/im-gateway" target="_blank" rel="noopener noreferrer">读源码 ↗</a></div></div></section>
+  </main>
+</div>
+
+<footer class="foot">
+  <span>W-03 · IM-GATEWAY · 陈培胜 CHEN PEISHENG</span>
+  <span>本页由 data/work-details.json 生成 · 请勿手改</span>
+</footer>
+
+<script>
+/* 主题引导：?theme= > 手动锁定 > 后台默认 > 固定默认 ARCHIVE（每日轮换已暂停）
+   与首页 / 简历同一套线路规则：纯静态域名下接口在 pages.dev。 */
+(function () {
+  var T = ['archive', 'blueprint', 'newsprint', 'noir'];
+  var qs = new URLSearchParams(location.search).get('theme');
+  /* 每日自动轮换已暂停（AUTO_ROTATE=false）：默认固定橙色档案纸 ARCHIVE。
+     一次性清掉轮换期间留下的手动锁定，避免老访客仍停在深色主题；
+     之后访客主动切换风格仍然有效。把 AUTO_ROTATE 改回 true 可恢复旧轮换逻辑。 */
+  var AUTO_ROTATE = false;
+  var DEFAULT_THEME = 'archive';
+  try {
+    if (!AUTO_ROTATE && localStorage.getItem('portfolio_theme_rotation_off') !== '1') {
+      localStorage.removeItem('portfolio_theme_mode');
+      localStorage.removeItem('portfolio_theme_manual');
+      localStorage.setItem('portfolio_theme_rotation_off', '1');
+    }
+  } catch (e) {}
+  var manual = null;
+  try { if (localStorage.getItem('portfolio_theme_mode') === 'manual') manual = localStorage.getItem('portfolio_theme_manual'); } catch (e) {}
+  var t = T.indexOf(qs) >= 0 ? qs : (T.indexOf(manual) >= 0 ? manual : null);
+  if (!t) {
+    var n = new Date();
+    var day = Math.floor((n - new Date(n.getFullYear(), 0, 0)) / 864e5);
+    t = AUTO_ROTATE ? T[day % T.length] : DEFAULT_THEME;
+    if (T.indexOf(qs) < 0 && !manual) {
+      var bases = (function () {
+        var host = location.hostname || '';
+        if (/^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(host)) return [''];
+        if (/\.github\.io$/i.test(host)) return ['https://shenge-work.pages.dev'];
+        return ['', 'https://shenge-work.pages.dev'];
+      })();
+      (function next(i) {
+        if (i >= bases.length) return;
+        fetch(new URL(bases[i] + '/api/theme', location.href).href, { credentials: 'omit' }).then(function (r) {
+          var ct = r.headers.get('content-type') || '';
+          if (!r.ok || ct.indexOf('application/json') < 0) return next(i + 1);
+          return r.json().then(function (d) {
+            if (d && d.ok && T.indexOf(d.theme) >= 0) document.documentElement.setAttribute('data-theme', d.theme);
+            else next(i + 1);
+          }, function () { next(i + 1); });
+        }, function () { next(i + 1); });
+      })(0);
+    }
+  }
+  if (t) document.documentElement.setAttribute('data-theme', t);
+})();
+
+/* 目录高亮：IntersectionObserver，滚动时标出当前章节 */
+(function () {
+  var links = [].slice.call(document.querySelectorAll('.toc a[href^="#"]'));
+  if (!links.length || !('IntersectionObserver' in window)) return;
+  var map = {};
+  links.forEach(function (a) { map[a.getAttribute('href').slice(1)] = a; });
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (!en.isIntersecting) return;
+      links.forEach(function (a) { a.classList.remove('is-on'); });
+      if (map[en.target.id]) map[en.target.id].classList.add('is-on');
+    });
+  }, { rootMargin: '-20% 0px -70% 0px', threshold: 0 });
+  document.querySelectorAll('main section[id]').forEach(function (s) { io.observe(s); });
+})();
+</script>
+</body>
+</html>

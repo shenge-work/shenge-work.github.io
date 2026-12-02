@@ -208,9 +208,9 @@ main { min-width: 0; order: 1; }
   font-family: var(--font-mono); font-size: 10.5px; padding: 3px 8px;
   border: 1.5px solid var(--ink); background: var(--paper);
 }
-.flow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+.flow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 14px; }
 .flow-step {
-  font-family: var(--font-mono); font-size: 11px; padding: 5px 10px;
+  font-family: var(--font-mono); font-size: 10.5px; padding: 4px 8px;
   background: var(--ink); color: var(--paper);
 }
 .flow-arrow { font-family: var(--font-mono); color: var(--orange); font-weight: 700; }
@@ -339,6 +339,10 @@ table.tbl { width: 100%; border-collapse: collapse; min-width: 640px; }
 
 @media (max-width: 760px) {
   body { font-size: 15px; }
+  /* 11 个章节在手机上横排会占三行，改成单行横滑，正文优先 */
+  .toc { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+  .toc::-webkit-scrollbar { display: none; }
+  .toc a { flex: 0 0 auto; }
   .wrap { padding: 16px 14px 60px; gap: 18px; }
   .hero h1 { font-size: 30px; }
   .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }

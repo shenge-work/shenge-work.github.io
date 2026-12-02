@@ -576,6 +576,7 @@ export default {
       "no": "W-02",
       "title": "CareerAgent · 求职工作台",
       "titleEn": "CAREER-AGENT",
+      "detailId": "career-agent",
       "desc": "本地优先的 AI 求职 Agent 桌面应用（Windows / macOS 装好即用）：投递追踪、公司调研、简历改写这些杂活交给 AI——按 JD 自动改写简历并导出 PDF、六维公司调研与面试简报、聊天记录归档去重、内推跟进自动提醒；数据存本地 PGlite，只留在本机，换设备走端到端加密同步。",
       "tech": [
         "TypeScript",
@@ -590,6 +591,7 @@ export default {
       "no": "W-03",
       "title": "IM Gateway · 分布式 IM 网关",
       "titleEn": "IM-GATEWAY",
+      "detailId": "im-gateway",
       "desc": "把飞书 / 钉钉 / 企微 / 微信 / QQ 统一收口的 Go 网关：平台差异封在适配器、分布式正确性封在协调层，多实例扩缩容与滚动发布不丢消息，分布式租约 + 消费侧去重保证幂等，单一二进制零运行时依赖。",
       "tech": [
         "Go",
@@ -602,6 +604,7 @@ export default {
       "no": "W-04",
       "title": "AegisLoop · Agent 运行时",
       "titleEn": "AEGISLOOP-RUNTIME",
+      "detailId": "aegisloop",
       "desc": "可审计的持久化 Agent 运行时（开发中）：事件溯源是唯一事实源，Checkpoint 只负责加速恢复；Task / Attempt / Step 分层，用稳定幂等键 + 请求哈希 + 对账承接「至少一次」语义；租约 + fencing token 拦下过期 Worker 的陈旧提交；工具走受管 Gateway、Skill 版本化按需披露、长期记忆按租户隔离；另附模型 × Harness 可复现基准（96 组首轮矩阵）。Python / FastAPI + PostgreSQL，MIT。",
       "tech": [
         "Python",

@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<!-- 由 scripts/render_work_details.mjs 生成，请勿手改 -->
+<!-- 真相源：data/work-details.json + data/site-data.json(works)；模板：templates/work-detail.template.html -->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>作品案例 · CareerAgent 求职工作台 | 陈培胜</title>
+<meta name="description" content="本地优先的 AI 求职工作台：岗位主线、双版 PDF 简历、公司档案与内推、AI 面试练习、内容寻址附件与 E2EE 跨设备同步。22 条业务路由、20 个迁移、369 项测试通过。">
+<meta name="theme-color" content="#F3EEE2">
+<link rel="canonical" href="https://chenpeisheng.cn/work/career-agent.html">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-64.png">
+<link rel="apple-touch-icon" href="../favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="作品案例 · CareerAgent 求职工作台 | 陈培胜">
+<meta property="og:description" content="把投递、改简历、查公司、练面试收进一台本地服务器；云端只存密文，关掉云也能用。">
+<meta property="og:url" content="https://chenpeisheng.cn/work/career-agent.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../css/fonts.css?v=20261111a">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"CareerAgent · 求职工作台","alternateName":"CAREER-AGENT","applicationCategory":"WebApplication","operatingSystem":"Web","url":"https://chenpeisheng.cn/work/career-agent.html","description":"本地优先的 AI 求职工作台：岗位主线、双版 PDF 简历、公司档案与内推、AI 面试练习、内容寻址附件与 E2EE 跨设备同步。22 条业务路由、20 个迁移、369 项测试通过。","author":{"@type":"Person","name":"陈培胜"},"inLanguage":"zh-CN"}</script>
+<style>
+/* ── 主题：与首页 / 简历同一套配色（后台默认主题优先，访客手动切换覆盖）── */
+html[data-theme="blueprint"] {
+  --paper: #E9F1F8; --card: #F5FAFE; --ink: #123A5C; --ink-soft: #48678A;
+  --orange: #E03E36; --blue: #1D6FB8; --green: #2E8B57;
+}
+html[data-theme="newsprint"] {
+  --paper: #F4EDDA; --card: #FAF5E6; --ink: #1C1812; --ink-soft: #59503E;
+  --orange: #C4112C; --blue: #1E3A5F; --green: #2F7D46;
+}
+html[data-theme="noir"] {
+  --paper: #100E1A; --card: #1A1729; --ink: #ECE7FF; --ink-soft: #8F87AD;
+  --orange: #FF3D8F; --blue: #22D3EE; --green: #9EE86B;
+}
+
+:root {
+  --paper: #F3EEE2; --card: #FFFCF4; --ink: #141311; --ink-soft: #4A463F;
+  --orange: #FF5A1E; --blue: #2B4BE0; --green: #1FA658;
+  --border: 3px solid var(--ink);
+  --shadow: 6px 6px 0 var(--ink);
+  --shadow-sm: 4px 4px 0 var(--ink);
+  --font-cn: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-mono: 'Space Mono', 'SF Mono', Consolas, monospace;
+  --font-tech: 'Share Tech Mono', 'Space Mono', monospace;
+  --wrap: 1160px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 78px; overflow-x: clip; }
+body {
+  background: var(--paper); color: var(--ink);
+  font-family: var(--font-cn); font-size: 16px; line-height: 1.75;
+  -webkit-font-smoothing: antialiased; overflow-x: clip;
+}
+a { color: inherit; text-decoration: none; }
+ul, ol { list-style: none; }
+::selection { background: var(--orange); color: #fff; }
+
+/* ── 顶栏 ── */
+.topbar {
+  position: sticky; top: 0; z-index: 60;
+  background: var(--ink); color: var(--paper);
+  border-bottom: var(--border);
+}
+.topbar-inner {
+  max-width: var(--wrap); margin: 0 auto; padding: 10px 22px;
+  display: flex; align-items: center; gap: 16px; justify-content: space-between;
+}
+.topbar a { font-family: var(--font-mono); font-size: 12px; letter-spacing: .06em; }
+.topbar a:hover { color: var(--orange); }
+.tb-left, .tb-right { display: flex; align-items: center; gap: 14px; }
+.tb-brand { font-weight: 900; letter-spacing: .12em; font-size: 12px; }
+.tb-tag {
+  display: inline-block; padding: 2px 8px; border: 1.5px solid var(--paper);
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: .1em;
+}
+.tb-live { color: var(--orange); }
+
+/* ── 布局：内容 + 右侧目录 ── */
+.wrap {
+  max-width: var(--wrap); margin: 0 auto; padding: 34px 22px 90px;
+  display: grid; grid-template-columns: minmax(0, 1fr) 208px; gap: 40px;
+  align-items: start;
+}
+main { min-width: 0; order: 1; }
+
+/* 目录 */
+.toc { position: sticky; top: 86px; font-family: var(--font-mono); font-size: 11px; order: 2; }
+.toc-title { font-size: 10px; letter-spacing: .18em; color: var(--ink-soft); margin-bottom: 10px; }
+.toc a {
+  display: flex; gap: 11px; padding: 5px 0; color: var(--ink-soft);
+  border-left: 2px solid transparent; padding-left: 9px;
+  transition: color .15s, border-color .15s;
+}
+.toc a:hover { color: var(--ink); }
+.toc a.is-on { color: var(--ink); border-left-color: var(--orange); font-weight: 700; }
+.toc a span { color: var(--ink-soft); opacity: .7; }
+.toc-print { margin-top: 18px; padding-top: 12px; border-top: 1.5px dashed var(--ink-soft); }
+.toc-print a { display: block; border: 0; padding-left: 0; color: var(--ink); text-decoration: underline; }
+
+/* ── 通用区块 ── */
+.sec { margin-bottom: 56px; scroll-margin-top: 88px; }
+.sec-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.sec-no {
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: .16em;
+  background: var(--ink); color: var(--paper); padding: 3px 7px;
+}
+.sec-title { font-size: clamp(21px, 2.4vw, 27px); font-weight: 900; letter-spacing: -.01em; line-height: 1.2; }
+.sec-en {
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: .2em;
+  color: var(--blue); text-transform: uppercase;
+}
+.sec-lead { font-size: 14px; color: var(--ink-soft); max-width: 62ch; margin-bottom: 18px; }
+
+.card { background: var(--card); border: var(--border); box-shadow: var(--shadow-sm); padding: 18px 20px; }
+.card + .card { margin-top: 14px; }
+
+/* ── Hero ── */
+.hero { border-bottom: var(--border); padding-bottom: 30px; margin-bottom: 34px; }
+.hero-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.hero-no {
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: .14em;
+  background: var(--orange); color: #fff; padding: 3px 8px; font-weight: 700;
+}
+.hero-kicker {
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: .18em;
+  border: 1.5px solid var(--ink); padding: 2px 8px; color: var(--ink-soft);
+}
+.hero h1 { font-size: clamp(30px, 4.4vw, 46px); font-weight: 900; line-height: 1.14; letter-spacing: -.02em; }
+.hero-en {
+  display: block; margin-top: 6px; font-family: var(--font-mono);
+  font-size: 11px; letter-spacing: .26em; color: var(--blue);
+}
+.hero-tagline {
+  margin-top: 14px; font-size: clamp(16px, 1.8vw, 19px); font-weight: 700; line-height: 1.6;
+  max-width: 34ch; border-left: 5px solid var(--orange); padding-left: 14px;
+}
+.hero-meta {
+  display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px;
+  font-family: var(--font-mono); font-size: 11px;
+}
+.hero-meta span { border: 1.5px solid var(--ink); padding: 3px 9px; background: var(--card); }
+.hero-meta .is-key { background: var(--ink); color: var(--paper); }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--font-mono); font-size: 12px; letter-spacing: .04em;
+  border: var(--border); padding: 9px 15px; background: var(--card); color: var(--ink);
+  box-shadow: 4px 4px 0 var(--ink); transition: transform .12s, box-shadow .12s;
+}
+.btn:hover { transform: translate(-1px, -1px); box-shadow: 6px 6px 0 var(--ink); }
+.btn-solid { background: var(--ink); color: var(--paper); }
+.btn-solid:hover { background: var(--orange); color: #fff; }
+.btn-blue { background: var(--blue); color: #fff; }
+
+/* KPI */
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 24px; }
+.kpi {
+  border: var(--border); background: var(--card); padding: 12px 13px;
+  box-shadow: var(--shadow-sm);
+}
+.kpi-num { font-family: var(--font-tech); font-size: 34px; line-height: 1; letter-spacing: -.02em; }
+.kpi-num small { font-size: 12px; font-family: var(--font-mono); margin-left: 3px; color: var(--ink-soft); }
+.kpi-label { margin-top: 7px; font-size: 12px; font-weight: 700; }
+.kpi-note { margin-top: 2px; font-family: var(--font-mono); font-size: 10px; color: var(--ink-soft); }
+
+/* ── 一页看懂 ── */
+.psr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.psr-item { border: var(--border); background: var(--card); padding: 16px; position: relative; }
+.psr-item::before {
+  content: attr(data-k); position: absolute; top: -1px; right: -1px;
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: .12em;
+  background: var(--ink); color: var(--paper); padding: 2px 7px;
+}
+.psr-item h3 { font-size: 14px; margin-bottom: 8px; }
+.psr-item p { font-size: 13.5px; color: var(--ink-soft); line-height: 1.7; }
+
+/* ── 定位 ── */
+.pos-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 14px; }
+.pos-for { border-left: 5px solid var(--green); }
+.pos-not { border-left: 5px solid var(--orange); }
+.pos h3 { font-size: 13px; font-family: var(--font-mono); letter-spacing: .06em; margin-bottom: 8px; }
+.pos p, .pos li { font-size: 13.5px; color: var(--ink-soft); }
+.pos li { position: relative; padding-left: 15px; margin-top: 7px; }
+.pos li::before { content: '✕'; position: absolute; left: 0; color: var(--orange); font-size: 11px; }
+.pos-why {
+  margin-top: 14px; padding: 14px 16px; border: 2px dashed var(--ink);
+  font-size: 14px; font-weight: 700; background: transparent;
+}
+
+/* ── 架构 ── */
+.arch { display: flex; flex-direction: column; gap: 0; border: var(--border); background: var(--card); box-shadow: var(--shadow-sm); }
+.arch-row {
+  display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 0;
+  border-bottom: 2px solid var(--ink);
+}
+.arch-row:last-child { border-bottom: 0; }
+.arch-key {
+  background: var(--ink); color: var(--paper); padding: 14px 12px;
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: .1em;
+  display: flex; flex-direction: column; justify-content: center; gap: 4px;
+}
+.arch-key b { font-size: 13px; letter-spacing: .04em; font-family: var(--font-cn); font-weight: 900; }
+.arch-key small { font-size: 9.5px; opacity: .7; letter-spacing: .04em; text-transform: uppercase; }
+.arch-body { padding: 12px 16px; }
+.arch-role { font-size: 11.5px; color: var(--ink-soft); font-family: var(--font-mono); margin-bottom: 8px; }
+.arch-items { display: flex; flex-wrap: wrap; gap: 6px; }
+.arch-items span {
+  font-family: var(--font-mono); font-size: 10.5px; padding: 3px 8px;
+  border: 1.5px solid var(--ink); background: var(--paper);
+}
+.flow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 14px; }
+.flow-step {
+  font-family: var(--font-mono); font-size: 10.5px; padding: 4px 8px;
+  background: var(--ink); color: var(--paper);
+}
+.flow-arrow { font-family: var(--font-mono); color: var(--orange); font-weight: 700; }
+
+/* ── 表格 ── */
+.tbl-wrap { overflow-x: auto; border: var(--border); background: var(--card); box-shadow: var(--shadow-sm); }
+table.tbl { width: 100%; border-collapse: collapse; min-width: 640px; }
+.tbl th, .tbl td { text-align: left; padding: 12px 14px; border-bottom: 2px solid var(--ink); vertical-align: top; font-size: 13.5px; }
+.tbl th { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .1em; background: var(--ink); color: var(--paper); }
+.tbl tr:last-child td { border-bottom: 0; }
+.tbl td.ch { font-weight: 700; width: 30%; }
+.tbl td.why { color: var(--ink-soft); }
+.tbl td.rj { font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-soft); }
+
+/* ── 能力卡 ── */
+.caps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.cap { border: var(--border); background: var(--card); box-shadow: var(--shadow-sm); padding: 16px 17px; }
+.cap-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.cap h3 { font-size: 15px; font-weight: 900; }
+.cap-dot { width: 10px; height: 10px; background: var(--orange); border: 1.5px solid var(--ink); flex: 0 0 auto; }
+.cap-row { margin-top: 9px; font-size: 13px; color: var(--ink-soft); }
+.cap-row b { display: block; font-family: var(--font-mono); font-size: 10px; letter-spacing: .1em; color: var(--ink); margin-bottom: 2px; }
+.cap-proof {
+  margin-top: 11px; padding-top: 9px; border-top: 1.5px dashed var(--ink-soft);
+  font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-soft);
+}
+
+/* ── 数据链路 ── */
+.steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border: var(--border); background: var(--card); box-shadow: var(--shadow-sm); }
+.step { padding: 14px 13px; border-right: 2px solid var(--ink); }
+.step:last-child { border-right: 0; }
+.step-no { font-family: var(--font-mono); font-size: 10px; color: var(--orange); letter-spacing: .1em; }
+.step h4 { font-size: 13.5px; margin: 4px 0 5px; }
+.step p { font-size: 12px; color: var(--ink-soft); line-height: 1.6; }
+.tree {
+  margin-top: 14px; border: var(--border); background: var(--ink); color: var(--paper);
+  padding: 16px 18px; overflow-x: auto;
+}
+.tree pre { font-family: var(--font-mono); font-size: 11.5px; line-height: 1.9; white-space: pre; }
+
+/* ── 难题 ── */
+.issue { border: var(--border); background: var(--card); box-shadow: var(--shadow-sm); margin-bottom: 14px; }
+.issue-head { display: flex; align-items: center; gap: 10px; padding: 11px 16px; border-bottom: 2px solid var(--ink); background: var(--paper); }
+.issue-id { font-family: var(--font-mono); font-size: 10px; background: var(--orange); color: #fff; padding: 2px 7px; letter-spacing: .08em; }
+.issue-head h3 { font-size: 15px; font-weight: 900; }
+.issue-body { padding: 6px 16px 14px; }
+.issue-row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; padding: 10px 0; border-bottom: 1.5px dashed var(--ink-soft); }
+.issue-row:last-child { border-bottom: 0; }
+.issue-k { font-family: var(--font-mono); font-size: 10px; letter-spacing: .1em; color: var(--ink-soft); padding-top: 3px; }
+.issue-v { font-size: 13.5px; }
+.issue-v.is-result { font-weight: 700; color: var(--green); }
+
+/* ── 成果 ── */
+.metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.metric { border: var(--border); background: var(--card); padding: 14px 15px; box-shadow: var(--shadow-sm); }
+.metric-num { font-family: var(--font-tech); font-size: 30px; line-height: 1; }
+.metric-num small { font-family: var(--font-mono); font-size: 11px; margin-left: 3px; color: var(--ink-soft); }
+.metric-label { margin-top: 6px; font-size: 12px; color: var(--ink-soft); }
+.evidence { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.evidence a {
+  font-family: var(--font-mono); font-size: 11px; border: 1.5px solid var(--ink);
+  padding: 5px 10px; background: var(--card);
+}
+.evidence a:hover { background: var(--ink); color: var(--paper); }
+
+/* ── 亮点 ── */
+.hls { display: flex; flex-direction: column; gap: 10px; }
+.hl { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 12px; border: var(--border); background: var(--card); padding: 13px 15px; }
+.hl-no { font-family: var(--font-tech); font-size: 22px; line-height: 1; color: var(--orange); }
+.hl h3 { font-size: 14.5px; margin-bottom: 3px; }
+.hl p { font-size: 13px; color: var(--ink-soft); }
+
+/* ── 路线 ── */
+.road { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.road-col { border: var(--border); background: var(--card); padding: 14px 15px; box-shadow: var(--shadow-sm); }
+.road-col h3 {
+  font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .14em;
+  padding-bottom: 8px; margin-bottom: 9px; border-bottom: 2px solid var(--ink);
+}
+.road-col.now h3 { color: var(--orange); }
+.road-col li { font-size: 13px; color: var(--ink-soft); position: relative; padding-left: 14px; margin-top: 7px; }
+.road-col li::before { content: '▸'; position: absolute; left: 0; color: var(--orange); }
+
+/* ── 复盘 ── */
+.quote {
+  border: var(--border); border-left-width: 9px; background: var(--card);
+  padding: 20px 22px; font-size: clamp(16px, 1.9vw, 20px); font-weight: 900; line-height: 1.7;
+  box-shadow: var(--shadow-sm);
+}
+.retro-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+.retro-col { border: var(--border); background: var(--card); padding: 15px 16px; }
+.retro-col h3 { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .12em; margin-bottom: 9px; }
+.retro-col li { font-size: 13px; color: var(--ink-soft); position: relative; padding-left: 16px; margin-top: 8px; }
+.retro-col li::before { content: counter(item, decimal-leading-zero); counter-increment: item; position: absolute; left: 0; font-family: var(--font-mono); font-size: 10px; color: var(--orange); top: 4px; }
+.retro-col ol { counter-reset: item; }
+
+/* ── 页尾 CTA ── */
+.cta {
+  border: var(--border); background: var(--ink); color: var(--paper);
+  padding: 24px; display: flex; flex-wrap: wrap; gap: 14px;
+  align-items: center; justify-content: space-between;
+}
+.cta p { font-size: 14px; max-width: 46ch; opacity: .85; }
+.cta .btn { box-shadow: 4px 4px 0 var(--orange); border-color: var(--paper); }
+.cta .btn-solid { background: var(--orange); color: #fff; border-color: var(--orange); }
+
+.foot {
+  max-width: var(--wrap); margin: 0 auto; padding: 18px 22px 40px;
+  font-family: var(--font-mono); font-size: 11px; color: var(--ink-soft);
+  display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between;
+}
+
+/* ── 响应式 ── */
+@media (max-width: 1080px) {
+  .wrap { grid-template-columns: minmax(0, 1fr); padding-top: 22px; }
+  .toc { position: static; display: flex; flex-wrap: wrap; gap: 6px; order: -1; }
+  .toc-title, .toc-print { display: none; }
+  .toc a {
+    border: 1.5px solid var(--ink); padding: 3px 9px; font-size: 10.5px;
+    background: var(--card);
+  }
+  .toc a.is-on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .pos-grid { grid-template-columns: minmax(0, 1fr); }
+  .caps { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 760px) {
+  body { font-size: 15px; }
+  /* 11 个章节在手机上横排会占三行，改成单行横滑，正文优先 */
+  .toc { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+  .toc::-webkit-scrollbar { display: none; }
+  .toc a { flex: 0 0 auto; }
+  .wrap { padding: 16px 14px 60px; gap: 18px; }
+  .hero h1 { font-size: 30px; }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .psr { grid-template-columns: minmax(0, 1fr); }
+  .arch-row { grid-template-columns: 86px minmax(0, 1fr); }
+  .arch-key { padding: 10px 8px; }
+  .arch-items span { font-size: 10px; }
+  .steps { grid-template-columns: minmax(0, 1fr); }
+  .step { border-right: 0; border-bottom: 2px solid var(--ink); }
+  .step:last-child { border-bottom: 0; }
+  .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .road { grid-template-columns: minmax(0, 1fr); }
+  .retro-grid { grid-template-columns: minmax(0, 1fr); }
+  .issue-row { grid-template-columns: minmax(0, 1fr); gap: 3px; }
+  .issue-k { padding-top: 0; }
+  .tb-right .tb-extra { display: none; }
+}
+
+/* ── 打印：HR 直接存 PDF ── */
+@media print {
+  /* 打印一律黑白：html[data-theme] 特异性高于 :root，必须显式覆盖，
+     否则访客停在 dark 主题时打印会输出整页深色块 */
+  html,
+  html[data-theme],
+  html[data-theme="blueprint"],
+  html[data-theme="newsprint"],
+  html[data-theme="noir"] {
+    --paper: #fff; --card: #fff; --ink: #000; --ink-soft: #333;
+    --orange: #000; --blue: #000; --green: #000;
+  }
+  body { background: #fff; color: #000; }
+  body { font-size: 11pt; }
+  .topbar, .toc, .hero-actions, .cta .btn, .evidence, .foot { display: none !important; }
+  .wrap { display: block; max-width: none; padding: 0; }
+  .sec { margin-bottom: 22px; break-inside: avoid; }
+  .card, .kpi, .cap, .issue, .metric, .road-col, .retro-col, .arch, .tbl-wrap, .steps, .quote {
+    box-shadow: none; border-color: #000;
+  }
+  .tree { background: #fff; color: #000; border-color: #000; }
+  .hero { border-bottom: 2px solid #000; }
+  a { text-decoration: none; color: #000; }
+  .issue, .cap, .metric, .road-col { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="tb-left">
+      <a href="../index.html#works">← 个人作品</a>
+      <span class="tb-brand">W-02 / CASE FILE</span>
+    </div>
+    <div class="tb-right">
+      <span class="tb-tag">独立 0→1</span>
+      <a class="tb-live tb-extra" href="../resume.html">网页简历 ↗</a>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="toc" aria-label="章节导航">
+    <p class="toc-title">CONTENTS</p>
+    <a href="#overview"><span>01</span> 概览</a>
+    <a href="#positioning"><span>02</span> 产品定位</a>
+    <a href="#architecture"><span>03</span> 整体架构</a>
+    <a href="#stack"><span>04</span> 技术选型</a>
+    <a href="#capabilities"><span>05</span> 能力拆解</a>
+    <a href="#pipeline"><span>06</span> 数据链路</a>
+    <a href="#issues"><span>07</span> 难题档案</a>
+    <a href="#outcomes"><span>08</span> 成果</a>
+    <a href="#highlights"><span>09</span> 亮点</a>
+    <a href="#roadmap"><span>10</span> 迭代路线</a>
+    <a href="#retro"><span>11</span> 复盘沉淀</a>
+    <p class="toc-print"><a href="javascript:window.print()">打印 / 存为 PDF</a></p>
+  </nav>
+
+  <main>
+  <header class="hero" id="overview"><div class="hero-top"><span class="hero-no">W-02</span><span class="hero-kicker">CASE STUDY · 独立从 0 到 1</span></div><h1>CareerAgent · 求职工作台<span class="hero-en">CAREER-AGENT</span></h1><p class="hero-tagline">把求职杂活收进一台本地服务器，简历与情报不出本机</p><div class="hero-meta"><span class="is-key">独立完成 · 产品定义 / 全栈 / 桌面端 / 同步协议 / 部署</span><span>2026.06 — 至今</span><span>本地可用 · v2 持续迭代</span><span>TypeScript</span><span>Node.js</span><span>Electron 桌面端</span><span>PGlite / PostgreSQL</span></div><div class="hero-actions"><a class="btn btn-solid" href="https://career-agent-3gi.pages.dev/" target="_blank" rel="noopener noreferrer">产品页 ↗</a><a class="btn" href="https://github.com/shenge-work/career-agent" target="_blank" rel="noopener noreferrer">GitHub 源码 ↗</a></div><div class="kpis"><div class="kpi"><p class="kpi-num">22<small>条</small></p><p class="kpi-label">业务路由</p><p class="kpi-note">HashRouter，单页应用</p></div><div class="kpi"><p class="kpi-num">372<small>项</small></p><p class="kpi-label">自动化测试</p><p class="kpi-note">369 通过 / 3 跳过，2026-11 基线</p></div><div class="kpi"><p class="kpi-num">20<small>个</small></p><p class="kpi-label">数据库迁移</p><p class="kpi-note">手写 SQL，可逐条回放</p></div><div class="kpi"><p class="kpi-num">0<small>业务库</small></p><p class="kpi-label">留在云端</p><p class="kpi-note">E2EE，云端只见密文</p></div></div><div style="margin-top:26px"><div class="psr"><div class="psr-item" data-k="PROBLEM"><h3>问题</h3><p>投递、改简历、查公司、跟内推、记面试复盘，全散在招聘 App、Excel、Word 和聊天记录里。云端简历工具更省事，代价是把履历、投递记录和公司情报交给第三方。</p></div><div class="psr-item" data-k="SOLUTION"><h3>方案</h3><p>做成本地优先的求职工作台：岗位是「第一公民」，本地 NestJS 服务 + PGlite 存业务数据，附件按内容寻址落在本机；AI 只读写本机，跨设备同步走端到端加密的哑云。</p></div><div class="psr-item" data-k="RESULT"><h3>结果</h3><p>22 条业务路由、20 个迁移、369 项测试通过；双版 PDF、六维公司档案、AI 面试练习、附件库与恢复码同步全部在本机闭环，关掉云也能用。</p></div></div></div></header>
+  <section class="sec" id="positioning"><div class="sec-head"><span class="sec-no">02</span><h2 class="sec-title">产品定位</h2><span class="sec-en">POSITIONING</span></div><p class="sec-lead">一个页面该不该有某个功能，先看它服务谁，再看它是否值得维护。</p><div class="pos-grid"><div class="pos card pos-for"><h3>为谁做</h3><p>正在密集投递、又在意简历与求职记录隐私的人；愿意在自己电脑上装一次本地服务的人。</p></div><div class="pos card pos-not"><h3>明确不做</h3><ul><li>不做多用户 SaaS：没有管理员、没有成员体系，账号一律平等</li><li>不做云端业务库：E2EE 下托管数据库的查询、触发器、RLS 全部失效</li><li>不做通用 ATS：服务对象是个人求职者，不是企业招聘流程</li></ul></div></div><p class="pos-why">为什么这样取舍：求职周期短、数据极敏感、几乎都是单人使用 —— 这三个条件决定了「本地优先 + 可替换同步通道」比云端协作更划算。</p></section>
+  <section class="sec" id="architecture"><div class="sec-head"><span class="sec-no">03</span><h2 class="sec-title">整体架构</h2><span class="sec-en">ARCHITECTURE</span></div><p class="sec-lead">浏览器 / Electron 壳只连本机 127.0.0.1；业务数据、附件字节、渲染引擎都在本地，云端只承担「存密文」这一件事。</p><div class="arch"><div class="arch-row"><div class="arch-key"><b>客户端</b><small>client</small></div><div class="arch-body"><p class="arch-role">React SPA + Electron 壳，负责交互与桌面能力</p><div class="arch-items"><span>Vite + React 19</span><span>HashRouter · 22 条业务路由</span><span>Electron 首次建号向导</span></div></div></div><div class="arch-row"><div class="arch-key"><b>本机服务</b><small>api</small></div><div class="arch-body"><p class="arch-role">NestJS + Fastify，业务与权限的唯一入口</p><div class="arch-items"><span>auth / tenant（行级隔离）</span><span>resumes / render / ai</span><span>collect（BOSS 聊天采集）</span><span>security（回环守卫）</span></div></div></div><div class="arch-row"><div class="arch-key"><b>本地存储</b><small>store</small></div><div class="arch-body"><p class="arch-role">业务数据与附件字节分开存，各自可替换</p><div class="arch-items"><span>PGlite（PostgreSQL WASM，./pgdata）</span><span>blobs/sha256/&lt;前2&gt;/&lt;后62&gt;</span><span>attachments 表只存元数据</span><span>可平替真 PostgreSQL</span></div></div></div><div class="arch-row"><div class="arch-key"><b>渲染孤岛</b><small>render</small></div><div class="arch-body"><p class="arch-role">v1 渲染引擎继续服役，预览与 PDF 同源</p><div class="arch-items"><span>legacy/ 8 个 JS + css（vm 沙箱）</span><span>headless Chrome 分页</span><span>矢量 PDF（文字可选中）</span><span>图片版 PDF（精确分页）</span></div></div></div><div class="arch-row"><div class="arch-key"><b>同步通道</b><small>sync</small></div><div class="arch-body"><p class="arch-role">换云厂商只换 Transport，业务代码不动</p><div class="arch-items"><span>离线增量包（目录 + JSON）</span><span>自建 /v1（SQLite + 磁盘 blob）</span><span>Cloudflare / CloudBase 适配（保留）</span><span>恢复码 → scrypt → HKDF → AES-256-GCM</span></div></div></div></div><div class="flow"><span class="flow-step">本地登录</span><span class="flow-arrow">→</span><span class="flow-step">写入岗位 / 简历</span><span class="flow-arrow">→</span><span class="flow-step">PGlite 落库</span><span class="flow-arrow">→</span><span class="flow-step">预览 / 导出 PDF</span><span class="flow-arrow">→</span><span class="flow-step">change_log 记账</span><span class="flow-arrow">→</span><span class="flow-step">E2EE 封包</span><span class="flow-arrow">→</span><span class="flow-step">云端只存密文</span></div></section>
+  <section class="sec" id="stack"><div class="sec-head"><span class="sec-no">04</span><h2 class="sec-title">技术选型</h2><span class="sec-en">STACK &amp; TRADE-OFFS</span></div><p class="sec-lead">每个选择都写清代价；没有代价的技术选型，通常意味着没想过。</p><div class="tbl-wrap"><table class="tbl"><thead><tr><th>选择</th><th>为什么</th><th>放弃了什么</th></tr></thead><tbody><tr><td class="ch">PGlite，而不是 Docker 里的 PostgreSQL</td><td class="why">装好即用、数据就是一个目录，还能平替切换真 PG。求职工具不该要求用户先学容器。</td><td class="rj">Docker Compose、云数据库；代价是单进程、并发能力弱</td></tr><tr><td class="ch">本机服务 + Electron 壳，而不是纯浏览器应用</td><td class="why">要读本地文件、起子进程、跑无头 Chrome、监听回环端口，浏览器权限模型给不了。</td><td class="rj">纯 Web App；代价是安装包、签名与双平台发版</td></tr><tr><td class="ch">附件按 sha256 内容寻址，元数据入库</td><td class="why">同内容天然去重，换存储只要实现一个 BlobStore 接口；云端 object key 可复用同一个 hash。</td><td class="rj">把字节塞进数据库；代价是软删除与 blob GC 要自己管</td></tr><tr><td class="ch">E2EE 哑云，而不是托管业务库</td><td class="why">云端只需设备授权、分配递增 seq、存加密事件流与 blob，看不到任何业务内容。</td><td class="rj">Supabase 等托管 PG；代价是恢复码丢失就无法解密，服务端也帮不了</td></tr><tr><td class="ch">22 条路由全走 HashRouter</td><td class="why">本地文件与深链都简单，不依赖服务端 rewrite；这个产品也不需要 SSR 和 SEO。</td><td class="rj">多页 / SSR；代价是首屏包体与路由分层成本</td></tr></tbody></table></div></section>
+  <section class="sec" id="capabilities"><div class="sec-head"><span class="sec-no">05</span><h2 class="sec-title">能力拆解</h2><span class="sec-en">WHAT IT DOES</span></div><p class="sec-lead">六个模块，每个都从「解决什么问题」讲起，最后落到可验证的位置。</p><div class="caps"><article class="cap"><div class="cap-top"><h3>岗位主线</h3><span class="cap-dot" aria-hidden="true"></span></div><p class="cap-row"><b>解决什么</b>投递状态、JD、用的哪版简历、聊了什么，分散在四五个地方。</p><p class="cap-row"><b>怎么实现</b>以 Application 为核心：6 态推进 + application_events 时间线，挂 JD、关联简历、投递话术与面试复盘。</p><p class="cap-proof">#/applications · 6 态状态机</p></article><article class="cap"><div class="cap-top"><h3>简历编辑器</h3><span class="cap-dot" aria-hidden="true"></span></div><p class="cap-row"><b>解决什么</b>改一句话就要重新导出、重新数页，版本改错还回不去。</p><p class="cap-row"><b>怎么实现</b>左栏 A4 实时预览、右栏结构表单，停 800ms 自动保存；本地版本历史自动留痕，手动快照永不清理，恢复前再备份一次。</p><p class="cap-proof">矢量 / 图片双版 PDF · 可逆恢复</p></article><article class="cap"><div class="cap-top"><h3>公司档案与内推</h3><span class="cap-dot" aria-hidden="true"></span></div><p class="cap-row"><b>解决什么</b>面试前查公司要跳十几个页面，内推跟进全靠记忆。</p><p class="cap-row"><b>怎么实现</b>六维调研、行业检索、招聘官网与内推信息关联；列表按「进行中优先 + 下次跟进日」排序，逾期直接标红。</p><p class="cap-proof">#/companies · #/referrals · 一键简报</p></article><article class="cap"><div class="cap-top"><h3>AI 面试练习</h3><span class="cap-dot" aria-hidden="true"></span></div><p class="cap-row"><b>解决什么</b>对着题库背答案，练不出针对这份 JD 的追问。</p><p class="cap-row"><b>怎么实现</b>简历 + JD + 面经 + 复盘四源出题，有限动态追问，6 维 1–4 档 Rubric 评分；弱项回流到下一场，形成成长曲线。</p><p class="cap-proof">5 张 practice_* 表 · 无 Key 本地题库降级</p></article><article class="cap"><div class="cap-top"><h3>附件库</h3><span class="cap-dot" aria-hidden="true"></span></div><p class="cap-row"><b>解决什么</b>证书、作品集、离职证明散落各处，上传后不敢确定安不安全。</p><p class="cap-row"><b>怎么实现</b>拖拽上传、20MB 上限、magic number 白名单判类型；字节按 sha256 落盘，只留一个带会话鉴权的读取端点。</p><p class="cap-proof">GET /api/attachments/:id/raw · nosniff + CSP sandbox</p></article><article class="cap"><div class="cap-top"><h3>跨设备同步</h3><span class="cap-dot" aria-hidden="true"></span></div><p class="cap-row"><b>解决什么</b>换电脑就得重来，又不想把求职数据交给云。</p><p class="cap-row"><b>怎么实现</b>恢复码派生 vaultId / authKey / encKey / macKey；事件与 blob AES-256-GCM 加密，pull 时校验 seq 严格递增，冲突走 CAS 与快照恢复。</p><p class="cap-proof">4 套 Transport 共用同一协议</p></article></div></section>
+  <section class="sec" id="pipeline"><div class="sec-head"><span class="sec-no">06</span><h2 class="sec-title">数据源与实现方案</h2><span class="sec-en">DATA PIPELINE</span></div><p class="sec-lead">一条投递从创建到复盘，全程留在本机</p><div class="steps"><div class="step"><span class="step-no">01</span><h4>建岗位</h4><p>录入公司、JD、渠道，指定主简历</p></div><div class="step"><span class="step-no">02</span><h4>改简历</h4><p>按 JD 派生版本，A4 预览 + 体检规则</p></div><div class="step"><span class="step-no">03</span><h4>投出去</h4><p>导出双版 PDF，记录投递事件与话术</p></div><div class="step"><span class="step-no">04</span><h4>做调研</h4><p>公司档案 / 内推 / 面试简报就地生成</p></div><div class="step"><span class="step-no">05</span><h4>复盘</h4><p>面试练习评分与弱项回流下一场</p></div></div><div class="tree"><pre>src/web/        React SPA（22 条路由）
+src/server/     NestJS：auth / tenant / resumes / render / ai / collect
+legacy/         v1 渲染引擎（vm 沙箱，只读引用）
+drizzle/        手写迁移 SQL（0000–0020）
+blobs/sha256/   附件字节（内容寻址，不进库）
+cloud/sync-*/   离线包 / 自建 /v1 / Cloudflare / CloudBase</pre></div></section>
+  <section class="sec" id="issues"><div class="sec-head"><span class="sec-no">07</span><h2 class="sec-title">难题档案</h2><span class="sec-en">PROBLEM FILES</span></div><p class="sec-lead">三个真正卡住过进度的问题：现象、怎么定位、最后怎么解决、留下了什么。</p><article class="issue"><div class="issue-head"><span class="issue-id">ISSUE-01</span><h3>三个「序号」差点把同步写废</h3></div><div class="issue-body"><div class="issue-row"><span class="issue-k">SYMPTOM · 症状</span><p class="issue-v">本地增量游标、跨设备因果时钟、云端事件顺序混着用，偶尔漏事件、偶尔误判冲突。</p></div><div class="issue-row"><span class="issue-k">DIAGNOSIS · 诊断</span><p class="issue-v">change_log.hlc、业务行 hlc、云端 seq 看起来都是「时间」，职责却完全不同；混用会让断点续传和 LWW 互相打架。</p></div><div class="issue-row"><span class="issue-k">FIX · 处置</span><p class="issue-v">拆开三层：change_log.hlc 只做本地拉取游标，行业务 hlc 只做跨设备 LWW，云端 seq 只管断点续传、绝不参与冲突判定。</p></div><div class="issue-row"><span class="issue-k">RESULT · 结果</span><p class="issue-v is-result">断点续传可重放、冲突判定可解释，三种通道跑同一套协议。</p></div></div></article><article class="issue"><div class="issue-head"><span class="issue-id">ISSUE-02</span><h3>云端选了四轮，最后回到一台轻量服务器</h3></div><div class="issue-body"><div class="issue-row"><span class="issue-k">SYMPTOM · 症状</span><p class="issue-v">Cloudflare R2 卡在订阅结账、workers.dev 在本地网络不可达；CloudBase 代码写完却没法在控制台完成部署。</p></div><div class="issue-row"><span class="issue-k">DIAGNOSIS · 诊断</span><p class="issue-v">把「云厂商」当成了架构的一部分，实际上业务只依赖 SyncTransport 的六个方法。</p></div><div class="issue-row"><span class="issue-k">FIX · 处置</span><p class="issue-v">把协议与存储解耦，复用账号下已有的一台 2 核 2G 轻量服务器，跑同一套 /v1 + SQLite + 磁盘 blob。</p></div><div class="issue-row"><span class="issue-k">RESULT · 结果</span><p class="issue-v is-result">零新增成本、公网可达；换云厂商变成换一个适配器，业务代码一行不改。</p></div></div></article><article class="issue"><div class="issue-head"><span class="issue-id">ISSUE-03</span><h3>附件不能信扩展名，也不能直挂目录</h3></div><div class="issue-body"><div class="issue-row"><span class="issue-k">SYMPTOM · 症状</span><p class="issue-v">上传 .svg / .zip 后，浏览器可能按 HTML 解释；如果把 blobs 目录静态暴露，等于绕开鉴权。</p></div><div class="issue-row"><span class="issue-k">DIAGNOSIS · 诊断</span><p class="issue-v">客户端的 content-type 与扩展名都可以伪造；文件字节一旦被当作页面渲染，就是存储型 XSS。</p></div><div class="issue-row"><span class="issue-k">FIX · 处置</span><p class="issue-v">类型只认 magic number 白名单；读取只留 /api/attachments/:id/raw 一条路，带会话鉴权、nosniff 与 CSP sandbox，SVG / zip / 文本强制下载。</p></div><div class="issue-row"><span class="issue-k">RESULT · 结果</span><p class="issue-v is-result">附件可预览、可下载，但无法在本站上下文里执行。</p></div></div></article></section>
+  <section class="sec" id="outcomes"><div class="sec-head"><span class="sec-no">08</span><h2 class="sec-title">成果</h2><span class="sec-en">OUTCOMES</span></div><p class="sec-lead">数字都来自仓库与线上，点开即可核对。</p><div class="metrics"><div class="metric"><p class="metric-num">22<small>条</small></p><p class="metric-label">业务路由</p></div><div class="metric"><p class="metric-num">372<small>项</small></p><p class="metric-label">测试（369 通过）</p></div><div class="metric"><p class="metric-num">20<small>个</small></p><p class="metric-label">数据库迁移</p></div><div class="metric"><p class="metric-num">4<small>套</small></p><p class="metric-label">同步 Transport</p></div><div class="metric"><p class="metric-num">0<small>字节</small></p><p class="metric-label">业务数据上云</p></div></div><div class="evidence"><a href="https://github.com/shenge-work/career-agent" target="_blank" rel="noopener noreferrer">源码仓库 ↗</a><a href="https://career-agent-3gi.pages.dev/" target="_blank" rel="noopener noreferrer">产品页 ↗</a><a href="https://github.com/shenge-work/career-agent/tree/main/docs" target="_blank" rel="noopener noreferrer">v2 重构归档 ↗</a></div></section>
+  <section class="sec" id="highlights"><div class="sec-head"><span class="sec-no">09</span><h2 class="sec-title">亮点</h2><span class="sec-en">WHY IT WORKS</span></div><div class="hls"><div class="hl"><span class="hl-no">01</span><div><h3>岗位是第一公民</h3><p>所有简历版本、公司情报、内推与复盘都挂在同一个岗位上，翻记录不用再拼线索。</p></div></div><div class="hl"><span class="hl-no">02</span><div><h3>本地优先不是口号</h3><p>断网可用、云端零业务库；连同步都是可选的，关掉不影响核心流程。</p></div></div><div class="hl"><span class="hl-no">03</span><div><h3>渲染同源</h3><p>编辑器预览与导出的 PDF 走同一套 v1 渲染引擎，所见即所得，不靠两套样式对齐。</p></div></div><div class="hl"><span class="hl-no">04</span><div><h3>恢复码即密钥</h3><p>换设备只抄一串码，不改密码、不找回邮箱；云端连 salt 都只存公开的一半。</p></div></div><div class="hl"><span class="hl-no">05</span><div><h3>可替换的云</h3><p>离线包、自建、Cloudflare、CloudBase 四套 Transport 平级，选型失败不会拖死产品。</p></div></div></div></section>
+  <section class="sec" id="roadmap"><div class="sec-head"><span class="sec-no">10</span><h2 class="sec-title">迭代路线</h2><span class="sec-en">ROADMAP</span></div><div class="road"><div class="road-col now"><h3>NOW · 正在做</h3><ul><li>岗位聚合视图收口：把 tracker 与 applications 合成一条主线</li><li>桌面安装包在两台真机上跑通恢复码加入</li></ul></div><div class="road-col next"><h3>NEXT · 接下来</h3><ul><li>补真 .docx 导出（当前 doc 是 HTML 伪装）</li><li>D7 公司相册 / PNG 简报，snippets 进入同步清单</li></ul></div><div class="road-col later"><h3>LATER · 之后</h3><ul><li>更多招聘渠道的本地采集</li><li>把同步协议抽成独立的开源小包</li></ul></div></div></section>
+  <section class="sec" id="retro"><div class="sec-head"><span class="sec-no">11</span><h2 class="sec-title">复盘沉淀</h2><span class="sec-en">RETROSPECTIVE</span></div><blockquote class="quote">本地优先的难点不是把数据放本机，而是让「不上云」这件事不影响体验。</blockquote><div class="retro-grid"><div class="retro-col"><h3>LEARNED · 学到了什么</h3><ol><li>先想清楚「什么必须留在本机」，再谈云；顺序反了，架构会被厂商牵着走。</li><li>把时间、顺序、因果拆开命名，比写注释更能防错。</li><li>安全边界要放在唯一的读写入口上，而不是散落在每个调用点。</li><li>可替换性不是抽象层多，而是协议稳定、实现可以随时换。</li></ol></div><div class="retro-col"><h3>REUSABLE · 沉淀下的资产</h3><ol><li>E2EE 同步协议：恢复码派生密钥 + 加密事件流 + CAS 冲突</li><li>内容寻址附件存储与单点鉴权读取</li><li>四套 Transport 的契约测试骨架</li></ol></div></div><div class="cta" style="margin-top:22px"><p>想聊实现细节，或者看别的案例？简历与源码都在外面。</p><div class="hero-actions" style="margin:0"><a class="btn btn-solid" href="https://github.com/shenge-work/career-agent" target="_blank" rel="noopener noreferrer">读源码 ↗</a></div></div></section>
+  </main>
+</div>
+
+<footer class="foot">
+  <span>W-02 · CAREER-AGENT · 陈培胜 CHEN PEISHENG</span>
+  <span>本页由 data/work-details.json 生成 · 请勿手改</span>
+</footer>
+
+<script>
+/* 主题引导：?theme= > 手动锁定 > 后台默认 > 固定默认 ARCHIVE（每日轮换已暂停）
+   与首页 / 简历同一套线路规则：纯静态域名下接口在 pages.dev。 */
+(function () {
+  var T = ['archive', 'blueprint', 'newsprint', 'noir'];
+  var qs = new URLSearchParams(location.search).get('theme');
+  /* 每日自动轮换已暂停（AUTO_ROTATE=false）：默认固定橙色档案纸 ARCHIVE。
+     一次性清掉轮换期间留下的手动锁定，避免老访客仍停在深色主题；
+     之后访客主动切换风格仍然有效。把 AUTO_ROTATE 改回 true 可恢复旧轮换逻辑。 */
+  var AUTO_ROTATE = false;
+  var DEFAULT_THEME = 'archive';
+  try {
+    if (!AUTO_ROTATE && localStorage.getItem('portfolio_theme_rotation_off') !== '1') {
+      localStorage.removeItem('portfolio_theme_mode');
+      localStorage.removeItem('portfolio_theme_manual');
+      localStorage.setItem('portfolio_theme_rotation_off', '1');
+    }
+  } catch (e) {}
+  var manual = null;
+  try { if (localStorage.getItem('portfolio_theme_mode') === 'manual') manual = localStorage.getItem('portfolio_theme_manual'); } catch (e) {}
+  var t = T.indexOf(qs) >= 0 ? qs : (T.indexOf(manual) >= 0 ? manual : null);
+  if (!t) {
+    var n = new Date();
+    var day = Math.floor((n - new Date(n.getFullYear(), 0, 0)) / 864e5);
+    t = AUTO_ROTATE ? T[day % T.length] : DEFAULT_THEME;
+    if (T.indexOf(qs) < 0 && !manual) {
+      var bases = (function () {
+        var host = location.hostname || '';
+        if (/^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(host)) return [''];
+        if (/\.github\.io$/i.test(host)) return ['https://shenge-work.pages.dev'];
+        return ['', 'https://shenge-work.pages.dev'];
+      })();
+      (function next(i) {
+        if (i >= bases.length) return;
+        fetch(new URL(bases[i] + '/api/theme', location.href).href, { credentials: 'omit' }).then(function (r) {
+          var ct = r.headers.get('content-type') || '';
+          if (!r.ok || ct.indexOf('application/json') < 0) return next(i + 1);
+          return r.json().then(function (d) {
+            if (d && d.ok && T.indexOf(d.theme) >= 0) document.documentElement.setAttribute('data-theme', d.theme);
+            else next(i + 1);
+          }, function () { next(i + 1); });
+        }, function () { next(i + 1); });
+      })(0);
+    }
+  }
+  if (t) document.documentElement.setAttribute('data-theme', t);
+})();
+
+/* 目录高亮：IntersectionObserver，滚动时标出当前章节 */
+(function () {
+  var links = [].slice.call(document.querySelectorAll('.toc a[href^="#"]'));
+  if (!links.length || !('IntersectionObserver' in window)) return;
+  var map = {};
+  links.forEach(function (a) { map[a.getAttribute('href').slice(1)] = a; });
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (!en.isIntersecting) return;
+      links.forEach(function (a) { a.classList.remove('is-on'); });
+      if (map[en.target.id]) map[en.target.id].classList.add('is-on');
+    });
+  }, { rootMargin: '-20% 0px -70% 0px', threshold: 0 });
+  document.querySelectorAll('main section[id]').forEach(function (s) { io.observe(s); });
+})();
+</script>
+</body>
+</html>
