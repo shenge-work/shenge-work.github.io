@@ -3,6 +3,16 @@
 本仓库按日期记录变更（未打语义化版本 tag）。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)；
 更早的历史见 `git log`。
 
+## 2026-12-04
+
+### 调整
+- **移除个人作品卡里的「查看案例」按钮**：作品卡已经靠 `.work-card-hit` 覆盖层整卡进入案例页
+  （W-01~W-04 四条 `detailId`），链接区再放一个「查看案例」属重复入口，还会把卡片里
+  唯一的主行动位抢成橙色按钮。改动：`js/main.js` 删掉 `_caseLink` 拼装、`css/style.css`
+  删掉 `.work-case` 规则（整卡点击 + hover 标题下划线保留），`src/pages/index.astro` 两套
+  works 卡同步去掉该链接；卡片内 GitHub / 在线访问仍在 `.work-links` 上层（`z-index: 2`），
+  照常自行跳转。`js/main.js` / `css/style.css` 版本串 bump 到 `20261204a`。
+
 ## 2026-12-01
 
 ### 安全 / 新增

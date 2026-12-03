@@ -57,7 +57,7 @@ const showPeople = peopleVisible(people);
 <link rel="stylesheet" href="/css/noto-sans-sc.css" />
   <!-- 等宽英文字体本地自托管，不依赖境外 CDN -->
   <link rel="stylesheet" href="css/fonts.css?v=20261111a" />
-  <link rel="stylesheet" href="css/style.css?v=20261128a" />
+  <link rel="stylesheet" href="css/style.css?v=20261204a" />
   <link rel="stylesheet" href="css/ai-skins.css?v=20261125a" />
   <link rel="stylesheet" href="css/ai-voice.css?v=20261118b" />
   <!-- 面板窗口层：放大 / 还原 / 一步关闭，样式放最后以便覆盖基础面板规则 -->
@@ -319,9 +319,6 @@ const showPeople = peopleVisible(people);
               {(w.tech || []).map((t) => <span>{t}</span>)}
             </div>
             <div class="work-links">
-              {w.detailId && (
-                <a class="work-link work-case" href={`work/${w.detailId}.html`} aria-label={`查看 ${w.title} 的项目案例`}>查看案例 →</a>
-              )}
               {w.status === 'upcoming'
                 ? <span class="work-soon">规划中 · 敬请期待</span>
                 : (w.github || w.live
@@ -349,9 +346,6 @@ const showPeople = peopleVisible(people);
               {(w.tech || []).map((t) => <span>{t}</span>)}
             </div>
             <div class="work-links">
-              {w.detailId && (
-                <a class="work-link work-case" href={`work/${w.detailId}.html`} aria-label={`查看 ${w.title} 的项目案例`}>查看案例 →</a>
-              )}
               {w.status === 'upcoming'
                 ? <span class="work-soon">规划中 · 敬请期待</span>
                 : (w.github || w.live
@@ -766,7 +760,7 @@ const showPeople = peopleVisible(people);
 <script is:inline src="js/asset-cdn.js"></script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 <script is:inline>window.CP_AI_REACT = 1; /* M3-B：main.js 第 11 节短路，面板由 React 岛接管 */</script>
-<script is:inline src="js/main.js?v=20261201a"></script>
+<script is:inline src="js/main.js?v=20261204a"></script>
 <script is:inline src="js/phone-reveal.js?v=20261202a"></script>
 <script is:inline src="js/ai-skins.js?v=20261125h"></script>
 <script is:inline src="js/gender-switch.js?v=20261125b"></script>

@@ -315,10 +315,8 @@
     var _worksCards = (d.works || []).map(function (w) {
       var up = w.status === 'upcoming';
       var dev = w.status === 'in-progress';
-      /* 有 detailId 的作品有独立案例页（work/<id>.html），入口放在链接区第一位 */
-      var _caseLink = w.detailId
-        ? '<a class="work-link work-case" href="work/' + esc(w.detailId) + '.html" aria-label="查看 ' + esc(w.title) + ' 的项目案例">查看案例 →</a>'
-        : '';
+      /* 有 detailId 的作品有独立案例页（work/<id>.html）：整卡点击即入口（_cardHit 覆盖层），
+         不再单列「查看案例」按钮——与整卡点击重复 */
       var _cardHit = w.detailId
         ? '<a class="work-card-hit" href="work/' + esc(w.detailId) + '.html" tabindex="-1" aria-hidden="true"></a>'
         : '';
@@ -332,7 +330,7 @@
         '<div class="work-tech">' + (w.tech || []).map(function (t) {
           return '<span>' + esc(t) + '</span>';
         }).join('') + '</div>' +
-        '<div class="work-links">' + _caseLink +
+        '<div class="work-links">' +
         (up
           ? '<span class="work-soon">规划中 · 敬请期待</span>'
           : ((w.github || w.live)
