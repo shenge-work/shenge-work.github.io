@@ -605,7 +605,7 @@ export default {
       "title": "AegisLoop · Agent Runtime",
       "titleEn": "AEGISLOOP-RUNTIME",
       "detailId": "aegisloop",
-      "desc": "可审计的持久化 Agent Runtime（开发中）：事件溯源是唯一事实源，Checkpoint 只负责加速恢复；Task / Attempt / Step 分层，用稳定幂等键 + 请求哈希 + 对账承接「至少一次」语义；租约 + fencing token 拦下过期 Worker 的陈旧提交；工具走受管 Gateway、Skill 版本化按需披露、长期记忆按租户隔离；另附模型 × Harness 可复现基准（96 组首轮矩阵）。Python / FastAPI + PostgreSQL，MIT。",
+      "desc": "30 分钟以上多步工具任务，可暂停 / 取消 / 审批 / 查询；崩溃或超时后从已提交进度恢复，副作用不重复；MCP 工具治理、Skill 渐进披露、记忆与租户隔离；模型 / Harness 版本化，用例 + 故障注入量化效果、可靠性、耗时与成本。",
       "tech": [
         "Python",
         "FastAPI",
