@@ -9,8 +9,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { rebuildKb, kbStatus } from '../worker/kb/rebuild.mjs';
 import worker from '../worker/kb/index.mjs';
+import { buildChunks } from '../scripts/lib/rag-chunks.mjs';
 
 const siteData = JSON.parse(readFileSync(new URL('../data/site-data.json', import.meta.url), 'utf8'));
+/* 切片数由内容决定：站点数据加减一条作品/经历就会变，别把 42 写死成契约 */
+const chunkCount = buildChunks(siteData).count;
 
 class StubDB {
   constructor(opts = {}) {
@@ -87,10 +90,11 @@ test('重建：切片数与向量数一致，先算完再写库', async () => {
   const env = envOf();
   const r = await rebuildKb(env);
   assert.equal(r.ok, true, r.message);
-  assert.equal(r.count, 42);
-  assert.equal(r.vectors, 42);
-  assert.equal(env.AI.calls.length, 2, '42 片应分两批嵌入（每批 40）');
-  assert.equal(env.VECTORIZE.upserts.length, 42);
+  assert.equal(r.count, chunkCount);
+  assert.equal(r.vectors, chunkCount);
+  assert.equal(env.AI.calls.length, Math.ceil(chunkCount / 40),
+    `${chunkCount} 片应按每批 40 分 ${Math.ceil(chunkCount / 40)} 批嵌入`);
+  assert.equal(env.VECTORIZE.upserts.length, chunkCount);
   assert.ok(env.VECTORIZE.upserts.every((v) => /^kb-[0-9a-f]{8}:/.test(v.id)));
   assert.ok(r.kb_version.startsWith('kb-'));
 
@@ -167,7 +171,7 @@ test('Worker 路由：/rebuild 需要令牌，/health 公开', async () => {
     method: 'POST', headers: { 'X-KB-Token': 'secret-token' }, body: '{}',
   }), env);
   assert.equal(ok.status, 200);
-  assert.equal((await ok.json()).count, 42);
+  assert.equal((await ok.json()).count, chunkCount);
 });
 
 test('kbStatus：能识别知识库是否落后于站点数据', async () => {

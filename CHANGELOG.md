@@ -13,6 +13,12 @@
   works 卡同步去掉该链接；卡片内 GitHub / 在线访问仍在 `.work-links` 上层（`z-index: 2`），
   照常自行跳转。`js/main.js` / `css/style.css` 版本串 bump 到 `20261204a`。
 
+### 修复
+- **`tests/kb-rebuild.test.mjs` 不再把切片数写死 42**：最近加 AegisLoop 案例后切片实为 43 片，
+  两条用例（重建计数、Worker `/rebuild` 路由）直接红掉。改为从 `buildChunks(site-data.json).count`
+  取期望值，嵌入批次数按 `Math.ceil(n / 40)` 推，内容怎么变都不会再误报；
+  `docs/jd-match.md` / `docs/p0-single-source.md` 与 `scripts` / `worker/kb` 注释里的旧数字同步。
+
 ## 2026-12-01
 
 ### 安全 / 新增

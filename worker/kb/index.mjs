@@ -15,7 +15,7 @@
      GET  /health                            → { ok: true, model, index }
 
    免费额度：Workers AI bge-m3（Neurons 配额）与 Vectorize（查询单位）都在
-   免费层覆盖；单次 42 片灌库 + 每日问答量级远在阈值内。
+   免费层覆盖；单次几十片灌库 + 每日问答量级远在阈值内。
    ────────────────────────────────────────────────────────────────────── */
 
 const JSON_HEADERS = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };

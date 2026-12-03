@@ -27,7 +27,7 @@ const OUT = resolve(RAG_DIR, 'vectors.ndjson');
 const ACCOUNT = process.env.CF_ACCOUNT_ID || 'ead07d9f00f8e2ac69055a81cc198382';
 const MODEL = '@cf/baai/bge-m3';
 const INDEX = 'resume-kb';
-const BATCH = 10; // 单请求条数：小批量更好排错，42 片也只需 5 次调用
+const BATCH = 10; // 单请求条数：小批量更好排错，几十片也只需几次调用
 
 function token() {
   if (process.env.CF_API_TOKEN) return process.env.CF_API_TOKEN;

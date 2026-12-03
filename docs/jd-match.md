@@ -83,7 +83,7 @@ JD 逐条需求 → 对应经历 / 项目的哪条证据覆盖了它 → 哪些�
 | 资产 | 现状 | 对 JD 匹配的影响 |
 |---|---|---|
 | `functions/tencent/`（CloudBase 云函数） | 已承载问答：CORS 白名单、TF-IDF 检索、两级限流、`chat_logs` 落库、脱敏 | 加 `mode` 分流，不新增函数、不加环境变量 |
-| 档案切片（现为 RAG 42 片） | 由 `scripts/build_rag_chunks.mjs` 从 `data/site-data.json` 生成并灌入 D1；腾讯云兜底通道用 `build_kb.py` 产物 | JD 匹配直接复用；**JD 本身不进知识库**（一次性输入） |
+| 档案切片（现为 RAG 43 片） | 由 `scripts/build_rag_chunks.mjs` 从 `data/site-data.json` 生成并灌入 D1；腾讯云兜底通道用 `build_kb.py` 产物 | JD 匹配直接复用；**JD 本身不进知识库**（一次性输入） |
 | `retrieve()` | 与 `build_kb.py` 严格同口径的 char-bigram TF-IDF | 逐条需求复用同一检索，不引入第二条链路 |
 | 前端架构 | 原生 HTML / ES5 / IIFE，Neo-brutalism 设计体系（`--paper/--ink/--orange` 变量 + 四主题） | `jd-match.js`、`jd-match.css` 全部沿用既有变量与组件形态 |
 | `js/main.js` 第 11 节 | AI 问答助手，端点集中在 `AI_CONFIG.endpoint` | 端点经 `window.CP_AI_ENDPOINT` 传递，前端不重复硬编码 |

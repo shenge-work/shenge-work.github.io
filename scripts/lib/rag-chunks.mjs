@@ -298,7 +298,7 @@ export function seedSQL(payload) {
 }
 
 /* 词频表：每条需求做 IDF 加权覆盖判定时用（通用词 df 高 → 权重低，专业词权重高）。
-   42 片的小语料，df 直接从切片算，不用外部统计。 */
+   几十片的小语料，df 直接从切片算，不用外部统计。 */
 export function termsOf(payload) {
   const df = new Map();
   for (const c of payload.chunks) {

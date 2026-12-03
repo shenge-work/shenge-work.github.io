@@ -223,7 +223,7 @@ cd admin && npx wrangler pages deploy --branch main
 
 ## 7.5 RAG 切片（词面层已落地）
 
-`scripts/build_rag_chunks.mjs` 从 `data/site-data.json` 切出 **42 片**（约 7.2 千字），
+`scripts/build_rag_chunks.mjs` 从 `data/site-data.json` 切出 **43 片**（约 7.5 千字），
 产物 `rag/chunks.json` + `rag/kb-chunks.seed.sql`（D1 种子）。
 
 - **切片 id 就是 bullet id**（`exp-inmen-01` / `proj-comein-03`），内容改写不会让 id 漂移，
