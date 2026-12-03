@@ -189,6 +189,74 @@ main { min-width: 0; order: 1; }
   font-size: 14px; font-weight: 700; background: transparent;
 }
 
+/* ── 运行时拓扑图（原生 HTML/CSS，无外部可视化依赖）── */
+.rtmap {
+  margin: 18px 0 22px; padding: 16px;
+  border: var(--border); background: var(--card); box-shadow: var(--shadow-sm);
+}
+.rtmap-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.rtmap-kicker { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .16em; color: var(--orange); }
+.rtmap-head h3 { font-size: 17px; font-weight: 900; line-height: 1.4; }
+.rtmap-top {
+  display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+  border: 1.5px solid var(--ink); background: var(--paper); padding: 8px 10px;
+}
+.rtmap-top-label {
+  font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .12em;
+  color: var(--ink-soft); padding-right: 8px; border-right: 1.5px solid var(--ink-soft);
+}
+.rtmap-pill {
+  font-family: var(--font-mono); font-size: 10px; padding: 2px 7px;
+  border: 1.5px solid var(--ink); background: var(--card);
+}
+.rtmap-down {
+  text-align: center; font-family: var(--font-mono); font-size: 9px;
+  letter-spacing: .1em; color: var(--ink-soft); padding: 4px 0 3px;
+}
+.rtmap-main { display: grid; grid-template-columns: minmax(0, 1fr) 74px minmax(0, 1.08fr) 74px minmax(0, 1fr); }
+.rtmap-panel { border: 1.5px solid var(--ink); background: var(--paper); padding: 10px; }
+.rtmap-panel > header { border-bottom: 1.5px solid var(--ink); padding-bottom: 6px; margin-bottom: 7px; }
+.rtmap-panel > header span { display: block; font-family: var(--font-mono); font-size: 9px; letter-spacing: .15em; color: var(--orange); }
+.rtmap-panel > header b { display: block; font-size: 12px; font-weight: 900; line-height: 1.5; }
+.rtmap-node { border: 1.5px solid var(--ink); background: var(--card); padding: 7px 9px; margin-top: 6px; }
+.rtmap-node b { display: block; font-family: var(--font-mono); font-size: 10.5px; line-height: 1.4; }
+.rtmap-node span { display: block; font-size: 10px; color: var(--ink-soft); line-height: 1.5; margin-top: 2px; }
+.rtmap-event { background: var(--ink); color: var(--paper); display: flex; flex-direction: column; }
+.rtmap-event > header { border-bottom-color: var(--paper); }
+.rtmap-event > header span { color: var(--orange); }
+.rtmap-event > header b { color: var(--paper); }
+.rtmap-event-name { font-family: var(--font-mono); font-size: 19px; font-weight: 700; line-height: 1.2; letter-spacing: -.02em; }
+.rtmap-event-meta { font-family: var(--font-mono); font-size: 9.5px; color: var(--paper); opacity: .75; margin-top: 3px; }
+.rtmap-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 9px; }
+.rtmap-chips span { font-family: var(--font-mono); font-size: 8.5px; padding: 2px 5px; border: 1px solid var(--paper); color: var(--paper); opacity: .9; }
+.rtmap-event-foot { margin-top: auto; padding-top: 8px; border-top: 1px dashed var(--paper); font-family: var(--font-mono); font-size: 9px; line-height: 1.5; color: var(--paper); opacity: .85; }
+.rtmap-links {
+  display: flex; flex-direction: column; justify-content: center; gap: 16px;
+  padding: 0 6px; font-family: var(--font-mono); font-size: 9px;
+  color: var(--ink-soft); text-align: center;
+}
+.rtmap-links span { border-top: 1px dashed var(--ink-soft); padding-top: 4px; }
+.rtmap-storage {
+  display: flex; align-items: center; justify-content: center; gap: 7px; flex-wrap: wrap;
+  border: 1.5px solid var(--ink); background: var(--paper); padding: 8px 10px;
+}
+.rtmap-storage .rtmap-top-label { border-right: 0; padding-right: 0; }
+.rtmap-storage .rtmap-pill { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.rtmap-recovery { margin-top: 14px; border-top: 2px solid var(--ink); padding-top: 12px; }
+.rtmap-rec-head { display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap; margin-bottom: 8px; }
+.rtmap-rec-head span { font-family: var(--font-mono); font-size: 9px; letter-spacing: .15em; color: var(--orange); }
+.rtmap-rec-head b { font-size: 13px; font-weight: 900; }
+.rtmap-steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border: 1.5px solid var(--ink); }
+.rtmap-step { padding: 9px 10px; border-right: 1.5px solid var(--ink); }
+.rtmap-step:last-child { border-right: 0; }
+.rtmap-step-no { font-family: var(--font-mono); font-size: 9px; color: var(--orange); letter-spacing: .1em; }
+.rtmap-step b { display: block; font-size: 11.5px; line-height: 1.5; margin-top: 2px; }
+.rtmap-step span { display: block; font-size: 10px; line-height: 1.55; color: var(--ink-soft); margin-top: 2px; }
+.rtmap figcaption { margin-top: 9px; font-size: 11.5px; line-height: 1.7; color: var(--ink-soft); }
+.arch-subhead { display: flex; align-items: baseline; gap: 9px; margin: 18px 0 8px; }
+.arch-subhead span { font-family: var(--font-mono); font-size: 9px; letter-spacing: .15em; color: var(--orange); }
+.arch-subhead b { font-size: 13px; font-weight: 900; }
+
 /* ── 架构 ── */
 .arch { display: flex; flex-direction: column; gap: 0; border: var(--border); background: var(--card); box-shadow: var(--shadow-sm); }
 .arch-row {
@@ -352,6 +420,15 @@ table.tbl { width: 100%; border-collapse: collapse; min-width: 640px; }
   .arch-row { grid-template-columns: 86px minmax(0, 1fr); }
   .arch-key { padding: 10px 8px; }
   .arch-items span { font-size: 10px; }
+  .rtmap { padding: 12px; }
+  .rtmap-main { grid-template-columns: minmax(0, 1fr); }
+  .rtmap-links { flex-direction: row; justify-content: center; gap: 14px; padding: 6px 0; }
+  .rtmap-links span { border-top: 0; padding-top: 0; }
+  .rtmap-steps { grid-template-columns: minmax(0, 1fr); }
+  .rtmap-step { border-right: 0; border-bottom: 1.5px solid var(--ink); }
+  .rtmap-step:last-child { border-bottom: 0; }
+  .rtmap-head h3 { font-size: 15px; }
+  .rtmap-event-foot { margin-top: 10px; }
   .steps { grid-template-columns: minmax(0, 1fr); }
   .step { border-right: 0; border-bottom: 2px solid var(--ink); }
   .step:last-child { border-bottom: 0; }
@@ -364,6 +441,17 @@ table.tbl { width: 100%; border-collapse: collapse; min-width: 640px; }
 }
 
 /* ── 打印：HR 直接存 PDF ── */
+/* 平板宽度先把拓扑图改成单列，避免 5 列被压到 10px 以下 */
+@media (max-width: 860px) {
+  .rtmap-main { grid-template-columns: minmax(0, 1fr); }
+  .rtmap-links { flex-direction: row; justify-content: center; gap: 14px; padding: 6px 0; }
+  .rtmap-links span { border-top: 0; padding-top: 0; }
+  .rtmap-steps { grid-template-columns: minmax(0, 1fr); }
+  .rtmap-step { border-right: 0; border-bottom: 1.5px solid var(--ink); }
+  .rtmap-step:last-child { border-bottom: 0; }
+  .rtmap-event-foot { margin-top: 10px; }
+}
+
 @media print {
   /* 打印一律黑白：html[data-theme] 特异性高于 :root，必须显式覆盖，
      否则访客停在 dark 主题时打印会输出整页深色块 */
@@ -384,9 +472,12 @@ table.tbl { width: 100%; border-collapse: collapse; min-width: 640px; }
     box-shadow: none; border-color: #000;
   }
   .tree { background: #fff; color: #000; border-color: #000; }
+  .rtmap { box-shadow: none; break-inside: avoid; }
+  .rtmap-event, .rtmap-storage .rtmap-pill { background: #fff; color: #000; }
+  .rtmap-event, .rtmap-event * { color: #000 !important; border-color: #000 !important; }
   .hero { border-bottom: 2px solid #000; }
   a { text-decoration: none; color: #000; }
-  .issue, .cap, .metric, .road-col { break-inside: avoid; }
+  .issue, .cap, .metric, .road-col, .rtmap { break-inside: avoid; }
 }
 </style>
 </head>
@@ -425,7 +516,7 @@ table.tbl { width: 100%; border-collapse: collapse; min-width: 640px; }
   <main>
   <header class="hero" id="overview"><div class="hero-top"><span class="hero-no">W-03</span><span class="hero-kicker">CASE STUDY · 独立从 0 到 1</span></div><h1>IM Gateway · 分布式 IM 网关<span class="hero-en">IM-GATEWAY</span></h1><p class="hero-tagline">把五个 IM 平台的差异，收进一份与平台无关的语义模型</p><div class="hero-meta"><span class="is-key">独立完成 · 架构设计 / Go 实现 / 分布式协调 / 部署</span><span>2026.10 — 至今</span><span>可运行 · 持续补平台</span><span>Go</span><span>分布式</span><span>Apache-2.0</span></div><div class="hero-actions"><a class="btn" href="https://github.com/shenge-work/im-gateway" target="_blank" rel="noopener noreferrer">GitHub 源码 ↗</a></div><div class="kpis"><div class="kpi"><p class="kpi-num">5+1<small>个</small></p><p class="kpi-label">接入平台</p><p class="kpi-note">飞书 / 钉钉 / 企微 / 微信 / QQ + Generic</p></div><div class="kpi"><p class="kpi-num">6<small>段</small></p><p class="kpi-label">消息流水线</p><p class="kpi-note">接入 → 归一化 → 总线 → 路由 → 处理 → 出站</p></div><div class="kpi"><p class="kpi-num">5<small>个</small></p><p class="kpi-label">分布式原语</p><p class="kpi-note">租约 / 总线 / 去重 / 限流 / 存储</p></div><div class="kpi"><p class="kpi-num">0<small>依赖</small></p><p class="kpi-label">运行时</p><p class="kpi-note">Go 静态编译，单二进制</p></div></div><div style="margin-top:26px"><div class="psr"><div class="psr-item" data-k="PROBLEM"><h3>问题</h3><p>每个 IM 平台的报文、限额、回调方式都不一样。业务侧每接一个平台就要重写一遍适配，多实例部署后又要面对重复推送、并发配额和滚动发布丢消息。</p></div><div class="psr-item" data-k="SOLUTION"><h3>方案</h3><p>做一个统一网关：平台差异封在适配器与能力矩阵里，分布式正确性封在协调层里；上层只面对 core.Event 这一份语义模型。</p></div><div class="psr-item" data-k="RESULT"><h3>结果</h3><p>一套代码接 5 个平台 + Generic；同一事件只生效一次、同一会话分区内有序、滚动发布不丢消息；本地 mem 与生产 redis 共用同一组接口。</p></div></div></div></header>
   <section class="sec" id="positioning"><div class="sec-head"><span class="sec-no">02</span><h2 class="sec-title">产品定位</h2><span class="sec-en">POSITIONING</span></div><p class="sec-lead">一个页面该不该有某个功能，先看它服务谁，再看它是否值得维护。</p><div class="pos-grid"><div class="pos card pos-for"><h3>为谁做</h3><p>要把多个 IM 平台接进同一套机器人 / 客服 / 告警系统的团队；需要多实例扩容又不想自己处理幂等的人。</p></div><div class="pos card pos-not"><h3>明确不做</h3><ul><li>不做 IM 客户端：只做服务端网关，不碰 UI 与消息渲染</li><li>不做平台 SDK 大杂烩：适配器只做协议翻译，不承诺平台全部高级能力</li><li>不假设 exactly-once：平台不保证的语义，网关只用租约 + 去重逼近</li></ul></div></div><p class="pos-why">为什么这样取舍：平台会继续增加，业务不该跟着重写。把「差异」和「正确性」分别收敛到两层，是这类网关唯一可持续的结构。</p></section>
-  <section class="sec" id="architecture"><div class="sec-head"><span class="sec-no">03</span><h2 class="sec-title">整体架构</h2><span class="sec-en">ARCHITECTURE</span></div><p class="sec-lead">六段流水线，每段有明确输入输出；协调层五个原语接口可换实现，单机用内存，生产用 Redis。</p><div class="arch"><div class="arch-row"><div class="arch-key"><b>接入适配</b><small>channel</small></div><div class="arch-body"><p class="arch-role">把平台报文翻译成 RawInbound</p><div class="arch-items"><span>飞书 / 钉钉 / 企微 / 微信 / QQ</span><span>Generic：配置驱动任意 HTTP 平台</span><span>Capabilities 能力矩阵</span></div></div></div><div class="arch-row"><div class="arch-key"><b>归一化</b><small>normalize</small></div><div class="arch-body"><p class="arch-role">RawInbound → core.Event，抹平字段差异</p><div class="arch-items"><span>统一消息类型与附件模型</span><span>平台原始字段保留在 metadata</span><span>失败可回放</span></div></div></div><div class="arch-row"><div class="arch-key"><b>共享队列</b><small>bus</small></div><div class="arch-body"><p class="arch-role">按 chat_id 分区，分区内严格有序</p><div class="arch-items"><span>coord.Bus</span><span>mem 单机 / redis 多实例</span><span>副本之间分摊会话</span></div></div></div><div class="arch-row"><div class="arch-key"><b>会话路由</b><small>router</small></div><div class="arch-body"><p class="arch-role">同一会话只落在一个副本，避免乱序</p><div class="arch-items"><span>hash(chat_id) 分区</span><span>租约持有者消费长连接 / 轮询</span><span>Deduper 幂等窗口</span></div></div></div><div class="arch-row"><div class="arch-key"><b>处理器</b><small>handler</small></div><div class="arch-body"><p class="arch-role">业务机器人只处理 core.Event</p><div class="arch-items"><span>echo 联调</span><span>可替换 agent 接口</span><span>限流与重试在出站前</span></div></div></div><div class="arch-row"><div class="arch-key"><b>出站约束</b><small>outbound</small></div><div class="arch-body"><p class="arch-role">按平台能力降级，统一限流与分片</p><div class="arch-items"><span>单条字节上限</span><span>Burst/s 令牌桶</span><span>不支持编辑则重发</span><span>附件数量降级</span></div></div></div></div><div class="flow"><span class="flow-step">平台回调</span><span class="flow-arrow">→</span><span class="flow-step">适配解析</span><span class="flow-arrow">→</span><span class="flow-step">core.Event</span><span class="flow-arrow">→</span><span class="flow-step">总线分区</span><span class="flow-arrow">→</span><span class="flow-step">处理器</span><span class="flow-arrow">→</span><span class="flow-step">出站降级</span><span class="flow-arrow">→</span><span class="flow-step">平台发送</span></div></section>
+  <section class="sec" id="architecture"><div class="sec-head"><span class="sec-no">03</span><h2 class="sec-title">整体架构</h2><span class="sec-en">ARCHITECTURE</span></div><p class="sec-lead">六段流水线，每段有明确输入输出；协调层五个原语接口可换实现，单机用内存，生产用 Redis。</p><div class="arch-subhead"><span>LAYER DETAIL</span><b>分层明细</b></div><div class="arch"><div class="arch-row"><div class="arch-key"><b>接入适配</b><small>channel</small></div><div class="arch-body"><p class="arch-role">把平台报文翻译成 RawInbound</p><div class="arch-items"><span>飞书 / 钉钉 / 企微 / 微信 / QQ</span><span>Generic：配置驱动任意 HTTP 平台</span><span>Capabilities 能力矩阵</span></div></div></div><div class="arch-row"><div class="arch-key"><b>归一化</b><small>normalize</small></div><div class="arch-body"><p class="arch-role">RawInbound → core.Event，抹平字段差异</p><div class="arch-items"><span>统一消息类型与附件模型</span><span>平台原始字段保留在 metadata</span><span>失败可回放</span></div></div></div><div class="arch-row"><div class="arch-key"><b>共享队列</b><small>bus</small></div><div class="arch-body"><p class="arch-role">按 chat_id 分区，分区内严格有序</p><div class="arch-items"><span>coord.Bus</span><span>mem 单机 / redis 多实例</span><span>副本之间分摊会话</span></div></div></div><div class="arch-row"><div class="arch-key"><b>会话路由</b><small>router</small></div><div class="arch-body"><p class="arch-role">同一会话只落在一个副本，避免乱序</p><div class="arch-items"><span>hash(chat_id) 分区</span><span>租约持有者消费长连接 / 轮询</span><span>Deduper 幂等窗口</span></div></div></div><div class="arch-row"><div class="arch-key"><b>处理器</b><small>handler</small></div><div class="arch-body"><p class="arch-role">业务机器人只处理 core.Event</p><div class="arch-items"><span>echo 联调</span><span>可替换 agent 接口</span><span>限流与重试在出站前</span></div></div></div><div class="arch-row"><div class="arch-key"><b>出站约束</b><small>outbound</small></div><div class="arch-body"><p class="arch-role">按平台能力降级，统一限流与分片</p><div class="arch-items"><span>单条字节上限</span><span>Burst/s 令牌桶</span><span>不支持编辑则重发</span><span>附件数量降级</span></div></div></div></div><div class="flow"><span class="flow-step">平台回调</span><span class="flow-arrow">→</span><span class="flow-step">适配解析</span><span class="flow-arrow">→</span><span class="flow-step">core.Event</span><span class="flow-arrow">→</span><span class="flow-step">总线分区</span><span class="flow-arrow">→</span><span class="flow-step">处理器</span><span class="flow-arrow">→</span><span class="flow-step">出站降级</span><span class="flow-arrow">→</span><span class="flow-step">平台发送</span></div></section>
   <section class="sec" id="stack"><div class="sec-head"><span class="sec-no">04</span><h2 class="sec-title">技术选型</h2><span class="sec-en">STACK &amp; TRADE-OFFS</span></div><p class="sec-lead">每个选择都写清代价；没有代价的技术选型，通常意味着没想过。</p><div class="tbl-wrap"><table class="tbl"><thead><tr><th>选择</th><th>为什么</th><th>放弃了什么</th></tr></thead><tbody><tr><td class="ch">Go 静态编译，单二进制</td><td class="why">网关是长期在线的基础设施，部署越简单越不容易出运维事故；容器与 K8s 都不需要额外运行时。</td><td class="rj">Node / Python 多进程；代价是镜像更大、依赖更多</td></tr><tr><td class="ch">五个分布式原语做成接口</td><td class="why">单机联调不需要 Redis，生产再换；同时把「租约、去重、限流」的语义显式写出来，而不是散在业务代码里。</td><td class="rj">直接绑死 Redis 客户端；代价是本地调试要起依赖</td></tr><tr><td class="ch">按 chat_id 分区，而不是全局串行</td><td class="why">同一会话必须有序，不同会话可以并行；按会话哈希能同时拿到顺序与吞吐。</td><td class="rj">全局单队列；代价是吞吐被一把锁卡死</td></tr><tr><td class="ch">能力矩阵 + 出站降级</td><td class="why">平台能力不一致是常态，与其在业务里判断平台，不如让适配器声明能力、出站层统一消费。</td><td class="rj">每个平台单独写出站逻辑；代价是组合爆炸</td></tr><tr><td class="ch">租约 + 消费侧去重，而不是承诺 exactly-once</td><td class="why">平台可能重推、也可能不广播；网关只能保证「同一时刻一个持有者」+「同一事件只生效一次」。</td><td class="rj">对外宣称精确一次；代价是隐藏了真实语义</td></tr></tbody></table></div></section>
   <section class="sec" id="capabilities"><div class="sec-head"><span class="sec-no">05</span><h2 class="sec-title">能力拆解</h2><span class="sec-en">WHAT IT DOES</span></div><p class="sec-lead">六个模块，每个都从「解决什么问题」讲起，最后落到可验证的位置。</p><div class="caps"><article class="cap"><div class="cap-top"><h3>多平台适配</h3><span class="cap-dot" aria-hidden="true"></span></div><p class="cap-row"><b>解决什么</b>每接一个平台都要重写报文解析与发送。</p><p class="cap-row"><b>怎么实现</b>实现 channel.Channel 一个包，在 bootstrap 注册一行；主链路、配置、部署都不动。</p><p class="cap-proof">internal/channel/* · docs/add-a-platform.md</p></article><article class="cap"><div class="cap-top"><h3>六段流水线</h3><span class="cap-dot" aria-hidden="true"></span></div><p class="cap-row"><b>解决什么</b>消息从进来到发出，中间状态没人说得清。</p><p class="cap-row"><b>怎么实现</b>接入 → 归一化 → 总线 → 路由 → 处理器 → 出站，每段单一职责，失败可定位到具体一段。</p><p class="cap-proof">docs/architecture.md</p></article><article class="cap"><div class="cap-top"><h3>分布式租约</h3><span class="cap-dot" aria-hidden="true"></span></div><p class="cap-row"><b>解决什么</b>平台不广播时，长连接 / 轮询只能有一个实例持有。</p><p class="cap-row"><b>怎么实现</b>LeaseManager 单例租约，续约失败自动释放；配合 readiness 翻转完成交接。</p><p class="cap-proof">coord.LeaseManager</p></article><article class="cap"><div class="cap-top"><h3>幂等与限流</h3><span class="cap-dot" aria-hidden="true"></span></div><p class="cap-row"><b>解决什么</b>平台重推导致重复回复；配额按应用全局计，多副本各自限流会超。</p><p class="cap-row"><b>怎么实现</b>Deduper 幂等窗口去重；Limiter 集中式令牌桶按「平台 + 应用」计数。</p><p class="cap-proof">coord.Deduper · coord.Limiter</p></article><article class="cap"><div class="cap-top"><h3>优雅退出</h3><span class="cap-dot" aria-hidden="true"></span></div><p class="cap-row"><b>解决什么</b>滚动发布时进程被 kill，正在处理的消息丢失。</p><p class="cap-row"><b>怎么实现</b>六步 Drain：停止接新、等待在途、释放租约、翻转 readiness、preStop 缓冲、再退出。</p><p class="cap-proof">deploy/k8s · terminationGracePeriodSeconds</p></article><article class="cap"><div class="cap-top"><h3>运维与部署</h3><span class="cap-dot" aria-hidden="true"></span></div><p class="cap-row"><b>解决什么</b>配置写错只能等上线后才发现。</p><p class="cap-row"><b>怎么实现</b>imctl config check 本地校验，status 拉运行快照；Compose 一键起 Redis + 2 副本，K8s 带 HPA。</p><p class="cap-proof">cmd/imctl · deploy/</p></article></div></section>
   <section class="sec" id="pipeline"><div class="sec-head"><span class="sec-no">06</span><h2 class="sec-title">数据源与实现方案</h2><span class="sec-en">DATA PIPELINE</span></div><p class="sec-lead">一条消息的完整生命周期</p><div class="steps"><div class="step"><span class="step-no">01</span><h4>回调</h4><p>平台 POST /webhook/{platform}/{app_id}</p></div><div class="step"><span class="step-no">02</span><h4>解析</h4><p>适配器验签、解析成 RawInbound</p></div><div class="step"><span class="step-no">03</span><h4>归一</h4><p>转 core.Event，补齐会话与发送者</p></div><div class="step"><span class="step-no">04</span><h4>路由</h4><p>按 chat_id 进分区，租约持有者消费</p></div><div class="step"><span class="step-no">05</span><h4>处理</h4><p>业务 agent 产出回复与附件</p></div><div class="step"><span class="step-no">06</span><h4>出站</h4><p>能力降级、限流、分片、重试</p></div></div><div class="tree"><pre>cmd/            gatewayd 主进程 + imctl 运维 CLI

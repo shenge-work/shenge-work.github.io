@@ -96,6 +96,42 @@ function positioningBlock(w) {
 }
 
 /* ── 03 架构 ── */
+function runtimeMapBlock(a) {
+  const m = a.runtimeMap;
+  if (!m) return '';
+
+  const node = (n) => '<div class="rtmap-node"><b>' + esc(n.name) + '</b><span>' + esc(n.note) + '</span></div>';
+  const links = (items) => '<div class="rtmap-links" aria-hidden="true">' +
+    (items || []).map((x) => '<span>' + esc(x) + '</span>').join('') + '</div>';
+  const step = (s, i) => '<div class="rtmap-step"><span class="rtmap-step-no">' + String(i + 1).padStart(2, '0') + '</span>' +
+    '<b>' + esc(s.k) + '</b><span>' + esc(s.v) + '</span></div>';
+
+  return '<figure class="rtmap">' +
+    '<div class="rtmap-head"><span class="rtmap-kicker">' + esc(m.kicker) + '</span><h3>' + esc(m.title) + '</h3></div>' +
+    '<div class="rtmap-top"><span class="rtmap-top-label">' + esc(m.topLabel) + '</span>' +
+      (m.top || []).map((x) => '<span class="rtmap-pill">' + esc(x) + '</span>').join('') + '</div>' +
+    '<div class="rtmap-down" aria-hidden="true">commands ↓</div>' +
+    '<div class="rtmap-main">' +
+      '<section class="rtmap-panel rtmap-control"><header><span>' + esc(m.control.label) + '</span><b>' + esc(m.control.title) + '</b></header>' +
+        (m.control.nodes || []).map(node).join('') + '</section>' +
+      links(m.leftLink) +
+      '<section class="rtmap-panel rtmap-event"><header><span>' + esc(m.event.label) + '</span><b>唯一事实源</b></header>' +
+        '<div class="rtmap-event-name">' + esc(m.event.name) + '</div>' +
+        '<div class="rtmap-event-meta">' + esc(m.event.meta) + '</div>' +
+        '<div class="rtmap-chips">' + (m.event.chips || []).map((x) => '<span>' + esc(x) + '</span>').join('') + '</div>' +
+        '<div class="rtmap-event-foot">' + esc(m.event.foot) + '</div></section>' +
+      links(m.rightLink) +
+      '<section class="rtmap-panel rtmap-data"><header><span>' + esc(m.data.label) + '</span><b>' + esc(m.data.title) + '</b></header>' +
+        (m.data.nodes || []).map(node).join('') + '</section>' +
+    '</div>' +
+    '<div class="rtmap-down" aria-hidden="true">durable ↓</div>' +
+    '<div class="rtmap-storage"><span class="rtmap-top-label">PERSISTENCE</span>' +
+      (m.storage || []).map((x) => '<span class="rtmap-pill">' + esc(x) + '</span>').join('') + '</div>' +
+    (a.recovery ? '<div class="rtmap-recovery"><div class="rtmap-rec-head"><span>RECOVERY PATH</span><b>' + esc(a.recovery.title) + '</b></div>' +
+      '<div class="rtmap-steps">' + (a.recovery.steps || []).map(step).join('') + '</div></div>' : '') +
+    '<figcaption>' + esc(m.caption) + '</figcaption></figure>';
+}
+
 function architectureBlock(w) {
   const a = w.architecture || {};
   const rows = (a.layers || []).map((l) =>
@@ -107,6 +143,8 @@ function architectureBlock(w) {
     (i ? '<span class="flow-arrow">→</span>' : '') + '<span class="flow-step">' + esc(f) + '</span>').join('');
 
   return section('03', 'architecture', '整体架构', 'ARCHITECTURE',
+    runtimeMapBlock(a) +
+    '<div class="arch-subhead"><span>LAYER DETAIL</span><b>分层明细</b></div>' +
     '<div class="arch">' + rows + '</div>' +
     '<div class="flow">' + flow + '</div>',
     a.intro);

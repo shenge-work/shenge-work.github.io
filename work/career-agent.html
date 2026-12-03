@@ -189,6 +189,74 @@ main { min-width: 0; order: 1; }
   font-size: 14px; font-weight: 700; background: transparent;
 }
 
+/* ── 运行时拓扑图（原生 HTML/CSS，无外部可视化依赖）── */
+.rtmap {
+  margin: 18px 0 22px; padding: 16px;
+  border: var(--border); background: var(--card); box-shadow: var(--shadow-sm);
+}
+.rtmap-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.rtmap-kicker { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .16em; color: var(--orange); }
+.rtmap-head h3 { font-size: 17px; font-weight: 900; line-height: 1.4; }
+.rtmap-top {
+  display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+  border: 1.5px solid var(--ink); background: var(--paper); padding: 8px 10px;
+}
+.rtmap-top-label {
+  font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .12em;
+  color: var(--ink-soft); padding-right: 8px; border-right: 1.5px solid var(--ink-soft);
+}
+.rtmap-pill {
+  font-family: var(--font-mono); font-size: 10px; padding: 2px 7px;
+  border: 1.5px solid var(--ink); background: var(--card);
+}
+.rtmap-down {
+  text-align: center; font-family: var(--font-mono); font-size: 9px;
+  letter-spacing: .1em; color: var(--ink-soft); padding: 4px 0 3px;
+}
+.rtmap-main { display: grid; grid-template-columns: minmax(0, 1fr) 74px minmax(0, 1.08fr) 74px minmax(0, 1fr); }
+.rtmap-panel { border: 1.5px solid var(--ink); background: var(--paper); padding: 10px; }
+.rtmap-panel > header { border-bottom: 1.5px solid var(--ink); padding-bottom: 6px; margin-bottom: 7px; }
+.rtmap-panel > header span { display: block; font-family: var(--font-mono); font-size: 9px; letter-spacing: .15em; color: var(--orange); }
+.rtmap-panel > header b { display: block; font-size: 12px; font-weight: 900; line-height: 1.5; }
+.rtmap-node { border: 1.5px solid var(--ink); background: var(--card); padding: 7px 9px; margin-top: 6px; }
+.rtmap-node b { display: block; font-family: var(--font-mono); font-size: 10.5px; line-height: 1.4; }
+.rtmap-node span { display: block; font-size: 10px; color: var(--ink-soft); line-height: 1.5; margin-top: 2px; }
+.rtmap-event { background: var(--ink); color: var(--paper); display: flex; flex-direction: column; }
+.rtmap-event > header { border-bottom-color: var(--paper); }
+.rtmap-event > header span { color: var(--orange); }
+.rtmap-event > header b { color: var(--paper); }
+.rtmap-event-name { font-family: var(--font-mono); font-size: 19px; font-weight: 700; line-height: 1.2; letter-spacing: -.02em; }
+.rtmap-event-meta { font-family: var(--font-mono); font-size: 9.5px; color: var(--paper); opacity: .75; margin-top: 3px; }
+.rtmap-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 9px; }
+.rtmap-chips span { font-family: var(--font-mono); font-size: 8.5px; padding: 2px 5px; border: 1px solid var(--paper); color: var(--paper); opacity: .9; }
+.rtmap-event-foot { margin-top: auto; padding-top: 8px; border-top: 1px dashed var(--paper); font-family: var(--font-mono); font-size: 9px; line-height: 1.5; color: var(--paper); opacity: .85; }
+.rtmap-links {
+  display: flex; flex-direction: column; justify-content: center; gap: 16px;
+  padding: 0 6px; font-family: var(--font-mono); font-size: 9px;
+  color: var(--ink-soft); text-align: center;
+}
+.rtmap-links span { border-top: 1px dashed var(--ink-soft); padding-top: 4px; }
+.rtmap-storage {
+  display: flex; align-items: center; justify-content: center; gap: 7px; flex-wrap: wrap;
+  border: 1.5px solid var(--ink); background: var(--paper); padding: 8px 10px;
+}
+.rtmap-storage .rtmap-top-label { border-right: 0; padding-right: 0; }
+.rtmap-storage .rtmap-pill { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.rtmap-recovery { margin-top: 14px; border-top: 2px solid var(--ink); padding-top: 12px; }
+.rtmap-rec-head { display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap; margin-bottom: 8px; }
+.rtmap-rec-head span { font-family: var(--font-mono); font-size: 9px; letter-spacing: .15em; color: var(--orange); }
+.rtmap-rec-head b { font-size: 13px; font-weight: 900; }
+.rtmap-steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border: 1.5px solid var(--ink); }
+.rtmap-step { padding: 9px 10px; border-right: 1.5px solid var(--ink); }
+.rtmap-step:last-child { border-right: 0; }
+.rtmap-step-no { font-family: var(--font-mono); font-size: 9px; color: var(--orange); letter-spacing: .1em; }
+.rtmap-step b { display: block; font-size: 11.5px; line-height: 1.5; margin-top: 2px; }
+.rtmap-step span { display: block; font-size: 10px; line-height: 1.55; color: var(--ink-soft); margin-top: 2px; }
+.rtmap figcaption { margin-top: 9px; font-size: 11.5px; line-height: 1.7; color: var(--ink-soft); }
+.arch-subhead { display: flex; align-items: baseline; gap: 9px; margin: 18px 0 8px; }
+.arch-subhead span { font-family: var(--font-mono); font-size: 9px; letter-spacing: .15em; color: var(--orange); }
+.arch-subhead b { font-size: 13px; font-weight: 900; }
+
 /* ── 架构 ── */
 .arch { display: flex; flex-direction: column; gap: 0; border: var(--border); background: var(--card); box-shadow: var(--shadow-sm); }
 .arch-row {
@@ -352,6 +420,15 @@ table.tbl { width: 100%; border-collapse: collapse; min-width: 640px; }
   .arch-row { grid-template-columns: 86px minmax(0, 1fr); }
   .arch-key { padding: 10px 8px; }
   .arch-items span { font-size: 10px; }
+  .rtmap { padding: 12px; }
+  .rtmap-main { grid-template-columns: minmax(0, 1fr); }
+  .rtmap-links { flex-direction: row; justify-content: center; gap: 14px; padding: 6px 0; }
+  .rtmap-links span { border-top: 0; padding-top: 0; }
+  .rtmap-steps { grid-template-columns: minmax(0, 1fr); }
+  .rtmap-step { border-right: 0; border-bottom: 1.5px solid var(--ink); }
+  .rtmap-step:last-child { border-bottom: 0; }
+  .rtmap-head h3 { font-size: 15px; }
+  .rtmap-event-foot { margin-top: 10px; }
   .steps { grid-template-columns: minmax(0, 1fr); }
   .step { border-right: 0; border-bottom: 2px solid var(--ink); }
   .step:last-child { border-bottom: 0; }
@@ -364,6 +441,17 @@ table.tbl { width: 100%; border-collapse: collapse; min-width: 640px; }
 }
 
 /* ── 打印：HR 直接存 PDF ── */
+/* 平板宽度先把拓扑图改成单列，避免 5 列被压到 10px 以下 */
+@media (max-width: 860px) {
+  .rtmap-main { grid-template-columns: minmax(0, 1fr); }
+  .rtmap-links { flex-direction: row; justify-content: center; gap: 14px; padding: 6px 0; }
+  .rtmap-links span { border-top: 0; padding-top: 0; }
+  .rtmap-steps { grid-template-columns: minmax(0, 1fr); }
+  .rtmap-step { border-right: 0; border-bottom: 1.5px solid var(--ink); }
+  .rtmap-step:last-child { border-bottom: 0; }
+  .rtmap-event-foot { margin-top: 10px; }
+}
+
 @media print {
   /* 打印一律黑白：html[data-theme] 特异性高于 :root，必须显式覆盖，
      否则访客停在 dark 主题时打印会输出整页深色块 */
@@ -384,9 +472,12 @@ table.tbl { width: 100%; border-collapse: collapse; min-width: 640px; }
     box-shadow: none; border-color: #000;
   }
   .tree { background: #fff; color: #000; border-color: #000; }
+  .rtmap { box-shadow: none; break-inside: avoid; }
+  .rtmap-event, .rtmap-storage .rtmap-pill { background: #fff; color: #000; }
+  .rtmap-event, .rtmap-event * { color: #000 !important; border-color: #000 !important; }
   .hero { border-bottom: 2px solid #000; }
   a { text-decoration: none; color: #000; }
-  .issue, .cap, .metric, .road-col { break-inside: avoid; }
+  .issue, .cap, .metric, .road-col, .rtmap { break-inside: avoid; }
 }
 </style>
 </head>
@@ -425,7 +516,7 @@ table.tbl { width: 100%; border-collapse: collapse; min-width: 640px; }
   <main>
   <header class="hero" id="overview"><div class="hero-top"><span class="hero-no">W-02</span><span class="hero-kicker">CASE STUDY · 独立从 0 到 1</span></div><h1>CareerAgent · 求职工作台<span class="hero-en">CAREER-AGENT</span></h1><p class="hero-tagline">把求职杂活收进一台本地服务器，简历与情报不出本机</p><div class="hero-meta"><span class="is-key">独立完成 · 产品定义 / 全栈 / 桌面端 / 同步协议 / 部署</span><span>2026.06 — 至今</span><span>本地可用 · v2 持续迭代</span><span>TypeScript</span><span>Node.js</span><span>Electron 桌面端</span><span>PGlite / PostgreSQL</span></div><div class="hero-actions"><a class="btn btn-solid" href="https://career-agent-3gi.pages.dev/" target="_blank" rel="noopener noreferrer">产品页 ↗</a><a class="btn" href="https://github.com/shenge-work/career-agent" target="_blank" rel="noopener noreferrer">GitHub 源码 ↗</a></div><div class="kpis"><div class="kpi"><p class="kpi-num">22<small>条</small></p><p class="kpi-label">业务路由</p><p class="kpi-note">HashRouter，单页应用</p></div><div class="kpi"><p class="kpi-num">372<small>项</small></p><p class="kpi-label">自动化测试</p><p class="kpi-note">369 通过 / 3 跳过，2026-11 基线</p></div><div class="kpi"><p class="kpi-num">20<small>个</small></p><p class="kpi-label">数据库迁移</p><p class="kpi-note">手写 SQL，可逐条回放</p></div><div class="kpi"><p class="kpi-num">0<small>业务库</small></p><p class="kpi-label">留在云端</p><p class="kpi-note">E2EE，云端只见密文</p></div></div><div style="margin-top:26px"><div class="psr"><div class="psr-item" data-k="PROBLEM"><h3>问题</h3><p>投递、改简历、查公司、跟内推、记面试复盘，全散在招聘 App、Excel、Word 和聊天记录里。云端简历工具更省事，代价是把履历、投递记录和公司情报交给第三方。</p></div><div class="psr-item" data-k="SOLUTION"><h3>方案</h3><p>做成本地优先的求职工作台：岗位是「第一公民」，本地 NestJS 服务 + PGlite 存业务数据，附件按内容寻址落在本机；AI 只读写本机，跨设备同步走端到端加密的哑云。</p></div><div class="psr-item" data-k="RESULT"><h3>结果</h3><p>22 条业务路由、20 个迁移、369 项测试通过；双版 PDF、六维公司档案、AI 面试练习、附件库与恢复码同步全部在本机闭环，关掉云也能用。</p></div></div></div></header>
   <section class="sec" id="positioning"><div class="sec-head"><span class="sec-no">02</span><h2 class="sec-title">产品定位</h2><span class="sec-en">POSITIONING</span></div><p class="sec-lead">一个页面该不该有某个功能，先看它服务谁，再看它是否值得维护。</p><div class="pos-grid"><div class="pos card pos-for"><h3>为谁做</h3><p>正在密集投递、又在意简历与求职记录隐私的人；愿意在自己电脑上装一次本地服务的人。</p></div><div class="pos card pos-not"><h3>明确不做</h3><ul><li>不做多用户 SaaS：没有管理员、没有成员体系，账号一律平等</li><li>不做云端业务库：E2EE 下托管数据库的查询、触发器、RLS 全部失效</li><li>不做通用 ATS：服务对象是个人求职者，不是企业招聘流程</li></ul></div></div><p class="pos-why">为什么这样取舍：求职周期短、数据极敏感、几乎都是单人使用 —— 这三个条件决定了「本地优先 + 可替换同步通道」比云端协作更划算。</p></section>
-  <section class="sec" id="architecture"><div class="sec-head"><span class="sec-no">03</span><h2 class="sec-title">整体架构</h2><span class="sec-en">ARCHITECTURE</span></div><p class="sec-lead">浏览器 / Electron 壳只连本机 127.0.0.1；业务数据、附件字节、渲染引擎都在本地，云端只承担「存密文」这一件事。</p><div class="arch"><div class="arch-row"><div class="arch-key"><b>客户端</b><small>client</small></div><div class="arch-body"><p class="arch-role">React SPA + Electron 壳，负责交互与桌面能力</p><div class="arch-items"><span>Vite + React 19</span><span>HashRouter · 22 条业务路由</span><span>Electron 首次建号向导</span></div></div></div><div class="arch-row"><div class="arch-key"><b>本机服务</b><small>api</small></div><div class="arch-body"><p class="arch-role">NestJS + Fastify，业务与权限的唯一入口</p><div class="arch-items"><span>auth / tenant（行级隔离）</span><span>resumes / render / ai</span><span>collect（BOSS 聊天采集）</span><span>security（回环守卫）</span></div></div></div><div class="arch-row"><div class="arch-key"><b>本地存储</b><small>store</small></div><div class="arch-body"><p class="arch-role">业务数据与附件字节分开存，各自可替换</p><div class="arch-items"><span>PGlite（PostgreSQL WASM，./pgdata）</span><span>blobs/sha256/&lt;前2&gt;/&lt;后62&gt;</span><span>attachments 表只存元数据</span><span>可平替真 PostgreSQL</span></div></div></div><div class="arch-row"><div class="arch-key"><b>渲染孤岛</b><small>render</small></div><div class="arch-body"><p class="arch-role">v1 渲染引擎继续服役，预览与 PDF 同源</p><div class="arch-items"><span>legacy/ 8 个 JS + css（vm 沙箱）</span><span>headless Chrome 分页</span><span>矢量 PDF（文字可选中）</span><span>图片版 PDF（精确分页）</span></div></div></div><div class="arch-row"><div class="arch-key"><b>同步通道</b><small>sync</small></div><div class="arch-body"><p class="arch-role">换云厂商只换 Transport，业务代码不动</p><div class="arch-items"><span>离线增量包（目录 + JSON）</span><span>自建 /v1（SQLite + 磁盘 blob）</span><span>Cloudflare / CloudBase 适配（保留）</span><span>恢复码 → scrypt → HKDF → AES-256-GCM</span></div></div></div></div><div class="flow"><span class="flow-step">本地登录</span><span class="flow-arrow">→</span><span class="flow-step">写入岗位 / 简历</span><span class="flow-arrow">→</span><span class="flow-step">PGlite 落库</span><span class="flow-arrow">→</span><span class="flow-step">预览 / 导出 PDF</span><span class="flow-arrow">→</span><span class="flow-step">change_log 记账</span><span class="flow-arrow">→</span><span class="flow-step">E2EE 封包</span><span class="flow-arrow">→</span><span class="flow-step">云端只存密文</span></div></section>
+  <section class="sec" id="architecture"><div class="sec-head"><span class="sec-no">03</span><h2 class="sec-title">整体架构</h2><span class="sec-en">ARCHITECTURE</span></div><p class="sec-lead">浏览器 / Electron 壳只连本机 127.0.0.1；业务数据、附件字节、渲染引擎都在本地，云端只承担「存密文」这一件事。</p><div class="arch-subhead"><span>LAYER DETAIL</span><b>分层明细</b></div><div class="arch"><div class="arch-row"><div class="arch-key"><b>客户端</b><small>client</small></div><div class="arch-body"><p class="arch-role">React SPA + Electron 壳，负责交互与桌面能力</p><div class="arch-items"><span>Vite + React 19</span><span>HashRouter · 22 条业务路由</span><span>Electron 首次建号向导</span></div></div></div><div class="arch-row"><div class="arch-key"><b>本机服务</b><small>api</small></div><div class="arch-body"><p class="arch-role">NestJS + Fastify，业务与权限的唯一入口</p><div class="arch-items"><span>auth / tenant（行级隔离）</span><span>resumes / render / ai</span><span>collect（BOSS 聊天采集）</span><span>security（回环守卫）</span></div></div></div><div class="arch-row"><div class="arch-key"><b>本地存储</b><small>store</small></div><div class="arch-body"><p class="arch-role">业务数据与附件字节分开存，各自可替换</p><div class="arch-items"><span>PGlite（PostgreSQL WASM，./pgdata）</span><span>blobs/sha256/&lt;前2&gt;/&lt;后62&gt;</span><span>attachments 表只存元数据</span><span>可平替真 PostgreSQL</span></div></div></div><div class="arch-row"><div class="arch-key"><b>渲染孤岛</b><small>render</small></div><div class="arch-body"><p class="arch-role">v1 渲染引擎继续服役，预览与 PDF 同源</p><div class="arch-items"><span>legacy/ 8 个 JS + css（vm 沙箱）</span><span>headless Chrome 分页</span><span>矢量 PDF（文字可选中）</span><span>图片版 PDF（精确分页）</span></div></div></div><div class="arch-row"><div class="arch-key"><b>同步通道</b><small>sync</small></div><div class="arch-body"><p class="arch-role">换云厂商只换 Transport，业务代码不动</p><div class="arch-items"><span>离线增量包（目录 + JSON）</span><span>自建 /v1（SQLite + 磁盘 blob）</span><span>Cloudflare / CloudBase 适配（保留）</span><span>恢复码 → scrypt → HKDF → AES-256-GCM</span></div></div></div></div><div class="flow"><span class="flow-step">本地登录</span><span class="flow-arrow">→</span><span class="flow-step">写入岗位 / 简历</span><span class="flow-arrow">→</span><span class="flow-step">PGlite 落库</span><span class="flow-arrow">→</span><span class="flow-step">预览 / 导出 PDF</span><span class="flow-arrow">→</span><span class="flow-step">change_log 记账</span><span class="flow-arrow">→</span><span class="flow-step">E2EE 封包</span><span class="flow-arrow">→</span><span class="flow-step">云端只存密文</span></div></section>
   <section class="sec" id="stack"><div class="sec-head"><span class="sec-no">04</span><h2 class="sec-title">技术选型</h2><span class="sec-en">STACK &amp; TRADE-OFFS</span></div><p class="sec-lead">每个选择都写清代价；没有代价的技术选型，通常意味着没想过。</p><div class="tbl-wrap"><table class="tbl"><thead><tr><th>选择</th><th>为什么</th><th>放弃了什么</th></tr></thead><tbody><tr><td class="ch">PGlite，而不是 Docker 里的 PostgreSQL</td><td class="why">装好即用、数据就是一个目录，还能平替切换真 PG。求职工具不该要求用户先学容器。</td><td class="rj">Docker Compose、云数据库；代价是单进程、并发能力弱</td></tr><tr><td class="ch">本机服务 + Electron 壳，而不是纯浏览器应用</td><td class="why">要读本地文件、起子进程、跑无头 Chrome、监听回环端口，浏览器权限模型给不了。</td><td class="rj">纯 Web App；代价是安装包、签名与双平台发版</td></tr><tr><td class="ch">附件按 sha256 内容寻址，元数据入库</td><td class="why">同内容天然去重，换存储只要实现一个 BlobStore 接口；云端 object key 可复用同一个 hash。</td><td class="rj">把字节塞进数据库；代价是软删除与 blob GC 要自己管</td></tr><tr><td class="ch">E2EE 哑云，而不是托管业务库</td><td class="why">云端只需设备授权、分配递增 seq、存加密事件流与 blob，看不到任何业务内容。</td><td class="rj">Supabase 等托管 PG；代价是恢复码丢失就无法解密，服务端也帮不了</td></tr><tr><td class="ch">22 条路由全走 HashRouter</td><td class="why">本地文件与深链都简单，不依赖服务端 rewrite；这个产品也不需要 SSR 和 SEO。</td><td class="rj">多页 / SSR；代价是首屏包体与路由分层成本</td></tr></tbody></table></div></section>
   <section class="sec" id="capabilities"><div class="sec-head"><span class="sec-no">05</span><h2 class="sec-title">能力拆解</h2><span class="sec-en">WHAT IT DOES</span></div><p class="sec-lead">六个模块，每个都从「解决什么问题」讲起，最后落到可验证的位置。</p><div class="caps"><article class="cap"><div class="cap-top"><h3>岗位主线</h3><span class="cap-dot" aria-hidden="true"></span></div><p class="cap-row"><b>解决什么</b>投递状态、JD、用的哪版简历、聊了什么，分散在四五个地方。</p><p class="cap-row"><b>怎么实现</b>以 Application 为核心：6 态推进 + application_events 时间线，挂 JD、关联简历、投递话术与面试复盘。</p><p class="cap-proof">#/applications · 6 态状态机</p></article><article class="cap"><div class="cap-top"><h3>简历编辑器</h3><span class="cap-dot" aria-hidden="true"></span></div><p class="cap-row"><b>解决什么</b>改一句话就要重新导出、重新数页，版本改错还回不去。</p><p class="cap-row"><b>怎么实现</b>左栏 A4 实时预览、右栏结构表单，停 800ms 自动保存；本地版本历史自动留痕，手动快照永不清理，恢复前再备份一次。</p><p class="cap-proof">矢量 / 图片双版 PDF · 可逆恢复</p></article><article class="cap"><div class="cap-top"><h3>公司档案与内推</h3><span class="cap-dot" aria-hidden="true"></span></div><p class="cap-row"><b>解决什么</b>面试前查公司要跳十几个页面，内推跟进全靠记忆。</p><p class="cap-row"><b>怎么实现</b>六维调研、行业检索、招聘官网与内推信息关联；列表按「进行中优先 + 下次跟进日」排序，逾期直接标红。</p><p class="cap-proof">#/companies · #/referrals · 一键简报</p></article><article class="cap"><div class="cap-top"><h3>AI 面试练习</h3><span class="cap-dot" aria-hidden="true"></span></div><p class="cap-row"><b>解决什么</b>对着题库背答案，练不出针对这份 JD 的追问。</p><p class="cap-row"><b>怎么实现</b>简历 + JD + 面经 + 复盘四源出题，有限动态追问，6 维 1–4 档 Rubric 评分；弱项回流到下一场，形成成长曲线。</p><p class="cap-proof">5 张 practice_* 表 · 无 Key 本地题库降级</p></article><article class="cap"><div class="cap-top"><h3>附件库</h3><span class="cap-dot" aria-hidden="true"></span></div><p class="cap-row"><b>解决什么</b>证书、作品集、离职证明散落各处，上传后不敢确定安不安全。</p><p class="cap-row"><b>怎么实现</b>拖拽上传、20MB 上限、magic number 白名单判类型；字节按 sha256 落盘，只留一个带会话鉴权的读取端点。</p><p class="cap-proof">GET /api/attachments/:id/raw · nosniff + CSP sandbox</p></article><article class="cap"><div class="cap-top"><h3>跨设备同步</h3><span class="cap-dot" aria-hidden="true"></span></div><p class="cap-row"><b>解决什么</b>换电脑就得重来，又不想把求职数据交给云。</p><p class="cap-row"><b>怎么实现</b>恢复码派生 vaultId / authKey / encKey / macKey；事件与 blob AES-256-GCM 加密，pull 时校验 seq 严格递增，冲突走 CAS 与快照恢复。</p><p class="cap-proof">4 套 Transport 共用同一协议</p></article></div></section>
   <section class="sec" id="pipeline"><div class="sec-head"><span class="sec-no">06</span><h2 class="sec-title">数据源与实现方案</h2><span class="sec-en">DATA PIPELINE</span></div><p class="sec-lead">一条投递从创建到复盘，全程留在本机</p><div class="steps"><div class="step"><span class="step-no">01</span><h4>建岗位</h4><p>录入公司、JD、渠道，指定主简历</p></div><div class="step"><span class="step-no">02</span><h4>改简历</h4><p>按 JD 派生版本，A4 预览 + 体检规则</p></div><div class="step"><span class="step-no">03</span><h4>投出去</h4><p>导出双版 PDF，记录投递事件与话术</p></div><div class="step"><span class="step-no">04</span><h4>做调研</h4><p>公司档案 / 内推 / 面试简报就地生成</p></div><div class="step"><span class="step-no">05</span><h4>复盘</h4><p>面试练习评分与弱项回流下一场</p></div></div><div class="tree"><pre>src/web/        React SPA（22 条路由）

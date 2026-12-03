@@ -187,6 +187,74 @@ main { min-width: 0; order: 1; }
   font-size: 14px; font-weight: 700; background: transparent;
 }
 
+/* ── 运行时拓扑图（原生 HTML/CSS，无外部可视化依赖）── */
+.rtmap {
+  margin: 18px 0 22px; padding: 16px;
+  border: var(--border); background: var(--card); box-shadow: var(--shadow-sm);
+}
+.rtmap-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.rtmap-kicker { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .16em; color: var(--orange); }
+.rtmap-head h3 { font-size: 17px; font-weight: 900; line-height: 1.4; }
+.rtmap-top {
+  display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+  border: 1.5px solid var(--ink); background: var(--paper); padding: 8px 10px;
+}
+.rtmap-top-label {
+  font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .12em;
+  color: var(--ink-soft); padding-right: 8px; border-right: 1.5px solid var(--ink-soft);
+}
+.rtmap-pill {
+  font-family: var(--font-mono); font-size: 10px; padding: 2px 7px;
+  border: 1.5px solid var(--ink); background: var(--card);
+}
+.rtmap-down {
+  text-align: center; font-family: var(--font-mono); font-size: 9px;
+  letter-spacing: .1em; color: var(--ink-soft); padding: 4px 0 3px;
+}
+.rtmap-main { display: grid; grid-template-columns: minmax(0, 1fr) 74px minmax(0, 1.08fr) 74px minmax(0, 1fr); }
+.rtmap-panel { border: 1.5px solid var(--ink); background: var(--paper); padding: 10px; }
+.rtmap-panel > header { border-bottom: 1.5px solid var(--ink); padding-bottom: 6px; margin-bottom: 7px; }
+.rtmap-panel > header span { display: block; font-family: var(--font-mono); font-size: 9px; letter-spacing: .15em; color: var(--orange); }
+.rtmap-panel > header b { display: block; font-size: 12px; font-weight: 900; line-height: 1.5; }
+.rtmap-node { border: 1.5px solid var(--ink); background: var(--card); padding: 7px 9px; margin-top: 6px; }
+.rtmap-node b { display: block; font-family: var(--font-mono); font-size: 10.5px; line-height: 1.4; }
+.rtmap-node span { display: block; font-size: 10px; color: var(--ink-soft); line-height: 1.5; margin-top: 2px; }
+.rtmap-event { background: var(--ink); color: var(--paper); display: flex; flex-direction: column; }
+.rtmap-event > header { border-bottom-color: var(--paper); }
+.rtmap-event > header span { color: var(--orange); }
+.rtmap-event > header b { color: var(--paper); }
+.rtmap-event-name { font-family: var(--font-mono); font-size: 19px; font-weight: 700; line-height: 1.2; letter-spacing: -.02em; }
+.rtmap-event-meta { font-family: var(--font-mono); font-size: 9.5px; color: var(--paper); opacity: .75; margin-top: 3px; }
+.rtmap-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 9px; }
+.rtmap-chips span { font-family: var(--font-mono); font-size: 8.5px; padding: 2px 5px; border: 1px solid var(--paper); color: var(--paper); opacity: .9; }
+.rtmap-event-foot { margin-top: auto; padding-top: 8px; border-top: 1px dashed var(--paper); font-family: var(--font-mono); font-size: 9px; line-height: 1.5; color: var(--paper); opacity: .85; }
+.rtmap-links {
+  display: flex; flex-direction: column; justify-content: center; gap: 16px;
+  padding: 0 6px; font-family: var(--font-mono); font-size: 9px;
+  color: var(--ink-soft); text-align: center;
+}
+.rtmap-links span { border-top: 1px dashed var(--ink-soft); padding-top: 4px; }
+.rtmap-storage {
+  display: flex; align-items: center; justify-content: center; gap: 7px; flex-wrap: wrap;
+  border: 1.5px solid var(--ink); background: var(--paper); padding: 8px 10px;
+}
+.rtmap-storage .rtmap-top-label { border-right: 0; padding-right: 0; }
+.rtmap-storage .rtmap-pill { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.rtmap-recovery { margin-top: 14px; border-top: 2px solid var(--ink); padding-top: 12px; }
+.rtmap-rec-head { display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap; margin-bottom: 8px; }
+.rtmap-rec-head span { font-family: var(--font-mono); font-size: 9px; letter-spacing: .15em; color: var(--orange); }
+.rtmap-rec-head b { font-size: 13px; font-weight: 900; }
+.rtmap-steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border: 1.5px solid var(--ink); }
+.rtmap-step { padding: 9px 10px; border-right: 1.5px solid var(--ink); }
+.rtmap-step:last-child { border-right: 0; }
+.rtmap-step-no { font-family: var(--font-mono); font-size: 9px; color: var(--orange); letter-spacing: .1em; }
+.rtmap-step b { display: block; font-size: 11.5px; line-height: 1.5; margin-top: 2px; }
+.rtmap-step span { display: block; font-size: 10px; line-height: 1.55; color: var(--ink-soft); margin-top: 2px; }
+.rtmap figcaption { margin-top: 9px; font-size: 11.5px; line-height: 1.7; color: var(--ink-soft); }
+.arch-subhead { display: flex; align-items: baseline; gap: 9px; margin: 18px 0 8px; }
+.arch-subhead span { font-family: var(--font-mono); font-size: 9px; letter-spacing: .15em; color: var(--orange); }
+.arch-subhead b { font-size: 13px; font-weight: 900; }
+
 /* ── 架构 ── */
 .arch { display: flex; flex-direction: column; gap: 0; border: var(--border); background: var(--card); box-shadow: var(--shadow-sm); }
 .arch-row {
@@ -350,6 +418,15 @@ table.tbl { width: 100%; border-collapse: collapse; min-width: 640px; }
   .arch-row { grid-template-columns: 86px minmax(0, 1fr); }
   .arch-key { padding: 10px 8px; }
   .arch-items span { font-size: 10px; }
+  .rtmap { padding: 12px; }
+  .rtmap-main { grid-template-columns: minmax(0, 1fr); }
+  .rtmap-links { flex-direction: row; justify-content: center; gap: 14px; padding: 6px 0; }
+  .rtmap-links span { border-top: 0; padding-top: 0; }
+  .rtmap-steps { grid-template-columns: minmax(0, 1fr); }
+  .rtmap-step { border-right: 0; border-bottom: 1.5px solid var(--ink); }
+  .rtmap-step:last-child { border-bottom: 0; }
+  .rtmap-head h3 { font-size: 15px; }
+  .rtmap-event-foot { margin-top: 10px; }
   .steps { grid-template-columns: minmax(0, 1fr); }
   .step { border-right: 0; border-bottom: 2px solid var(--ink); }
   .step:last-child { border-bottom: 0; }
@@ -362,6 +439,17 @@ table.tbl { width: 100%; border-collapse: collapse; min-width: 640px; }
 }
 
 /* ── 打印：HR 直接存 PDF ── */
+/* 平板宽度先把拓扑图改成单列，避免 5 列被压到 10px 以下 */
+@media (max-width: 860px) {
+  .rtmap-main { grid-template-columns: minmax(0, 1fr); }
+  .rtmap-links { flex-direction: row; justify-content: center; gap: 14px; padding: 6px 0; }
+  .rtmap-links span { border-top: 0; padding-top: 0; }
+  .rtmap-steps { grid-template-columns: minmax(0, 1fr); }
+  .rtmap-step { border-right: 0; border-bottom: 1.5px solid var(--ink); }
+  .rtmap-step:last-child { border-bottom: 0; }
+  .rtmap-event-foot { margin-top: 10px; }
+}
+
 @media print {
   /* 打印一律黑白：html[data-theme] 特异性高于 :root，必须显式覆盖，
      否则访客停在 dark 主题时打印会输出整页深色块 */
@@ -382,9 +470,12 @@ table.tbl { width: 100%; border-collapse: collapse; min-width: 640px; }
     box-shadow: none; border-color: #000;
   }
   .tree { background: #fff; color: #000; border-color: #000; }
+  .rtmap { box-shadow: none; break-inside: avoid; }
+  .rtmap-event, .rtmap-storage .rtmap-pill { background: #fff; color: #000; }
+  .rtmap-event, .rtmap-event * { color: #000 !important; border-color: #000 !important; }
   .hero { border-bottom: 2px solid #000; }
   a { text-decoration: none; color: #000; }
-  .issue, .cap, .metric, .road-col { break-inside: avoid; }
+  .issue, .cap, .metric, .road-col, .rtmap { break-inside: avoid; }
 }
 </style>
 </head>
