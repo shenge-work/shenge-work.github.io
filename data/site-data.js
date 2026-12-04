@@ -607,12 +607,14 @@ window.SITE_DATA = {
       "title": "AegisLoop · Agent Runtime",
       "titleEn": "AEGISLOOP-RUNTIME",
       "detailId": "aegisloop",
-      "desc": "30 分钟以上多步工具任务，可暂停 / 取消 / 审批 / 查询；崩溃或超时后从已提交进度恢复，副作用不重复；MCP 工具治理、Skill 渐进披露、记忆与租户隔离；模型 / Harness 版本化，用例 + 故障注入量化效果、可靠性、耗时与成本。",
+      "desc": "30 分钟长任务，崩溃/超时后从已提交进度恢复、副作用不重复；MCP 工具治理、Skill 渐进披露、租户隔离。评测 390 组（5 模型 × 2 Harness）：均值 0.7863，保守口径 0.6855，可评分率 87.18%；592 用例 591 通过。",
       "tech": [
         "Python",
         "FastAPI",
         "事件溯源",
         "PostgreSQL",
+        "MCP",
+        "Skills",
         "MIT"
       ],
       "github": "https://github.com/shenge-work/aegisloop-runtime",
