@@ -1361,6 +1361,10 @@
           {
             "label": "架构与执行语义",
             "href": "https://github.com/shenge-work/aegisloop-runtime/blob/main/docs/architecture.md"
+          },
+          {
+            "label": "完整实战复盘（博客）",
+            "href": "https://blog.chenpeisheng.cn/blog/aegisloop-agent-runtime-retro/"
           }
         ]
       },
