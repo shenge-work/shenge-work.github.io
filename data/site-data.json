@@ -603,7 +603,7 @@
       "title": "AegisLoop · Agent Runtime",
       "titleEn": "AEGISLOOP-RUNTIME",
       "detailId": "aegisloop",
-      "desc": "30 分钟长任务，崩溃/超时后从已提交进度恢复、副作用不重复；MCP 工具治理、Skill 渐进披露、租户隔离。评测 390 组（5 模型 × 2 Harness）：均值 0.7863，保守口径 0.6855，可评分率 87.18%；592 用例 591 通过。",
+      "desc": "30 分钟长任务，崩溃/超时后按进度恢复、副作用不重复；MCP 治理、Skill 披露、租户隔离。390 组（5 模型 × 2 Harness）：均值 0.7863，保守 0.6855，可评分率 87.18%；592 用例 591 通过。",
       "tech": [
         "Python",
         "FastAPI",
