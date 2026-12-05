@@ -148,7 +148,7 @@ Umami 后台 **Events** 面板可直接看到；Clarity 里表现为同名自定
 | `project_open` | 点项目卡片 | 哪个项目最吸引 HR |
 | `project_video_play` | 点「实战演示」 | 有没有人真的看视频 |
 | `resume_open` | 点「查看简历」 | 简历入口转化率 |
-| `resume_print` | 点保存 PDF（彩色 / 黑白） | 有多少人真的导出简历 |
+| `resume_print_preview` / `resume_print` | 打开打印预览 / 真正执行打印保存 PDF（彩色 / 黑白） | 有多少人真的导出简历 |
 | `resume_long_image` / `_download` | 生成长图 / 下载长图 | 分享意图强度 |
 | `contact_click` | 点邮箱 / 电话 | 联系方式有效性 |
 | `nav_jump` | 点导航锚点 | 哪个板块被反复看 |
@@ -159,8 +159,10 @@ Umami 后台 **Events** 面板可直接看到；Clarity 里表现为同名自定
 | `share_card_open` / `_download` | 分享卡预览 / 下载 | 社交传播意愿 |
 | `theme_switch` | 手动切主题 | 默认轮换是否多余 |
 
-> 推荐位的两个事件口径、Umami 看板与 Clarity 配置见
-> [analytics-people-dashboard.md](analytics-people-dashboard.md)。
+> 上表左列就是 Umami 后台显示的**原始事件名**，Umami 不支持配中文显示名/别名；
+> 全量中英对照表与「能不能改成中文」的取舍见
+> [analytics-people-dashboard.md 第九节](analytics-people-dashboard.md)。
+> 推荐位的两个事件口径、Umami 看板与 Clarity 配置也在这份文档里。
 
 要加新事件，给元素挂 `data-analytics="事件名"` 即可，不用改 `js/analytics.js`：
 

@@ -60,6 +60,12 @@
 
 ## 三、Umami 看板配置
 
+> **先看这一句**：看板图例、Events 页、Goal/Funnel 条件里那些 `people_click` 之类
+> 就是代码里发的**原始事件名**，Umami **没有**「给事件配中文显示名 / 别名」的功能，
+> 后台也改不了（界面切成中文只改菜单标签，不改事件名）。
+> 中文含义查第九节的对照表；本轮已把两个看板的卡片标题和描述改成中文，
+> 并在描述里直接写出「`people_impression`（曝光）/ `people_click`（点击）」的对应关系。
+
 前提：站点已配置 Website ID（`js/analytics.js` 里已有 `5c0668b9-…`），
 先在线上真实点一次卡片，确认 **Events** 页出现 `people_click`，再往下配。
 
@@ -94,21 +100,30 @@ Breakdown 可按国家/设备/浏览器拆——**这个 breakdown 比总数有�
 「Median time to convert」是这块最有意思的数：几秒内就点 = 理由写到了点上；
 几分钟 = 用户在拿它和自己的需求比对。
 
-### 3.3 Board：已代建两个看板（2026-12-05）
+### 3.3 Board 与后台对象全量清单（2026-12-05 巡检后）
 
-**已经建好的（账号 shenge.work@gmail.com，站点 chenpeisheng.cn）**：
+**账号 `shenge.work@gmail.com`、站点 `chenpeisheng.cn` 下现有全部对象**（巡检确认无冗余、无重复）：
 
 | 对象 | 名字 | 配置 |
 |---|---|---|
 | Goal | `推荐位点击` | 触发事件 `people_click` |
+| Goal | `打开简历` | 触发事件 `resume_open`（本轮巡检确认维度正确，见第十节） |
 | Funnel | `推荐位 曝光到点击` | 窗口 30 分钟；步骤 1 = `people_impression`，步骤 2 = `people_click`；**未勾 Strict order** |
+| Funnel | `求职转化主漏斗` | 3 步：`/` → `/resume` → 触发事件 `resume_print` |
 | Board | `推荐的人 · 流量基线` | 一个 **Metrics bar**（Traffic 分类），提供分母参照 |
 | Board | `推荐的人 · 点击转化` | **三行**：第 1 行 **Goal**（选 Goal `推荐位点击`）+ 第 2 行 **Funnel**（选漏斗 `推荐位 曝光到点击`）+ 第 3 行 **Events chart** |
+| Board | `求职转化分析` | 17 天前已存在；一个 **Events chart**（标题「求职关键事件趋势」）。本轮只修正了标题/描述文案，未加组件 |
+| Segment | `点过推荐位的人` | 唯一条件 `事件 = people_click`，匹配「全部」 |
 
 `推荐的人 · 点击转化` 打开就是你最想要的那张板：上面是 `people_click` 转化率进度条
 （建好当天实测 `1 / 10`、`10%`，来自埋点上线后的一次真实点击），
 中间是漏斗两步（步骤 1 `people_impression`、步骤 2 `people_click`，实测各 100% / 1 访客），
-最下面是**事件趋势图**（标题「事件趋势：曝光 vs 点击」），用来判断曝光与点击是否同形。
+最下面是**事件趋势图**（标题「事件趋势：曝光 vs 点击（含全部事件）」），
+用来判断曝光与点击是否同形。
+
+> 标题里特意加了「（含全部事件）」：这个组件画的是**全部**自定义事件，
+> 并不是只筛了曝光和点击两条。原来写「曝光 vs 点击」会让人误以为维度已经过滤好，
+> 本轮巡检把标题和描述都改成了如实说明（见第十节第 2 条）。
 
 **设计器里可用的组件清单**（Design → 点格子中间的 `+` → Components 列，实测）：
 
@@ -121,7 +136,7 @@ Breakdown 可按国家/设备/浏览器拆——**这个 breakdown 比总数有�
 
 | 组件 | 分类 | 标题 | 实测表现 |
 |---|---|---|---|
-| Events chart | Events | `事件趋势：曝光 vs 点击` | 24h 内柱状图有数，图例含 `people_click` / `people_impression` |
+| Events chart | Events | `事件趋势：曝光 vs 点击（含全部事件）` | 24h 内柱状图有数，图例含 `people_click` / `people_impression`；描述里写明「主看 `people_impression`（曝光）与 `people_click`（点击），点图例把其它事件点灰即可聚焦」 |
 
 > **Events chart 没有事件筛选配置**：它的属性只有「网站 / 标题 / 描述」三项，
 > 图表默认画出该网站**全部**自定义事件（实测图例里有 `nav_jump`、`scroll_depth`、
@@ -257,7 +272,8 @@ Umami 免费额度是 **10 万事件/月**，页面浏览也算事件。
 
 上线后按顺序过一遍，任一步不对就停下查：
 
-- [ ] `curl` 或浏览器确认线上 `js/analytics.js?v=20261205a`（版本串变了才会真正生效）
+- [ ] `curl` 或浏览器确认线上 `js/analytics.js?v=20261205b`（版本串变了才会真正生效；
+      `20261205b` 修了 `resume_print` 的大小写漏记与打印预览按钮未认领，见第十节）
 - [ ] Umami **Realtime** 里打开首页，滚到页脚停 2 秒 → Events 出现 `people_impression`
 - [ ] 点一次卡片（会跳到对方站点）→ Umami 出现 `people_click`，`person` 是正确姓名
 - [ ] 同一次浏览里再滚回页脚 → **不**产生第二条同卡 `people_impression`（去重生效）
@@ -281,3 +297,124 @@ Umami 免费额度是 **10 万事件/月**，页面浏览也算事件。
 | `data/people.json` | 名单真相源，改完跑 `python3 scripts/sync_people.py` |
 | `tests/people-analytics.test.mjs` | 曝光去重、点击归因、属性缺失退化、版本串一致性 |
 | `docs/observability-and-cms.md` | 全站埋点总表（本文是它的落地子集） |
+
+---
+
+## 九、事件名为什么是英文，能不能配中文名
+
+**结论：Umami 不能给事件配中文显示名 / 别名，后台也没有改名入口。**
+
+后台各处（Events 页、看板图例、Goal/Funnel 的条件值、Segments 的条件值）显示的
+就是代码里 `umami.track('名字')` 或 `data-umami-event="名字"` 发出的那个**原始字符串**。
+依据：
+
+- 官方 [Track events](https://umami.is/docs/track-events) 文档只规定「事件名 ≤ 50 字符」
+  和「事件数据不能脱离事件名单独发送」，事件名的来源只有数据属性和 JS 两种；
+  整篇没有别名、映射、重命名或本地化配置。官方中文文档里甚至直接用
+  `umami.track('Signup 按钮')` 举例，说明**事件名本身可以是中文**，但那是发送端改的。
+- 官方 [Event Tracking Best Practices](https://umami.is/guides/event-tracking-best-practices)
+  把 `Changing names without a plan. A renamed event splits historical trends.`
+  列为常见错误 —— 换句话说，改名只能改代码，而且会切断历史趋势。
+- 后台界面语言可以切成中文（现在就是），但那只改菜单和按钮标签
+  （目标 / 漏斗 / 细分 / 看板），**不改事件名**。
+- 看板组件的属性面板只有「网站 / 标题 / 描述」三项，没有事件别名字段。
+
+### 三个方案，选了 A
+
+| 方案 | 做法 | 后果 |
+|---|---|---|
+| **A 保留英文 + 中文注释（已采用）** | 代码不动；看板卡片标题/描述写中文对照，本文给全量对照表 | 历史数据连续；已建的 2 个 Goal、2 个 Funnel、1 个 Segment 全部继续有效；零风险 |
+| B 把发送端事件名改成中文 | `track('people_click')` → `track('推荐位·点击')` | 后台立刻显示中文，但**所有按事件名配的 Goal/Funnel/Segment 条件全部失效需重建**，历史数据分裂成两套曲线，Events 页按旧名筛选全部作废 |
+| C 中英双发 | 一次点击发两条事件 | 事件数翻倍、指标虚高、漏斗重复计数，最不推荐 |
+
+所以本轮的处理是：把两个看板里 Events chart 的**标题和描述改成中文**，
+并在描述里直接写出 `people_impression`（曝光）/ `people_click`（点击）的对应关系；
+再把下面这张对照表留在仓库里。看不懂图例时查表即可。
+
+### 全站事件名中英对照表
+
+| 事件名 | 中文含义 | 用在哪些后台对象 |
+|---|---|---|
+| `people_impression` | 推荐位卡片曝光（50% 进视口停满 1 秒） | Funnel 步骤 1、Events chart 图例 |
+| `people_click` | 推荐位卡片点击 | Goal「推荐位点击」、Funnel 步骤 2、Segment、Events chart 图例 |
+| `resume_open` | 点主页「查看简历」入口 | Goal「打开简历」 |
+| `resume_print_preview` | 打开打印预览弹窗（只是意愿） | 本轮新增，Events 页 |
+| `resume_print` | 真正执行打印 / 保存 PDF（彩色、黑白） | Funnel「求职转化主漏斗」步骤 3、Goal 备选 |
+| `resume_long_image` / `resume_long_image_download` | 生成长图 / 下载长图 | Events 页 |
+| `contact_click` | 点邮箱或电话 | Events 页 |
+| `resume_deliver_open` / `_close` / `_submit` / `_mailto` / `_preview_*` / `_confirm` | 自动投递弹窗一系列操作 | Events 页 |
+| `page_kind` | 页面加载时的页面类型（作品集 / 简历页） | Events 页 |
+| `theme_view` | 页面加载时生效的主题 | Events 页 |
+| `theme_switch` | 手动切主题 | Events chart 图例 |
+| `nav_jump` | 点导航锚点 | Events chart 图例 |
+| `scroll_depth` | 滚动到 25 / 50 / 75 / 100% | Events chart 图例 |
+| `guide_shown` / `guide_hide` / `guide_dismiss` / `guide_suppressed` / `guide_cta` / `guide_voice` | 首次访问引导浮层的展示、关闭、抑制、点击、语音 | Events chart 图例 |
+| `project_open` | 点项目卡片 | Events 页 |
+| `project_video_play` | 点「实战演示」 | Events 页 |
+| `outbound` | 点站外链接（**包含**推荐位点击） | Events chart 图例 |
+| `share_card_open` / `share_card_download` | 分享卡预览 / 下载 | Events 页 |
+| `back_home` / `menu_toggle` / `eof_click` | 返回主页 / 展开菜单 / 页尾彩蛋 | Events 页 |
+
+> 事件名清单以 `js/analytics.js` 和 `templates/resume.template.html` 的
+> `data-analytics` 为准；`docs/observability-and-cms.md` 第三节是同一张表的「触发时机」版。
+
+---
+
+## 十、2026-12-05 全量巡检与修正记录
+
+巡检范围：站点 `chenpeisheng.cn` 下全部 **3 个 Board、2 个 Goal、2 个 Funnel、
+1 个 Segment**，以及 Events 页（最近 24 小时 / 最近 7 天两个时间窗对照）。
+
+### 维度核对（这些原本就是对的，不要改）
+
+| 对象 | 条件 | 判定 |
+|---|---|---|
+| Goal「推荐位点击」 | 触发事件 `people_click` | 正确 |
+| Goal「打开简历」 | 触发事件 `resume_open` | 正确 |
+| Funnel「推荐位 曝光到点击」 | `people_impression` → `people_click`，窗口 30 分钟、未勾 Strict order | 正确 |
+| Funnel「求职转化主漏斗」 | `/` → `/resume` → 触发事件 `resume_print`，共 3 步 | 正确 |
+| Segment「点过推荐位的人」 | `事件 = people_click`，匹配「全部」 | 正确；对照实验用的临时细分已删，后台无冗余 |
+| 3 个看板 | 卡片均带站点标签 `chenpeisheng.cn` | 正确 |
+
+专门核实过一处容易改错的地方：线上 `resume.html` 会返回 **308 → `/resume`**
+（`curl -L` 实测最终 URL 为 `https://chenpeisheng.cn/resume`），
+所以漏斗第 2 步填 `/resume` 是对的，**不要**改成 `/resume.html`。
+
+### 发现并修正的 3 处
+
+1. **两个 Events chart 的标题/描述与真实维度不符。**
+   该组件**没有事件筛选**（属性只有网站 / 标题 / 描述），画的是全部自定义事件。
+   原标题「事件趋势：曝光 vs 点击」「求职关键事件趋势」会让人误以为只筛了那两条。
+   已改为：
+   - `推荐的人 · 点击转化` 第 3 行 → 标题「事件趋势：曝光 vs 点击（含全部事件）」，
+     描述「主看 `people_impression`（曝光）与 `people_click`（点击）；图表本身画全部自定义事件，点图例把其它事件点灰即可聚焦」。
+   - `求职转化分析` → 标题「求职关键事件趋势」，
+     描述「全部自定义事件随时间的分布（含 `resume_open` / `people_impression` / `people_click` / `contact_click`），点图例可只看其中几条」。
+   两块卡片都走了两级保存，并刷新阅读态确认落库（出现 设计 / 编辑 / Clone + 站点标签）。
+
+2. **看板级描述缺少口径警告。** 已改写并落库：
+   - `推荐的人 · 点击转化` → 「页脚推荐位转化：Goal 分母是全体访客，Funnel 分母是看到推荐位的人（曝光），两个百分比不能直接对比」。
+   - `求职转化分析` → 「求职链路事件趋势（`resume_open` / `resume_print` / `contact_click` 等，图表画全部自定义事件）；路径转化率看漏斗『求职转化主漏斗』」。
+   - `推荐的人 · 流量基线` 原本就写着「整站流量基线，作为推荐位 CTR 的分母参照」，无需改动。
+
+3. **代码层 `resume_print` 一直发不出来（真 bug，影响漏斗第 3 步）。**
+   - 按钮的 `onclick` 是 `openPrintPreview()`，旧判断 `onclick.indexOf('print')` 大小写敏感，
+     大写 `P` 匹配不到 → 事件从未上报；
+   - 真正调用 `window.print()` 的「按此效果打印 / 保存 PDF」由 `js/print-preview.js`
+     动态注入，既没有 `onclick` 也没有 `data-analytics`，旧逻辑完全认不到。
+   - 修法：`onclick` 统一转小写再判；把「打开预览」和「真正导出」拆成
+     `resume_print_preview` / `resume_print` 两个事件；用 `[data-pv-print]` 认领动态按钮。
+   - 版本串 `20261205a → 20261205b`（`index.html`、`src/pages/index.astro`、
+     `templates/resume.template.html`），重跑 `embed_assets.mjs` / `render_resume.mjs` /
+     `render_variant.mjs --slug agent-2026` / `render_print_previews.mjs`；
+     `bash scripts/pages-build.sh` 通过，`node --test tests/*.test.mjs` **391 项全通过**。
+
+### 不是故障，别去「修」
+
+- Goal「打开简历」24h 显示 `0 / 12`、漏斗 `/resume` 步 `0 / 9`：
+  **不是配置错**，是这批访客里确实没人点进简历。入口 `href="resume.html"` 在线上主页存在，
+  `handleClick` 里只有 `.proj-card` / `.fp-card` 两个更优先的分支，不会拦截它，触发链完好。
+  等有真实点击自然出数。
+- 细分「点过推荐位的人」读数 0：见 3.5，属「按事件筛细分」链路当前数据量下未匹配，
+  不重配、不删。
+- 事件名保持英文：见第九节，**不要**为了显示中文去改发送端。

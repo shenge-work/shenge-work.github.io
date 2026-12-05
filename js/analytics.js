@@ -203,6 +203,14 @@
       track('people_click', pm);
     }
 
+    /* 打印预览弹窗里「按此效果打印 / 保存 PDF」由 js/print-preview.js 动态注入，
+       没有 onclick 属性也没有 data-analytics，只能按 [data-pv-print] 认领。
+       这才是真正调用 window.print() 的那一下，漏斗「打印导出」用它当分子。 */
+    if (target.closest('[data-pv-print]')) {
+      track('resume_print', { mode: 'color' });
+      return;
+    }
+
     var el = target.closest('[data-analytics], button, a');
     if (!el) return;
 
@@ -228,9 +236,17 @@
     if (id === 'btnLongImage') { track('resume_long_image'); return; }
     if (id === 'lgDownload') { track('resume_long_image_download'); return; }
 
-    /* 打印 / 导出 */
-    if (onclick && onclick.indexOf('print') >= 0) {
-      track('resume_print', { mode: onclick.indexOf('printBW') >= 0 ? 'bw' : 'color' });
+    /* 打印 / 导出
+       注意：按钮写的是 onclick="openPrintPreview()"，大小写敏感的 indexOf('print')
+       匹配不到（P 是大写），历史上 resume_print 因此一直是 0 —— 这里统一转小写再判。
+       打开预览与真正导出分成两个事件：预览只是意愿，导出才是漏斗的转化。 */
+    var onClickLower = (onclick || '').toLowerCase();
+    if (onClickLower.indexOf('openprintpreview') >= 0) {
+      track('resume_print_preview');
+      return;
+    }
+    if (onClickLower.indexOf('print') >= 0) {
+      track('resume_print', { mode: onClickLower.indexOf('printbw') >= 0 ? 'bw' : 'color' });
       return;
     }
 
