@@ -58,10 +58,13 @@
 
 ---
 
-## 三、Umami 看板配置（照做即可）
+## 三、Umami 看板配置
 
 前提：站点已配置 Website ID（`js/analytics.js` 里已有 `5c0668b9-…`），
 先在线上真实点一次卡片，确认 **Events** 页出现 `people_click`，再往下配。
+
+> **3.1 / 3.2 已经建好了**（2026-12-05 在 cloud.umami.is 上代建，名字与参数如下）。
+> 下面保留步骤说明，是为了以后改口径（例如换窗口时长）时照着改，不用重新猜。
 
 ### 3.1 Goal：推荐位点击
 
@@ -85,28 +88,50 @@ Breakdown 可按国家/设备/浏览器拆——**这个 breakdown 比总数有�
 4. Step 2：Triggered event → `people_click`
 5. **不要**勾 Strict order —— 默认口径允许中间看点别的（真实行为就是先看到、逛一圈、再回来点），
    Strict order 会把这类人判成流失，把转化率压低
-6. Name：`推荐位 看到→点击`
+6. Name：`推荐位 曝光到点击`
 
 看什么：第 2 步的转化率、两步之间的流失人数、Median time to convert。
 「Median time to convert」是这块最有意思的数：几秒内就点 = 理由写到了点上；
 几分钟 = 用户在拿它和自己的需求比对。
 
-### 3.3 Board：一块看板看完
+### 3.3 Board：已代建两个看板（2026-12-05）
 
-1. **Boards** → **New board** → 类型选 **Website**（绑本站）
-2. 点 **Design** 进设计模式，按下表加组件（每行最多 4 列）
+**已经建好的（账号 shenge.work@gmail.com，站点 chenpeisheng.cn）**：
 
-| 行 | 列 | 组件 | 配置 |
-|---|---|---|---|
-| 1 | 1–2 | **Metrics bar**（Traffic） | 默认即可：views / visitors / bounces / time on site，作为流量基线 |
-| 1 | 3–4 | **Event metrics bar**（Events） | 默认即可：visitors / visits / events / unique events |
-| 2 | 全宽 | **Events chart**（Events） | 选 `people_impression` 与 `people_click`，看两条曲线是否同形 |
-| 3 | 1–2 | **Goal**（Behavior） | 选 3.1 建的「推荐位点击」 |
-| 3 | 3–4 | **Funnel**（Behavior） | 选 3.2 建的「推荐位 看到→点击」 |
+| 对象 | 名字 | 配置 |
+|---|---|---|
+| Goal | `推荐位点击` | 触发事件 `people_click` |
+| Funnel | `推荐位 曝光到点击` | 窗口 30 分钟；步骤 1 = `people_impression`，步骤 2 = `people_click`；**未勾 Strict order** |
+| Board | `推荐的人 · 流量基线` | 一个 **Metrics bar**（Traffic 分类），提供分母参照 |
+| Board | `推荐的人 · 点击转化` | 一个 **Goal**（Behavior 分类），选 Goal `推荐位点击` |
 
-Board 名字：`推荐的人 · 转化`。
+`推荐的人 · 点击转化` 打开就是你最想要的那张卡：`people_click` 触发事件 + 转化率进度条
+（建好当天实测显示 `1 / 10`、`10%`，来自埋点上线后的一次真实点击）。
 
-> 为什么第 1 行要放流量基线：CTR 环比掉一半时，要先排除「这周整体没人来」，
+**设计器里可用的组件清单**（Design → 点格子中间的 `+` → Components 列，实测）：
+
+- **Traffic**：Metrics bar / Visitors chart / Metrics table / World map / Weekly traffic
+- **Events**：Event metrics bar / Events chart / Event properties
+- **Behavior**：**Goal**（某个已保存目标的转化进度）/ **Funnel**（某个已保存漏斗的步骤转化）
+- **Realtime**：Realtime metrics bar
+
+**还差的部分（需要在你自己屏幕上补几下）**：
+
+两个看板目前各只有一个组件。要补齐「事件趋势 + 漏斗」的完整版，
+在 Design 里按下表继续加即可（组件、配置都固定）：
+
+| 组件 | 分类 | 配置 |
+|---|---|---|
+| Event metrics bar | Events | 默认即可：visitors / visits / events / unique events |
+| Events chart | Events | 选 `people_impression` 与 `people_click`，看两条曲线是否同形 |
+| Funnel | Behavior | 选漏斗 `推荐位 曝光到点击` |
+
+> **设计器的一个坑**：每个格子中间的 `+` 只在它落在视口内时才能点中；
+> 浏览器窗口矮的时候，第二行格子的 `+` 会落在可视区下方，点了没反应。
+> 把浏览器窗口拉高（或 `Cmd` + `-` 缩放页面）再点，一次就开。
+> 我代建时窗口高度只有 819px，所以只落进了每块看板的第一个组件。
+
+> 为什么要有流量基线：CTR 环比掉一半时，要先排除「这周整体没人来」，
 > 否则会把流量波动误判成文案失效。
 
 ### 3.4 按人拆分：谁被点得最多
@@ -204,7 +229,8 @@ Umami 免费额度是 **10 万事件/月**，页面浏览也算事件。
 - [ ] 点一次卡片（会跳到对方站点）→ Umami 出现 `people_click`，`person` 是正确姓名
 - [ ] 同一次浏览里再滚回页脚 → **不**产生第二条同卡 `people_impression`（去重生效）
 - [ ] Clarity 的 Custom tags 里出现 `people_clicked`（可能有延迟）
-- [ ] Board「推荐的人 · 转化」里 5 个组件都有数，Goal 与 Funnel 不报「insight 未配置」
+- [ ] Board「推荐的人 · 点击转化」里的 Goal 有数且转化率不是 0（已有实测：`1 / 10` = 10%）
+- [ ] Board「推荐的人 · 流量基线」里的 Metrics bar 有数（= 站点整体流量，非推荐位专有）
 
 ---
 
