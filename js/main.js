@@ -94,6 +94,10 @@
   function esc(s) { /* 文本转义（字段值默认按纯文本；需 HTML 的字段走 innerHTML） */
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
+  /* 属性值专用：esc 不管引号，拼进 tag 属性里必须补上，否则一个 `"` 就能破结构 */
+  function escA(s) {
+    return esc(s).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
 
   /* 板块可见性：与 src/lib/section-visibility.ts 等价的内联实现（fork 空数据一律收起）。
      数组非空还不够——空对象数组也算无数据；改动请同步 TS 版与其单测。 */
@@ -148,7 +152,12 @@
           var max = (P.meta && P.meta.footerCount) || 4;
           grid.innerHTML = list.slice(0, max).map(function (p, i) {
             var initial = String(p.initial || p.name).slice(0, 1).toUpperCase();
-            return '<a class="fp-card" href="' + esc(p.site) + '" target="_blank" rel="noopener noreferrer"' +
+            /* data-person / data-person-rank 供 js/analytics.js 的 people_click、
+               people_impression 读取；与 src/pages/index.astro 静态版保持同名 */
+            return '<a class="fp-card" href="' + escA(p.site) + '"' +
+              ' data-person="' + escA(p.name) + '"' +
+              ' data-person-rank="' + (i + 1) + '"' +
+              ' target="_blank" rel="noopener noreferrer"' +
               ' aria-label="' + esc(p.name + '：' + (p.reason || '推荐的个人站')) + '">' +
               '<span class="fp-ava fp-c' + (i % 3) + '" aria-hidden="true">' + esc(initial) + '</span>' +
               '<span class="fp-body">' +

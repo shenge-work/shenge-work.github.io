@@ -153,9 +153,14 @@ Umami 后台 **Events** 面板可直接看到；Clarity 里表现为同名自定
 | `contact_click` | 点邮箱 / 电话 | 联系方式有效性 |
 | `nav_jump` | 点导航锚点 | 哪个板块被反复看 |
 | `scroll_depth` | 滚动到 25/50/75/100% | 内容留存曲线，100% 才说明真看完 |
-| `outbound` | 点站外链接 | GitHub / 项目官网引流 |
+| `outbound` | 点站外链接 | GitHub / 项目官网引流（含推荐位点击） |
+| `people_impression` | 页脚推荐位卡片 50% 进视口并停留 1 秒 | 到底的人有没有真看到推荐位——CTR 的分母 |
+| `people_click` | 点推荐位卡片跳出去 | 推荐位导流效果；按 `person` 属性拆是谁被点 |
 | `share_card_open` / `_download` | 分享卡预览 / 下载 | 社交传播意愿 |
 | `theme_switch` | 手动切主题 | 默认轮换是否多余 |
+
+> 推荐位的两个事件口径、Umami 看板与 Clarity 配置见
+> [analytics-people-dashboard.md](analytics-people-dashboard.md)。
 
 要加新事件，给元素挂 `data-analytics="事件名"` 即可，不用改 `js/analytics.js`：
 

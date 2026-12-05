@@ -103,6 +103,82 @@
     return no ? (no.textContent || '').trim() : '';
   }
 
+  /* ── 页脚「推荐的人」 ────────────────────────────────────────────────
+     曝光（分母）与点击（分子）配对，才谈得上这块的转化率：
+       people_impression  卡片有 50% 进入视口并停留 1 秒（每人每次会话一次）
+       people_click      点卡片跳出去，带 person / rank / host
+     卡片由 main.js 渲染，且「先快照、再云端覆盖」可能重绘，
+     所以用 MutationObserver 盯 #peopleGrid，重绘后重新观察新节点。 */
+  function personMeta(card) {
+    var grid = document.getElementById('peopleGrid');
+    var host = attr(card, 'href').split('/')[2] || '';
+    return {
+      person: attr(card, 'data-person') || (card.textContent || '').trim().slice(0, 24),
+      rank: attr(card, 'data-person-rank'),
+      host: host.replace(/^www\./, ''),
+      total: String(grid ? grid.querySelectorAll('.fp-card').length : '')
+    };
+  }
+
+  function initPeopleTracking() {
+    var grid = document.getElementById('peopleGrid');
+    if (!grid) return;
+
+    var impressionFired = {};   /* person → 已计曝光，重绘不会重复加分母 */
+    var marked = typeof WeakSet === 'function' ? new WeakSet() : null;
+    var timers = typeof WeakMap === 'function' ? new WeakMap() : null;
+    var io = null;
+
+    function fire(card) {
+      if (marked && marked.has(card)) return;
+      var meta = personMeta(card);
+      if (!meta.person || impressionFired[meta.person]) return;
+      impressionFired[meta.person] = 1;
+      if (marked) marked.add(card);
+      track('people_impression', meta);
+    }
+
+    if (typeof IntersectionObserver === 'function') {
+      io = new IntersectionObserver(function (entries) {
+        for (var i = 0; i < entries.length; i++) {
+          var en = entries[i];
+          var t = timers && timers.get(en.target);
+          if (!en.isIntersecting) {
+            if (t) { clearTimeout(t); timers.delete(en.target); }
+            continue;
+          }
+          if (t || (marked && marked.has(en.target))) continue;
+          /* 停留 1 秒才算看见，划过不算 */
+          t = setTimeout(function (el) {
+            return function () {
+              if (timers) timers.delete(el);
+              fire(el);
+            };
+          }(en.target), 1000);
+          if (timers) timers.set(en.target, t);
+        }
+      }, { threshold: 0.5 });
+    }
+
+    function scan() {
+      if (!io) return;
+      var cards = grid.querySelectorAll('.fp-card');
+      for (var i = 0; i < cards.length; i++) io.observe(cards[i]);
+    }
+
+    /* 没有 IntersectionObserver 的老浏览器：退化成一进页面就记曝光，
+       分母会偏大（把没滚到页脚的人也算进去），但不会漏记 */
+    function fallback() {
+      var cards = grid.querySelectorAll('.fp-card');
+      for (var i = 0; i < cards.length; i++) fire(cards[i]);
+    }
+
+    if (typeof MutationObserver === 'function') {
+      new MutationObserver(scan).observe(grid, { childList: true });
+    }
+    if (io) scan(); else fallback();
+  }
+
   function handleClick(e) {
     var target = e.target;
     if (!target || target.nodeType !== 1) target = target.parentNode;
@@ -113,6 +189,18 @@
     if (card) {
       track('project_open', { project: attr(card, 'data-proj') });
       return;
+    }
+
+    /* 页脚推荐的人 → 细分到具体是谁，但仍继续往下走 outbound，
+       让「站外链接总量」这条老曲线不断档（一次点击只算一次 outbound）。 */
+    var person = target.closest('.fp-card');
+    if (person) {
+      var pm = personMeta(person);
+      /* Clarity 没有事件属性，用 session tag 兜住「这段录屏点的是谁」 */
+      try {
+        if (typeof window.clarity === 'function') window.clarity('set', 'people_clicked', pm.person);
+      } catch (err) {}
+      track('people_click', pm);
     }
 
     var el = target.closest('[data-analytics], button, a');
@@ -205,6 +293,7 @@
 
   /* ── 启动 ─────────────────────────────────────────────────────────── */
   document.addEventListener('click', handleClick, true);
+  initPeopleTracking();
   initScrollDepth();
   loadUmami();
   loadCloudflareBeacon();

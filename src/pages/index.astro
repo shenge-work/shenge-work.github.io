@@ -655,7 +655,7 @@ const showPeople = peopleVisible(people);
     </div>
     <div class="fp-grid" id="peopleGrid">
       {peopleList.slice(0, peopleMax).map((p, i) => (
-        <a class="fp-card" href={p.site} target="_blank" rel="noopener noreferrer" aria-label={`${p.name}：${p.reason || '推荐的个人站'}`}>
+        <a class="fp-card" href={p.site} data-person={p.name} data-person-rank={i + 1} target="_blank" rel="noopener noreferrer" aria-label={`${p.name}：${p.reason || '推荐的个人站'}`}>
           <span class={`fp-ava fp-c${i % 3}`} aria-hidden="true">{(p.initial || p.name || '').slice(0, 1).toUpperCase()}</span>
           <span class="fp-body">
             <span class="fp-name">{p.name}<i class="fp-arrow" aria-hidden="true">↗</i></span>
@@ -760,7 +760,7 @@ const showPeople = peopleVisible(people);
 <script is:inline src="js/asset-cdn.js"></script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 <script is:inline>window.CP_AI_REACT = 1; /* M3-B：main.js 第 11 节短路，面板由 React 岛接管 */</script>
-<script is:inline src="js/main.js?v=20261204a"></script>
+<script is:inline src="js/main.js?v=20261205a"></script>
 <script is:inline src="js/phone-reveal.js?v=20261202a"></script>
 <script is:inline src="js/ai-skins.js?v=20261125h"></script>
 <script is:inline src="js/gender-switch.js?v=20261125b"></script>
@@ -774,7 +774,7 @@ const showPeople = peopleVisible(people);
 <!-- 公司档案 5 个脚本（约 271KB）改按需加载：滚到工作经历板块或 hover 徽章时才拉，
      深链 #company= / 点击兜底由 js/company-lazy.js 处理，见该文件注释 -->
 <script is:inline src="js/company-lazy.js?v=20261128a" defer></script>
-<script is:inline src="js/analytics.js?v=20261119b" defer></script>
+<script is:inline src="js/analytics.js?v=20261205a" defer></script>
 <script is:inline src="js/visitor-count.js?v=20261128a" defer></script>
 </body>
 </html>
