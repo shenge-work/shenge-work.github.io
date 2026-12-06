@@ -49,9 +49,14 @@ export function splitRequirements(jd) {
   const out = [];
   const seen = new Set();
   for (const line of lines) {
-    for (const seg of line.split(/[；;]/)) {
+    /* 句号也要切：JD 常写成「熟悉 A。任职要求：本科及以上，3 年经验」一整段，
+       只按分号切会把两句粘成一条，还把后半句挤到 90 字截断里丢掉。 */
+    for (const seg of line.split(/[；;。]/)) {
       let s = seg
         .replace(/^\s*(?:[-•·*—]|\(?\d{1,2}[.、)）]|[（(]\d{1,2}[)）])\s*/, '')
+        /* 「任职要求：…」「加分项：…」的标签只是排版，剥掉标签保留内容；
+           否则切出来的这条会带着标签前缀，命中「本科及以上」时标题很别扭 */
+        .replace(/^(?:任职要求|任职资格|岗位职责|工作职责|工作内容|职位描述|加分项|优先条件)\s*[：:]\s*/, '')
         .replace(/\s+/g, ' ')
         .replace(/[。，,、：:]+$/, '')
         .trim();
@@ -273,7 +278,10 @@ export async function matchJD(jd, env) {
     return {
       req,
       status,
-      evidence: status === 'gap' ? [] : evWithText,
+      /* 证据先无条件保留：模型可能把兜底判成 gap 的行改判 covered，
+         若此刻已按 gap 清空，就会出现「覆盖 / 无匹配证据」的自相矛盾。
+         清空统一交给下面的自洽闸门。 */
+      evidence: evWithText,
       gap: status === 'gap' ? gapOf(req) : '',
       probe: status === 'covered' ? '' : `他在「${req.slice(0, 16)}」上的具体做法？`,
     };
@@ -291,6 +299,24 @@ export async function matchJD(jd, env) {
       if (judged[i] === 'gap') row.evidence = [];
     });
   }
+
+  /* 自洽闸门：状态与证据必须对得上。
+     模型会越过兜底判定改状态，两种组合都出现过：
+       · 兜底 gap（证据已清）→ 模型 covered  ⇒ 界面显示「覆盖 / 无匹配证据」
+       · 兜底 covered → 模型 gap            ⇒ 已由上面清空，正常
+     所以最后统一过一遍：gap 一律无证据；非 gap 但没证据的一律降为 gap
+     （没有证据就不能声称覆盖，宁可照实列缺口）。 */
+  rows.forEach((row) => {
+    if (row.status !== 'gap' && !row.evidence.length) row.status = 'gap';
+    if (row.status === 'gap') {
+      row.evidence = [];
+      row.gap = gapOf(row.req);
+      row.probe = `他能胜任「${row.req.slice(0, 18)}」这块吗？`;
+    } else {
+      row.gap = '';
+      row.probe = row.status === 'covered' ? '' : `他在「${row.req.slice(0, 16)}」上的具体做法？`;
+    }
+  });
 
   const stats = { covered: 0, partial: 0, gap: 0 };
   for (const r of rows) stats[r.status] += 1;

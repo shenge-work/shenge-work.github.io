@@ -107,6 +107,17 @@ test('splitRequirements：标题行不进需求点', async () => {
   assert.ok(reqs.length >= 2);
 });
 
+test('splitRequirements：按句号切分并剥掉「任职要求：」标签', async () => {
+  const { splitRequirements } = await import('../functions/api/jd.js');
+  // 真实线上踩到的写法：整段一句话，句号分隔，中间夹「任职要求：」
+  const jd = '熟悉 Cloudflare Workers 或 Serverless 架构。任职要求：本科及以上，3 年以上后端经验，有 LLM 应用落地经验优先。';
+  const reqs = splitRequirements(jd);
+  assert.equal(reqs.length, 2, '句号两侧应是两条要求，实际：' + JSON.stringify(reqs));
+  assert.equal(reqs[0], '熟悉 Cloudflare Workers 或 Serverless 架构');
+  assert.ok(!/^任职要求/.test(reqs[1]), '标签要被剥掉，实际：' + reqs[1]);
+  assert.ok(reqs[1].startsWith('本科及以上'), '标签后内容要保留，实际：' + reqs[1]);
+});
+
 test('parseJudge：从代码块/夹带文字里抠出 JSON 判定，非法项丢弃', async () => {
   const { parseJudge } = await import('../functions/api/jd.js');
   const text = '判定如下：\n```json\n[{"i":0,"status":"covered"},{"i":1,"status":"gap"},{"i":9,"status":"covered"},{"i":2,"status":"maybe"}]\n```';

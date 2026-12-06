@@ -259,14 +259,16 @@ export async function retrieve(query, env, top = 5, opts = {}) {
     reranked,
     tokens,
     semantic: !!(sem && sem.length),
-    reranked,
     rerankError,
   };
 }
 
 export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
-  const q = (url.searchParams.get('q') || '').trim();
+  /* 查询串要限长：中文按 bigram 切，1500 字会展开成近 1500 个 OR 词喂给 FTS5，
+     单次请求就要 2 秒；问答的真实提问不会有这么长，截断比报错友好。 */
+  const MAX_Q = 200;
+  const q = (url.searchParams.get('q') || '').trim().slice(0, MAX_Q);
   const top = Math.min(Math.max(Number(url.searchParams.get('top') || 5), 1), 10);
   if (!q) return new Response(JSON.stringify({ ok: false, error: 'missing q' }), { status: 400, headers: JSON_HEADERS });
   /* 精排默认关：实测金标题上 0 收益、每次多 ~0.5s；需要时用 rerank=1 显式打开 */
