@@ -446,9 +446,17 @@ model-viewer.ai-mv {
   to { transform: translateY(-9px) scaleY(1.02); }
 }
 
-/* 3D 立绘皮肤：无骨骼模型，用整体轻浮模仿呼吸 */
-model-viewer.ai-mv-bob { animation: skMvBob 3.6s ease-in-out infinite; }
+/* 3D 立绘皮肤：无骨骼模型，用整体轻浮模仿呼吸。
+   --mv-scale / --mv-shift 由 js/ai-skins.js 按皮肤注入：
+   男模型下移留挥手头部余量；女模型缩放至与男模型渲染等高（等比例）。
+   原点取画布高约 51%（脚部），缩放时脚不跑位；关键帧与基础 transform 都
+   消费这两个变量，is-think-anim 关掉动画后基础 transform 仍然生效 */
+model-viewer.ai-mv-bob {
+  animation: skMvBob 3.6s ease-in-out infinite;
+  transform: translateY(var(--mv-shift, 0px)) scale(var(--mv-scale, 1));
+  transform-origin: 50% 51%;
+}
 @keyframes skMvBob {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-4px); }
+  0%, 100% { transform: translateY(var(--mv-shift, 0px)) scale(var(--mv-scale, 1)); }
+  50% { transform: translateY(calc(var(--mv-shift, 0px) - 4px)) scale(var(--mv-scale, 1)); }
 }

@@ -235,6 +235,12 @@
         /* 显式视线中心：model-viewer 默认按根节点(脚底)取景，人形会顶掉头；对准人体中心 */
         mv.setAttribute('camera-target', (narrow && cfg.targetNarrow) || cfg.target || '0m 0.6m 0m');
         if (cfg.fov) mv.setAttribute('field-of-view', cfg.fov);
+        /* 等比例/头部余量：model-viewer 的 orbit%/target/fov 会被包围球归一化，
+           改用 CSS 变量对画布做整体缩放与平移（css/ai-skins.css 的 skMvBob 消费） */
+        var mvScale = narrow ? (cfg.scaleNarrow != null ? cfg.scaleNarrow : (cfg.scale || 1)) : (cfg.scale || 1);
+        var mvShift = narrow ? (cfg.shiftNarrow != null ? cfg.shiftNarrow : (cfg.shift || 0)) : (cfg.shift || 0);
+        mv.style.setProperty('--mv-scale', String(mvScale));
+        mv.style.setProperty('--mv-shift', mvShift + 'px');
         /* 接触阴影：原本 shadow-intensity=0，人物完全悬空、和浅色页面对不上焦 */
         mv.setAttribute('shadow-intensity', '0.55');
         mv.setAttribute('shadow-softness', '1');
@@ -637,7 +643,10 @@
       note: '混元 3D 直接导出 5 万面模型（自带完整 UV 与贴图），OBJ 上传 Mixamo 自动绑骨（41 根骨骼）一次成功，无需体素水密化与权重回灌：呼吸待机 Idle、双臂举高挥手 Wave、盘腿坐 Sit 三段真实骨骼动画，Draco + WebP 压缩后仅 0.85MB。首访落地先挥手，待机 10 秒盘腿坐；点击会再挥一次手。',
       create: create3D({
         file: 'MaleRigged.glb?v=20261120H', name: '个人形象 3D',
+        /* Wave 挥手时手顶到画布上沿被裁切（实测 clipTop），用 CSS --mv-shift 整体下移留头部余量；
+           orbit%/target/fov 在这两个 GLB 上被 model-viewer 按包围球归一化，调了几乎不动 */
         orbit: '0deg 77deg 82%', target: '0m 0.75m 0m', orbitNarrow: '0deg 78deg 88%', targetNarrow: '0m 0.75m 0m',
+        scale: 1, shift: 14, shiftNarrow: 10,
         rotate: null, bob: true,
         clips: { idle: 'Idle', thinking: 'Think', answer: 'Idle', greet: 'Wave', click: 'Wave' },
         seq: { intro: 'Wave', sit: 'Sit', sitAfter: 10000 },
@@ -646,14 +655,18 @@
     },
     {
       id: 'female3d', key: '2', group: '3D 真模型 · 本地 GLB', name: '温柔形象 3D',
-      meta: '混元 3D + Mixamo 骨骼 · 5 万面 / 0.82MB · 斯文问候 / 优雅翘腿坐',
-      note: '温柔斯文版：混元 3D 女性模型上传 Mixamo 自动绑骨，三段真实骨骼动画——Standing Greeting 斯文问候、Idle 呼吸待机、Sitting 优雅翘腿坐姿（双手交叠放膝）。Draco + WebP 压缩后 0.82MB。首访落地先问候，待机 10 秒翘腿端坐；点击会再问候一次。',
+      meta: '混元 3D + Mixamo 骨骼 · 5 万面 / 0.82MB · 斯文问候 / 托腮思考',
+      note: '温柔斯文版：混元 3D 女性模型上传 Mixamo 自动绑骨，四段真实骨骼动画——Standing Greeting 斯文问候、Idle 呼吸待机、Think 手托下巴思考、Sitting 翘腿坐姿。Draco + WebP 压缩后 0.82MB。首访落地先问候，提问时起身托腮思考；点击会再问候一次。镜头与男模型按实测像素等高对齐（女模型本体约高 13%，orbit 相应拉远），Idle 头顶曾贴画布上沿，target 同步下移让位。坐姿是“坐椅子”姿势，舞台没有椅子会悬空穿帮，故不自动落座、保持站姿。',
       create: create3D({
         file: 'FemaleRigged.glb?v=20261121U', name: '温柔形象 3D',
+        /* 与男模型等比例：实测女模型渲染高 +5%(桌面)/+10%(窄屏)，用 CSS --mv-scale 缩到与男模型等高；
+           orbit%/target 被 model-viewer 归一化无效；scale 以 51% 高度（脚部）为原点，脚不跑位 */
         orbit: '0deg 78deg 88%', target: '0m 0.92m 0m', orbitNarrow: '0deg 79deg 108%', targetNarrow: '0m 0.92m 0m',
+        scale: 0.96, shift: 6, scaleNarrow: 0.9, shiftNarrow: 4,
         rotate: null, bob: true,
         clips: { idle: 'Idle', thinking: 'Think', answer: 'Idle', greet: 'Greeting', click: 'Greeting' },
-        seq: { intro: 'Greeting', sit: 'Sit', sitAfter: 10000 },
+        /* 翘腿坐姿悬空（无椅子），女模型不自动落座，保持站姿待机 */
+        seq: { intro: 'Greeting' },
         hold: 2600
       })
     }
