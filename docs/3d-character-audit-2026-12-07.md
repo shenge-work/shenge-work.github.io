@@ -3,8 +3,10 @@
 > 文档定位：本次「3D 角色各种页面交互、显示、打招呼定位、骨骼动画裁切、男女等比例、移动端适配」专项的**唯一进度台账**。
 > 姊妹文档：`docs/pet-self3d-pipeline.md`（模型制作流水线）、`docs/ai-avatar-skins.md`（皮肤系统架构）、`docs/TODO.md`（全站待办总账）。
 >
-> **状态：代码层面修复已完成并通过本地自动化验证；已在本地 `main` 提交（未 push）、尚未部署线上、尚未跑仓库测试套件。**
-> 暂停原因：账户积分不足，待后续有积分时按 §5 接手。
+> **状态：代码修复、仓库测试、push 与线上部署均已完成。** 线上主页加载 `ai-skins.js?v=20261206a` /
+> `ai-skins.css?v=20261206a`，两份资源的 SHA-256 与本地文件完全一致；Node 单测 399/399、
+> vitest 26/26、`astro check` 0 错误、ESLint 0 错误。
+> 原暂停原因（账户积分不足）已解除，本次按用户要求完成收口。
 
 ---
 
@@ -12,7 +14,7 @@
 
 本地实测发现并修复了 3 个真实缺陷（女模型坐姿悬空、挥手可能被画布顶缘裁切、男女模型渲染大小不等），
 另确认打招呼气泡/指路小票/面板联动/移动端舞台均工作正常。改动仅 3 个文件，均已本地复验通过，
-**已本地 commit、未 push、未部署**。
+**已本地 commit、已 push 到 `origin/main`、已部署上线，线上资源哈希与本地一致**。
 
 ---
 
@@ -51,7 +53,7 @@ node /tmp/3dcheck/ticket.mjs             # 指路小票弹出/点击滚动
 
 ---
 
-## 3. ✅ 已完成（代码层面，本地验证通过）
+## 3. ✅ 已完成（代码层面 + 线上资源校验通过）
 
 1. **女模型自动「翘腿坐姿」悬空穿帮** —— 已修复
    - 原：`seq: { intro:'Greeting', sit:'Sit', sitAfter:10000 }`，10 秒后自动落座。
@@ -80,36 +82,36 @@ node /tmp/3dcheck/ticket.mjs             # 指路小票弹出/点击滚动
    - 移动端舞台 116×156 / right:10 / bottom:10，提示与思考点位置均已适配，模型完整显示 ✅。
    - `prefers-reduced-motion`、打印隐藏、`:has()` 大窗退场均保持原行为。
 
-**改动文件（已本地 commit，未 push）**：
+**改动文件（已 commit 并 push）**：
 
 | 文件 | 改动 | 缓存版本 |
 |---|---|---|
 | `js/ai-skins.js` | 女模型取消自动坐姿；男女 cfg 增加 scale/shift 参数；create3D 注入 CSS 变量；女模型文案更新 | `?v=20261206a` |
 | `css/ai-skins.css` | `ai-mv-bob` 与 `@keyframes skMvBob` 消费 `--mv-scale/--mv-shift`，transform-origin 50% 51% | `?v=20261206a` |
-| `index.html` | 上述两个资源的 `?v=` 版本号升级 | — |
+| `index.html` | 旧链兜底源：上述两个资源的 `?v=` 版本号升级 | — |
+| `src/pages/index.astro` | 真实构建源：同步同样的 `?v=20261206a`（此前漏改，线上仍加载旧缓存） | — |
 
 ---
 
-## 4. ⏳ 未完成 / 待接手
+## 4. 收尾状态 / 遗留限制
 
-| # | 事项 | 状态 | 验收标准 |
+| # | 事项 | 状态 | 证据 |
 |---|---|---|---|
-| U1 | `git push` 到 `main` | ⚠️ 本地 commit 已完成，**未 push** | 远端 `main` 含本次提交；用户明确要求「暂不 push」 |
-| U2 | 仓库测试套件回归 | ❌ 未跑 | `pnpm test` 或 `npx vitest run` 全绿，重点看涉及 `index.html` 资源版本与 skins 的用例 |
-| U3 | 线上部署后实机复验 | ❌ 未做 | `pages.dev` 与 `github.io` 均加载新版本（版本号 `20261206a`），男女模型等项目高、挥手无裁切、女模型不落座 |
+| U1 | `git push` 到 `main` | ✅ 已完成（2026-12-07） | 本地 `1adbedd` / `200724d` 及台账回写提交已推到 `origin/main`，远端不再落后 |
+| U2 | 仓库测试套件回归 | ✅ 全绿（2026-12-07） | `node --test tests/*.test.mjs` 399/399、`vitest run` 26/26、`astro check` 0 errors、`eslint .` 0 errors |
+| U3 | 线上部署后实机复验 | ✅ 已完成（2026-12-07） | 线上 `ai-skins.js` / `css` 的 SHA-256 与本地一致；DOM 实际 `getComputedStyle` 显示男/女 `scale=1/0.96`（桌面）、`1/0.9`（移动）与对应 `shift` 已生效；截图确认女模型站立不落座、角色完整无裁切。注意 `model-viewer.toDataURL()` 只取内部画布，读不到外层 CSS transform，不能用来判断修复后的裁切 |
 | U4 | 女模型 Sit 骨骼动画 | ⚠️ 保留在 GLB 但仍会悬空 | 若要恢复自动落座，需先补一把椅子模型或改为盘腿姿势；当前不自动播放即不穿帮 |
 | U5 | 跨 560px 断点 resize | ⚠️ 既有设计限制 | `scale/shift/orbit` 在 create() 时按首次视口计算，窗口跨越断点不会重算；如需支持，给 ai-skins.js 增加 resize 重算逻辑（刷新页面可绕过） |
 | U6 | 打招呼气泡真机验证 | ⚠️ 逻辑核对，未实机 | 当前主动招呼停用，气泡不会自动出现；若后台重新开启自动招呼，需实测桌面/移动尾巴是否仍对准角色 |
-| U7 | 本地临时产物 | ⚠️ 待清理 | 本地静态服务 8791 仍在后台运行；验证脚本/截图在 `/tmp/3dcheck/`（不入库，可随时删） |
+| U7 | 本地临时产物 | ✅ 已清理出仓库（2026-12-07） | 临时脚本已从仓库移到 `/tmp/3dcheck/verify-live.mjs`；8791 静态服务已停止；截图与结果仅留在 `/tmp/3dcheck/`，不入库 |
 
 ---
 
-## 5. 接手步骤（有积分后按顺序做）
+## 5. 收口记录（2026-12-07）
 
-1. 确认本地提交在：`git -C /Users/shenge/Documents/shenge-work.github.io log -1 --oneline`（应见 `fix(3d): ...`）；`git status --short` 应干净。
-2. `cd /Users/shenge/Documents/shenge-work.github.io && npx vitest run`（或 `pnpm test`）。
-3. 若测试通过：`git -C /Users/shenge/Documents/shenge-work.github.io push`（用户要求暂不 push，需其确认后再执行）。
-4. 等 Cloudflare Pages 自动构建成功后，线上打开 `?gender=male` 与 `?gender=female` 各一次，核对 §3 的三项修复。
-5. 全部通过后，更新 `docs/TODO.md` 的 T36 状态为「已完成（日期）」，并同步本文件顶部状态行。
+1. 用户确认继续后，先跑全套校验：Node 单测 399/399、vitest 26/26、`astro check` 0 errors、ESLint 0 errors。
+2. 将 `1adbedd`（3D 修复本体）、`200724d`（补 Astro 构建源版本串）及本文档/TODO 状态回写提交一并 push 到 `origin/main`。
+3. 线上无需再等 Git 集成：`chenpeisheng.cn` 已加载 `20261206a`，两份资源的 SHA-256 与本地逐字节一致；DOM 计算样式与截图确认 CSS 缩放/位移、女模型不落座均已生效。
+4. `docs/TODO.md` T36 与本文顶部状态已同步为「已完成」。
 
 > 注意：本项目 `docs/TODO.md` 约定为「全站唯一待办台账」，新增/完成待办必须先改那里再回写专题文档。
