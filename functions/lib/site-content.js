@@ -85,6 +85,43 @@ export async function listContent(env) {
 
 /* ── 写 ───────────────────────────────────────────────────────── */
 
+/* 仓库副本里的脱敏占位号（scripts/redact-public-data.mjs 产出）。
+   把这些值保存进 D1，公开页就会把占位号当真实号码掩码出去，
+   线上表现为「138 **** 0000」。 */
+const PHONE_PLACEHOLDERS = [
+  '+86 138 0000 0000',
+  '+8613800000000',
+  '138 0000 0000',
+  '13800000000',
+];
+
+/* 检查 site-data 里的电话字段是否仍是占位号；命中则返回该占位串，
+   否则返回空串。只拦「占位号」这一种明显错误，不校验号码真实性。 */
+export function placeholderPhoneIn(key, text) {
+  if (key !== 'site-data' || typeof text !== 'string') return '';
+  let data;
+  try { data = JSON.parse(text); } catch (e) { return ''; }
+  const fields = [];
+  const cards = (data && data.contact && data.contact.cards) || [];
+  for (const c of cards) {
+    if (!c) continue;
+    fields.push(c.value, c.href);
+  }
+  const lines = (data && data.resume && data.resume.basics && data.resume.basics.lines) || [];
+  for (const row of lines) {
+    for (const it of (Array.isArray(row) ? row : [row])) {
+      if (it) fields.push(it.value, it.href);
+    }
+  }
+  for (const f of fields) {
+    const s = String(f == null ? '' : f).trim();
+    if (PHONE_PLACEHOLDERS.includes(s) || PHONE_PLACEHOLDERS.includes(s.replace(/^tel:/i, ''))) {
+      return s;
+    }
+  }
+  return '';
+}
+
 /* 校验 payload：合法 JSON + 体积上限。返回 error 或 null。 */
 export function validatePayload(text) {
   if (typeof text !== 'string' || !text.trim()) return 'empty_payload';

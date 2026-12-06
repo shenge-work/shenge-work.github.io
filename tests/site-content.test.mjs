@@ -209,6 +209,36 @@ test('后台拒绝未知 key 与不合法 JSON', async () => {
   }
 });
 
+/* 仓库副本是脱敏的，整份贴回后台会把占位号写进 D1，
+   公开页就会把占位号当真实号码掩码出去（线上表现为 138 **** 0000）。 */
+test('后台拒绝把占位手机号写进 site-data，真号可以保存', async () => {
+  const env = envOf();
+  const { cookie } = await adminEnv(env);
+  const headers = { Cookie: cookie, 'X-Admin-Request': '1' };
+  const post = (text) => adminPost({
+    request: req('/api/admin/site-content', {
+      method: 'POST', headers,
+      body: JSON.stringify({ key: 'site-data', text }),
+    }), env,
+  });
+
+  const placeholder = JSON.stringify({
+    contact: { cards: [{ label: 'TEL', value: '+86 138 0000 0000', href: 'tel:+8613800000000' }] },
+    resume: { basics: { lines: [[{ icon: ['phone'], value: '138 0000 0000' }]] } },
+  });
+  const bad = await post(placeholder);
+  assert.equal(bad.status, 400);
+  assert.equal((await bad.json()).error, 'placeholder_phone');
+  assert.equal(await readContent(env, 'site-data'), null, '拦下的内容不能落库');
+
+  const real = JSON.stringify({
+    contact: { cards: [{ label: 'TEL', value: '+86 180 2283 4605', href: 'tel:+8618022834605' }] },
+  });
+  const ok = await post(real);
+  assert.equal(ok.status, 200);
+  assert.ok((await readContent(env, 'site-data')).payload.includes('180 2283 4605'));
+});
+
 /* ── 公开 /data/* 路由 ───────────────────────────────────────── */
 
 test('公开路由返回云端快照，标记 X-Content-Source', async () => {

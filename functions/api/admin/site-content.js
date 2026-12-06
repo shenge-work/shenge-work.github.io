@@ -10,6 +10,7 @@
 import { assertCsrf, fail, json, requireAdmin } from '../../lib/admin-auth.js';
 import {
   KEY_LIST, isKey, readContent, listContent, writeContent, writeMany, deleteContent, validatePayload,
+  placeholderPhoneIn,
 } from '../../lib/site-content.js';
 import { syncKb } from '../../lib/kb-sync.js';
 
@@ -86,6 +87,15 @@ export async function onRequestPost(context) {
     return fail(err, messages[err] || '内容不合法');
   }
 
+  /* 拦住「把仓库脱敏副本整份贴回来」这个历史事故：
+     占位号进 D1 后，公开页会像真号一样掩码成 138 **** 0000。 */
+  const placeholder = placeholderPhoneIn(key, body.text);
+  if (placeholder) {
+    return fail('placeholder_phone',
+      '站点数据里的电话还是占位号（' + placeholder + '）。保存会让线上手机号显示错误，'
+      + '请填真实号码；想回到默认，请用「删除」让公开端回退到静态副本。');
+  }
+
   try {
     await writeContent(env, key, body.text, 'admin');
   } catch (e) {
@@ -101,6 +111,8 @@ function validateBatch(batch) {
     if (!e || !isKey(e.key)) return { error: 'bad_key', message: '批量里有未知的数据项' };
     const err = validatePayload(e.text);
     if (err) return { error: err, message: '批量里有内容不合法：' + e.key };
+    const ph = placeholderPhoneIn(e.key, e.text);
+    if (ph) return { error: 'placeholder_phone', message: '批量里 ' + e.key + ' 的电话还是占位号（' + ph + '），请填真实号码' };
   }
   return null;
 }
