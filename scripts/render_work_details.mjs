@@ -22,6 +22,10 @@ const TEMPLATE_FILE = resolve(ROOT, 'templates/work-detail.template.html');
 const OUT_DIR = resolve(ROOT, 'work');
 const SITE_ORIGIN = 'https://chenpeisheng.cn';
 
+/* 分享卡（与首页 / 简历同一张）：OG 与 twitter 卡片必须有图，
+   否则 twitter:card=summary_large_image 会渲染成空图卡。?v= 是缓存键。 */
+const OG_IMAGE = SITE_ORIGIN + '/images/%E9%99%88%E5%9F%B9%E8%83%9C-%E4%BD%9C%E5%93%81%E9%9B%86-%E5%88%86%E4%BA%AB%E5%8D%A1-%E6%96%B9%E5%BD%A2.png?v=20261123d';
+
 const BANNER = [
   '<!-- 由 scripts/render_work_details.mjs 生成，请勿手改 -->',
   '<!-- 真相源：data/work-details.json + data/site-data.json(works)；模板：templates/work-detail.template.html -->',
@@ -315,6 +319,7 @@ function renderOne(id, w, site) {
     .replace(/\{\{WORK_SEO_DESC\}\}/g, () => esc(seo.description || w.tagline))
     .replace(/\{\{WORK_OG_DESC\}\}/g, () => esc(seo.ogDescription || seo.description || w.tagline))
     .replace(/\{\{WORK_CANONICAL\}\}/g, () => esc(canonical))
+    .replace(/\{\{WORK_OG_IMAGE\}\}/g, () => esc(OG_IMAGE))
     .replace(/\{\{WORK_JSONLD\}\}/g, () => jsonld(w, site, canonical))
     .replace(/\{\{WORK_NO\}\}/g, () => esc(site.no))
     .replace(/\{\{WORK_TITLE_EN\}\}/g, () => esc(site.titleEn))
