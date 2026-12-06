@@ -33,6 +33,16 @@ const esc = (s) => String(s == null ? '' : s)
 
 const raw = (s) => String(s == null ? '' : s);
 
+/* 案例页输出到 work/<id>.html，位于站点 /work/ 下一层。
+   数据里的站内链接按「站点根相对」语义书写（如 resume.html），
+   直接输出会被浏览器解析成 /work/resume.html → 404。
+   这里统一补 ../；已是绝对地址 / 根相对 / 锚点 / 相对前缀的原样保留。 */
+const workHref = (p) => {
+  const s = String(p == null ? '' : p).trim();
+  if (!s || /^(?:[a-z][a-z0-9+.-]*:|\/|#|\.{1,2}\/)/i.test(s)) return s;
+  return '../' + s;
+};
+
 function section(no, id, title, en, inner, lead) {
   return '  <section class="sec" id="' + id + '">' +
     '<div class="sec-head"><span class="sec-no">' + esc(no) + '</span>' +
@@ -54,7 +64,7 @@ function overviewBlock(w, site) {
   const actions = [
     links.live ? '<a class="btn btn-solid" href="' + esc(links.live) + '" target="_blank" rel="noopener noreferrer">' + esc(w.liveLabel || '在线访问') + ' ↗</a>' : '',
     links.repo ? '<a class="btn" href="' + esc(links.repo) + '" target="_blank" rel="noopener noreferrer">GitHub 源码 ↗</a>' : '',
-    links.resume ? '<a class="btn" href="' + esc(links.resume) + '">网页简历 ↗</a>' : '',
+    links.resume ? '<a class="btn" href="' + esc(workHref(links.resume)) + '">网页简历 ↗</a>' : '',
   ].join('');
 
   const s = w.summary || {};
@@ -212,7 +222,7 @@ function outcomesBlock(w) {
     '<div class="metric"><p class="metric-num">' + esc(m.value) + '<small>' + esc(m.unit) + '</small></p>' +
     '<p class="metric-label">' + esc(m.label) + '</p></div>').join('');
   const ev = (o.evidence || []).map((e) =>
-    '<a href="' + esc(e.href) + '"' + (/^https?:/.test(e.href) ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + esc(e.label) + ' ↗</a>').join('');
+    '<a href="' + esc(workHref(e.href)) + '"' + (/^https?:/.test(e.href) ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + esc(e.label) + ' ↗</a>').join('');
   return section('08', 'outcomes', '成果', 'OUTCOMES',
     '<div class="metrics">' + metrics + '</div>' +
     '<div class="evidence">' + ev + '</div>',
@@ -251,7 +261,7 @@ function retroBlock(w) {
   const cta = '<div class="cta" style="margin-top:22px">' +
     '<p>想聊实现细节，或者看别的案例？简历与源码都在外面。</p>' +
     '<div class="hero-actions" style="margin:0">' +
-      (links.resume ? '<a class="btn" href="' + esc(links.resume) + '">看网页简历</a>' : '') +
+      (links.resume ? '<a class="btn" href="' + esc(workHref(links.resume)) + '">看网页简历</a>' : '') +
       (links.repo ? '<a class="btn btn-solid" href="' + esc(links.repo) + '" target="_blank" rel="noopener noreferrer">读源码 ↗</a>' : '') +
     '</div></div>';
 
