@@ -172,6 +172,9 @@ const ContactSchema = z.object({
     href: z.string().optional(),
     plain: z.boolean().optional(),
     span: z.boolean().optional(),
+    /* 运行时由 functions/lib/phone-privacy.js 的 maskSiteDataPayload 注入：
+       电话卡被换成掩码后打上该标记，前端据此渲染「揭示」按钮 */
+    phoneMasked: z.boolean().optional(),
   })).optional(),
   cta: z.object({
     title: z.string().optional(),

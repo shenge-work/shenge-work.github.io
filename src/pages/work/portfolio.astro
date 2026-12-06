@@ -10,7 +10,14 @@ import workDetails from '@data/work-details.json';
 
 // ── 数据装配（真相源 import，不复制不改写）──
 // fork 兼容：没有作品数据时渲染空状态页，不 throw 阻断全站构建。
-const detail = (workDetails as { works?: Record<string, unknown> }).works?.portfolio;
+interface WorkDetail {
+  tagline?: string;
+  role?: string;
+  period?: string;
+  status?: string;
+  heroMetrics?: Array<{ value: string; unit: string; label: string; note: string }>;
+}
+const detail = (workDetails as { works?: Record<string, WorkDetail> }).works?.portfolio;
 import siteData from '@data/site-data.json';
 const meta = (Array.isArray(siteData.works) ? siteData.works : [])
   .find((w: { detailId?: string }) => w && w.detailId === 'portfolio');
@@ -20,7 +27,7 @@ const canonical = Astro.site ? new URL('work/portfolio.html', Astro.site).href :
 ---
 <SiteShell
   title={hasCase ? `${meta!.title} · 作品案例 | 陈培胜` : '作品案例 · 暂无内容'}
-  description={hasCase ? detail!.tagline : '该作品集尚未配置案例内容'}
+  description={hasCase ? (detail!.tagline || '') : '该作品集尚未配置案例内容'}
   canonical={canonical}
 >
   {hasCase ? (
@@ -28,11 +35,11 @@ const canonical = Astro.site ? new URL('work/portfolio.html', Astro.site).href :
       client:load
       meta={{ title: meta!.title, titleEn: meta!.titleEn, no: meta!.no }}
       detail={{
-        tagline: detail!.tagline,
-        role: detail!.role,
-        period: detail!.period,
-        status: detail!.status,
-        heroMetrics: detail!.heroMetrics,
+        tagline: detail!.tagline ?? '',
+        role: detail!.role ?? '',
+        period: detail!.period ?? '',
+        status: detail!.status ?? '',
+        heroMetrics: detail!.heroMetrics ?? [],
       }}
       buildInfo={{
         dataPath: 'data/work-details.json + data/site-data.json',
