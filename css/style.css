@@ -301,10 +301,15 @@ body.bar-tight .nav.open {
   padding: 10px 24px 20px;
   gap: 2px;
   z-index: 99;
+  /* 10 项导航在小屏手机上比视口还高：不限高、不可滚 = 最后几项永远点不到 */
+  max-height: calc(100vh - 72px);
+  max-height: calc(100dvh - 72px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 body.bar-tight .nav.open a { font-size: 17px; padding: 12px 10px; border-bottom: 2px solid rgba(20,19,17,.12); }
 @media (max-width: 680px) {
-  body.bar-tight .nav.open { top: 60px; padding: 10px 18px 18px; }
+  body.bar-tight .nav.open { top: 60px; padding: 10px 18px 18px; max-height: calc(100vh - 60px); max-height: calc(100dvh - 60px); }
 }
 .topbar-right { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
 /* ── 分享按钮（生成首页长图 + 右下角二维码） ── */
@@ -1959,6 +1964,11 @@ a.cap-ref:hover, a.cap-ref:focus-visible {
     padding: 10px 24px 20px;
     gap: 2px;
     z-index: 99;
+    /* 同 body.bar-tight：小屏必须限高可滚，否则末项溢出屏幕 */
+    max-height: calc(100vh - 72px);
+    max-height: calc(100dvh - 72px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
   .nav.open a { font-size: 17px; padding: 12px 10px; border-bottom: 2px solid rgba(20,19,17,.12); }
   .brand-sub { display: none; }
@@ -1991,7 +2001,7 @@ a.cap-ref:hover, a.cap-ref:focus-visible {
   .section-no { font-size: 12px; padding: 5px 8px; }
   .section-coord { font-size: 10.5px; }
   .topbar-inner { padding: 0 16px; height: 60px; }
-  .nav.open { top: 60px; padding: 10px 18px 18px; }
+  .nav.open { top: 60px; padding: 10px 18px 18px; max-height: calc(100vh - 60px); max-height: calc(100dvh - 60px); }
   .status-pill { display: none; }
   .topbar-right { gap: 10px; }
   .share-btn { padding: 7px 10px; font-size: 12px; letter-spacing: 0; gap: 4px; }
