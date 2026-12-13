@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>专业技能档案 · 陈培胜求职作品集</title>
+<meta name="description" content="陈培胜的完整技能档案：Agent 框架、Agent 工程化、AI 驱动编程、数据与中间件、开发语言，五组技能与掌握层级一次看全，与主页专业技能板块同一份数据源。">
+<meta name="theme-color" content="#F3EEE2">
+<link rel="canonical" href="https://chenpeisheng.cn/skills.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="陈培胜 · AI Agent 工程师 · 求职作品集">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="专业技能档案 · 陈培胜求职作品集">
+<meta property="og:description" content="五组技能与掌握层级一次看全：Agent 框架 / Agent 工程化 / AI 驱动编程 / 数据与中间件 / 开发语言。">
+<meta property="og:url" content="https://chenpeisheng.cn/skills.html">
+<meta property="og:image" content="https://chenpeisheng.cn/images/%E9%99%88%E5%9F%B9%E8%83%9C-%E4%BD%9C%E5%93%81%E9%9B%86-%E5%88%86%E4%BA%AB%E5%8D%A1-%E6%96%B9%E5%BD%A2.png?v=20261123d">
+<meta property="og:image:width" content="2160">
+<meta property="og:image:height" content="2160">
+<meta property="og:image:alt" content="陈培胜 · AI Agent 工程师 · 求职作品集 2026 分享卡">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="专业技能档案 · 陈培胜求职作品集">
+<meta name="twitter:description" content="五组技能与掌握层级一次看全，与主页专业技能板块同一份数据源。">
+<meta name="twitter:image" content="https://chenpeisheng.cn/images/%E9%99%88%E5%9F%B9%E8%83%9C-%E4%BD%9C%E5%93%81%E9%9B%86-%E5%88%86%E4%BA%AB%E5%8D%A1-%E6%96%B9%E5%BD%A2.png?v=20261123d">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-64.png">
+<link rel="apple-touch-icon" href="favicon.png">
+<link rel="preload" href="/fonts/noto-sans-sc-subset.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/noto-sans-sc.css" />
+<link rel="stylesheet" href="css/fonts.css?v=20261111a">
+<!-- 整站变量与组件（本页壳层与 topbar/section 样式复用 style.css） -->
+<link rel="stylesheet" href="css/style.css?v={{STYLE_VER}}">
+<style>
+/* ── 本页专属样式（随模板一起生成，不走独立 css 文件） ─────────────
+   风格：新粗野主义卡片 + 橙 / 蓝高亮块（与简历技能行的强调体系同源） ── */
+/* 顶栏：与 projects.html / jd.html 同一套深色档案头（来源 css/projects-archive.css，
+   本页不链那份文件，样式自带避免依赖别的页面专属 css） */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  background: var(--ink);
+  color: var(--paper);
+  border-bottom: var(--border);
+}
+.topbar-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.tb-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.tb-left a {
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  letter-spacing: .05em;
+  white-space: nowrap;
+}
+.tb-left a:hover { color: var(--orange); }
+.tb-brand {
+  font-weight: 900;
+  font-size: 12px;
+  letter-spacing: .14em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tb-right a {
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  opacity: .8;
+  white-space: nowrap;
+}
+.tb-right a:hover { opacity: 1; color: var(--orange); }
+/* 页脚：与 projects.html 的 archive-foot 同款 */
+.archive-foot {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px 36px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-soft);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: space-between;
+}
+.archive-foot a { color: var(--ink); text-decoration: underline; }
+
+.sk-page { max-width: var(--wrap); margin: 0 auto; padding: 0 24px 80px; }
+/* 独立页不需要首页那种 96px 板块呼吸：收回 .section 的上下内边距（与档案库页同思路） */
+.sk-page .section { padding: 40px 0 0; }
+.sk-lead {
+  font-size: 15px; line-height: 1.9; color: var(--ink-soft);
+  max-width: 760px; margin: 18px 0 34px;
+}
+.sk-lead b { color: var(--ink); }
+#sktop { scroll-margin-top: 96px; }
+.sk-cat {
+  position: relative;
+  background: var(--card);
+  border: var(--border);
+  box-shadow: var(--shadow-sm);
+  padding: 26px 28px 24px;
+  margin-bottom: 30px;
+  scroll-margin-top: 96px; /* 锚点跳转避开吸顶导航 */
+  transition: box-shadow .25s ease, transform .25s ease;
+}
+/* 主页能力卡点进来时（#skill-01…）目标卡片亮橙色投影 —— 彩蛋式定位反馈 */
+.sk-cat:target { box-shadow: 8px 8px 0 var(--orange); transform: translate(-2px, -2px); }
+.sk-cat-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.sk-cat-no {
+  font-family: var(--font-tech);
+  font-size: 13px; letter-spacing: .06em;
+  background: var(--ink); color: var(--paper);
+  padding: 2px 8px; flex: none;
+}
+.sk-cat:first-of-type .sk-cat-no { background: var(--orange); }
+.sk-cat-name { font-size: 19px; font-weight: 900; line-height: 1.4; }
+.sk-cat-top {
+  margin-left: auto; flex: none;
+  font-family: var(--font-tech); font-size: 12px;
+  border: 2px solid var(--ink); padding: 2px 8px;
+  opacity: .55; transition: opacity .2s;
+}
+.sk-cat-top:hover, .sk-cat-top:focus-visible { opacity: 1; background: var(--ink); color: var(--paper); }
+/* 技能主行：em = 描边高亮块（橙 / 蓝交替，.em-b 强制蓝），small = 掌握层级注 */
+.sk-row-main { font-size: 15px; line-height: 2.1; font-weight: 700; text-wrap: pretty; }
+.sk-row-main b { font-weight: 800; }
+.sk-row-main em {
+  font-style: normal; font-weight: 700;
+  border: 2px solid var(--ink);
+  padding: 1px 7px; margin: 0 2px;
+  white-space: nowrap;
+  color: var(--accent-text);
+}
+.sk-row-main em:nth-of-type(odd) { background: var(--orange); }
+.sk-row-main em:nth-of-type(even) { background: var(--blue); }
+.sk-row-main em.em-b { background: var(--blue); }
+.sk-row-main small { font-size: 11.5px; font-weight: 500; color: var(--ink-soft); white-space: normal; }
+.sk-row-sub {
+  font-size: 13.5px; line-height: 1.95; color: var(--ink-soft);
+  margin-top: 12px; padding-top: 12px;
+  border-top: 2px dashed rgba(20, 19, 17, .35);
+  text-wrap: pretty;
+}
+.sk-note {
+  display: flex; gap: 12px; align-items: baseline;
+  max-width: 760px; margin-top: 8px;
+  font-size: 13px; line-height: 1.9; color: var(--ink-soft);
+}
+.sk-note .side-no { flex: none; }
+@media (max-width: 640px) {
+  .sk-page { padding: 0 16px 60px; }
+  .sk-page .section { padding-top: 26px; }
+  .sk-cat { padding: 18px 16px 16px; margin-bottom: 22px; }
+  .sk-cat-name { font-size: 17px; }
+  .sk-row-main { font-size: 14px; line-height: 1.95; }
+  .sk-cat-top { display: none; }
+  .tb-right { display: none; }
+  .tb-brand { font-size: 11px; }
+}
+@media print {
+  html[data-theme] { --paper: #fff; --card: #fff; --ink: #000; --ink-soft: #333; --shadow: none; --shadow-sm: none; }
+  body { background: #fff; color: #000; }
+  .topbar, .archive-foot { display: none !important; }
+  .sk-page { padding: 0; max-width: none; }
+  .sk-cat { box-shadow: none; margin-bottom: 14px; }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="tb-left">
+      <a href="index.html#skills">← 专业技能</a>
+      <span class="tb-brand">SKILLS DETAIL · 技能档案</span>
+    </div>
+    <div class="tb-right">
+      <a href="resume.html">网页简历 ↗</a>
+    </div>
+  </div>
+</header>
+
+<main class="sk-page" id="sktop">
+<!-- ══════════════ 专业技能档案 / SKILLS DETAIL（skills.detail 全量直出） ══════════════ -->
+<section class="section" id="skledger">
+  <div class="section-head">
+    <span class="section-no">SEC.SK</span>
+    <h2 class="section-title">专业技能档案 <span class="title-en">SKILLS</span></h2>
+    <span class="section-line" aria-hidden="true"></span>
+    <span class="section-coord" aria-hidden="true">LEDGER//SKILL-DETAIL</span>
+  </div>
+
+  <p class="sk-lead">
+    主页那六张能力卡只放<b>一句落点</b>；这份档案把柜子拉开——共 <b>{{SKILLS_COUNT}} 组技能</b>，
+    每组按「主力框架 → 掌握层级」标注到具体用法，与主页专业技能板块同源，<a href="index.html#skills">点这里回到主页卡片</a>。
+  </p>
+
+{{SKILLS_BODY}}
+
+  <p class="sk-note">
+    <span class="side-no">NOTE</span>
+    <span>{{SKILLS_NOTE}}</span>
+  </p>
+</section>
+</main>
+
+<footer class="archive-foot">
+  <span>同一份数据、同一个板块：主页看能力卡，这里看全档案</span>
+  <span><a href="index.html#skills">回到主页专业技能</a> · <a href="index.html">作品集主页</a></span>
+</footer>
+
+<script>
+/* 主题初始化：与 projects.html / 其他独立页同一套（URL 参数 → 手动记忆 → /api/theme → archive 默认） */
+(function () {
+  var qs = new URLSearchParams(location.search).get('theme');
+  var T = ['archive', 'terminal', 'blueprint'];
+  var manual = null;
+  try { if (localStorage.getItem('portfolio_theme_mode') === 'manual') manual = localStorage.getItem('portfolio_theme_manual'); } catch (e) {}
+  var t = T.indexOf(qs) >= 0 ? qs : (T.indexOf(manual) >= 0 ? manual : null);
+  if (!t) {
+    t = 'archive';
+    if (T.indexOf(qs) < 0 && !manual) {
+      var bases = (function () {
+        var host = location.hostname || '';
+        if (/^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(host)) return [''];
+        if (/\.github\.io$/i.test(host)) return ['https://shenge-work.pages.dev'];
+        return ['', 'https://shenge-work.pages.dev'];
+      })();
+      (function next(i) {
+        if (i >= bases.length) return;
+        fetch(new URL(bases[i] + '/api/theme', location.href).href, { credentials: 'omit' }).then(function (r) {
+          var ct = r.headers.get('content-type') || '';
+          if (!r.ok || ct.indexOf('application/json') < 0) return next(i + 1);
+          return r.json().then(function (d) {
+            if (d && d.ok && T.indexOf(d.theme) >= 0) document.documentElement.setAttribute('data-theme', d.theme);
+            else next(i + 1);
+          }, function () { next(i + 1); });
+        }, function () { next(i + 1); });
+      })(0);
+    }
+  }
+  if (t) document.documentElement.setAttribute('data-theme', t);
+})();
+</script>
+</body>
+</html>

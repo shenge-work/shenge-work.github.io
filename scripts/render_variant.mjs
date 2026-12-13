@@ -74,13 +74,16 @@ r.projects = r.projects
     return { ...p, bullets: p.bullets.filter((b) => keep.includes(b.id)) };
   });
 
-/* 3) 技能：只按 JD 命中度重排顺序，文案一个字不改（排序不影响 L0，也不影响篇幅） */
+/* 3) 技能：只按 JD 命中度重排顺序，文案一个字不改（排序不影响 L0，也不影响篇幅）。
+      原 resume.skills 已迁往 skills.detail（简历正文不再渲染技能段），
+      这里改排 skills.detail，保持变体数据与选材单口径一致。 */
 const skillOrder = plan.keep.skills || [];
+const sd = (variant.skills = variant.skills || {});
 if (skillOrder.length) {
-  const byId = new Map(r.skills.map((g) => [g.id, g]));
+  const byId = new Map((sd.detail || []).map((g) => [g.id, g]));
   const ordered = skillOrder.map((id) => byId.get(id)).filter(Boolean);
-  const rest = r.skills.filter((g) => !skillOrder.includes(g.id));
-  r.skills = [...ordered, ...rest];
+  const rest = (sd.detail || []).filter((g) => !skillOrder.includes(g.id));
+  sd.detail = [...ordered, ...rest];
 }
 
 /* 4) 简介：如果存在 variants/<slug>.summary.json（AI 改写稿），合并进来。

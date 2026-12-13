@@ -154,17 +154,27 @@ if (prjBullets > BUDGET.projectBullets) {
   });
 });
 
-collectIds(r.skills, 'resume.skills');
-if (!r.skills || !r.skills.length) fail('resume.skills 不能为空');
-if ((r.skills || []).length > BUDGET.skillGroups) {
-  fail(`专业技能 ${r.skills.length} 组，超过预算 ${BUDGET.skillGroups} 组`);
+/* 专业技能：原 resume.skills 已迁往 skills.detail（简历正文不再展示，
+   由 skills.html 详情页承载），预算与校验跟着数据一起搬家 */
+const sd = data.skills || {};
+collectIds(sd.detail, 'skills.detail');
+if (!sd.detail || !sd.detail.length) fail('skills.detail 不能为空（技能档案页与知识库都靠它）');
+if ((sd.detail || []).length > BUDGET.skillGroups) {
+  fail(`专业技能 ${sd.detail.length} 组，超过预算 ${BUDGET.skillGroups} 组`);
 }
-(r.skills || []).forEach((s, i) => {
-  const where = `resume.skills[${i}]`;
+(sd.detail || []).forEach((s, i) => {
+  const where = `skills.detail[${i}]`;
   need(s, 'name', where);
   need(s, 'main', where);
   checkTags(s.main, `${where}.main`);
   checkTags(s.sub, `${where}.sub`);
+});
+/* 主页能力卡 → 技能档案锚点：detailId 必须指向真实存在的技能组 */
+const detailIds = new Set((sd.detail || []).map((s) => s.id).filter(Boolean));
+(sd.rows || []).forEach((row, i) => {
+  if (row.detailId && !detailIds.has(row.detailId)) {
+    fail(`skills.rows[${i}].detailId 指向不存在的锚点 ${row.detailId}（应为 ${[...detailIds].join(' / ')}）`);
+  }
 });
 
 /* ── 3. 教育经历（人工维护） ── */
@@ -259,11 +269,10 @@ if (existsSync(PROFILES_FILE)) {
   fail('缺少 data/company-profiles.json（公司档案数据源）');
 }
 
-/* ── 4. 页面预算（近似） ── */
+/* ── 4. 页面预算（近似）：技能已不在简历正文，不再计入 ── */
 const totalChars = chars(summaryText) +
   (r.experience || []).reduce((n, x) => n + (x.bullets || []).reduce((m, bl) => m + chars(bl.html), 0), 0) +
   (r.projects || []).reduce((n, x) => n + chars(x.lead) + (x.bullets || []).reduce((m, bl) => m + chars(bl.html), 0), 0) +
-  (r.skills || []).reduce((n, s) => n + chars(s.main) + chars(s.sub), 0) +
   (e.bullets || []).reduce((n, bl) => n + chars(bl.html), 0);
 if (totalChars > BUDGET.totalChars) {
   fail(`简历正文 ${totalChars} 字，超过两页预算 ${BUDGET.totalChars} 字`);
@@ -350,6 +359,11 @@ if (!process.argv.includes('--no-drift')) {
   } catch (err) {
     fail('resume.html 与 data/site-data.json 不一致：手改了生成物，或改完数据忘了 render');
   }
+  try {
+    execFileSync(process.execPath, [resolve(ROOT, 'scripts/render_skills_detail.mjs'), '--check'], { stdio: 'pipe' });
+  } catch (err) {
+    fail('skills.html 与 data/site-data.json 不一致：手改了生成物，或改完数据忘了 render');
+  }
   if (existsSync(WORK_DETAILS_FILE)) {
     try {
       execFileSync(process.execPath, [resolve(ROOT, 'scripts/render_work_details.mjs'), '--check'], { stdio: 'pipe' });
@@ -360,7 +374,7 @@ if (!process.argv.includes('--no-drift')) {
 }
 
 /* ── 7. 输出 ── */
-console.log(`内容规模：正文 ${totalChars} 字 · 工作 ${expBullets} 条 · 项目 ${prjBullets} 条 · 技能 ${(r.skills || []).length} 组 · 作品案例 ${workCaseCount} 篇 · 推荐人 ${peopleCount} 位`);
+console.log(`内容规模：正文 ${totalChars} 字 · 工作 ${expBullets} 条 · 项目 ${prjBullets} 条 · 技能 ${(sd.detail || []).length} 组 · 作品案例 ${workCaseCount} 篇 · 推荐人 ${peopleCount} 位`);
 warns.forEach((w) => console.log('⚠ ' + w));
 if (errors.length) {
   errors.forEach((m) => console.error('✗ ' + m));

@@ -92,9 +92,11 @@ for (const p of r.projects) {
     }
 }
 
-/* 技能：按 JD 命中度重排（只排顺序，不动文案）。技能组 id 就是切片 id（skill-01…05） */
+/* 技能：按 JD 命中度重排（只排顺序，不动文案）。技能组 id 就是切片 id（skill-01…05）。
+   原 resume.skills 已迁往 skills.detail（简历正文不再渲染技能段），从这里取数。 */
 const skillScore = (g) => scored.find((s) => s.id === g.id)?.score || 0;
-plan.keep.skills = [...r.skills].sort((a, b) => skillScore(b) - skillScore(a)).map((g) => g.id);
+const skillGroups = (data.skills && data.skills.detail) || [];
+plan.keep.skills = [...skillGroups].sort((a, b) => skillScore(b) - skillScore(a)).map((g) => g.id);
 
 plan.summary = {
     experiences: r.experience.length,

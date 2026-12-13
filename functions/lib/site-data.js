@@ -345,6 +345,7 @@ export default {
   "projects": [
     {
       "no": "P-01",
+      "featured": true,
       "img": "images/project-1.jpg",
       "imgAlt": "AI 金融投研工作台项目封面——机器人与K线图盾牌插画",
       "badge": "企业 AI 基建 · 金融投研",
@@ -356,12 +357,13 @@ export default {
       "titleEn": "AI 金融投研工作台",
       "modalTitle": "comein.cn — AI 金融投研工作台（Agent 基座 · 云沙箱）",
       "desc": "合规 Agent 投研闭环平台：Agent 基座、多租户云沙箱、工具生态、模型计费与 Skill 治理。",
-      "modalDesc": "面向券商研究所、上市公司及机构投资者等多类投研主体，构建合规、安全、可扩展的智能投研信息闭环。项目以 QwenPaw / OpenClaw 为通用 Agent 场景基座，整合多渠道消息接入、外部工具调用、模型服务、云电脑沙箱及计费体系，为专业投资者提供信息整合、研究协同、机会洞察与智能决策支持。",
+      "modalDesc": "面向券商研究所、上市公司及机构投资者等多类投研主体，构建合规、安全、可扩展的智能投研信息闭环。项目以 QwenPaw / OpenClaw 为通用 Agent 场景基座，整合多渠道消息接入、外部工具调用、模型服务、云电脑沙箱及计费体系，为专业投资者提供信息整合、研究协同、机会洞察与智能决策支持；并在其之上落地「投研大脑」思维链（CoT）体系，把专业投研方法论封装为可复用、可自定义的思维链。",
       "points": [
         "搭建 QwenPaw / OpenCode 集成与通用 Agent 基座，实现多租户云沙箱隔离环境，完成发布依赖管理、日志上报、数据预处理与 Agent / Skill 全生命周期管控；",
         "设计 MCP / Skill 统一能力扩展体系，标准化能力注册、发现、调用、权限与版本流程，兼容 MCP 协议与外部 API，支持多模态能力接入，降低工具接入成本；",
         "设计多租户 AI 资源精细化计费：费率转换、实时预扣、离线扣费、账单校准与补偿机制，实现模型调用成本实时计量、链路追溯；",
-        "自研分布式 IM 网关：统一承接飞书 / 企微 / 钉钉 / 微信 / QQ 五端消息，支撑多副本扩缩容与滚动发布不丢消息。"
+        "自研分布式 IM 网关：统一承接飞书 / 企微 / 钉钉 / 微信 / QQ 五端消息，支撑多副本扩缩容与滚动发布不丢消息。",
+        "落地「投研大脑」思维链（CoT）体系：把业绩点评、观点对比、信号挖掘等 12 款场景 Agent 的高频投研流程预封装为结构化思维链模块，<strong>以「按需调用思维链」替代全量工具说明书预加载</strong>，压缩固定上下文开销、规避注意力干扰，让分析结果稳定且格式可预期；同时支持上传研究成果后自动抽取分析框架生成可编辑思维链，验证通过即沉淀为个人投研工作流。"
       ],
       "stackTags": [
         "Python",
@@ -369,7 +371,7 @@ export default {
         "QwenPaw / OpenCode",
         "Flink"
       ],
-      "stack": "Python · AgentScope · QwenPaw / OpenCode · SandBox · OAuth2 · Flink · MCP · Skill · Tool Calling",
+      "stack": "Python · AgentScope · QwenPaw / OpenCode · SandBox · OAuth2 · Flink · MCP · Skill · Tool Calling · CoT 思维链",
       "stats": [
         {
           "v": "多租户",
@@ -388,6 +390,7 @@ export default {
     },
     {
       "no": "P-02",
+      "featured": true,
       "img": "images/project-2.jpg",
       "imgAlt": "AI 人脉搜索引擎项目封面——地球仪与放大镜节点连线插画",
       "badge": "Multi-Agent · Agentic RAG",
@@ -436,6 +439,7 @@ export default {
     },
     {
       "no": "P-03",
+      "featured": true,
       "img": "images/project-3.jpg",
       "imgAlt": "海外红人营销一体化 SaaS 平台项目封面——摄像机爱心与火箭插画",
       "badge": "FDE 式业务落地",
@@ -479,6 +483,7 @@ export default {
     },
     {
       "no": "P-04",
+      "featured": true,
       "img": "images/project-4.jpg",
       "imgAlt": "海外邮件群发系统项目封面——信封纸飞机与队列插画",
       "badge": "0→1 自建触达基建",
@@ -522,6 +527,7 @@ export default {
     },
     {
       "no": "P-05",
+      "featured": true,
       "img": "images/project-5.jpg",
       "imgAlt": "多渠道潜客 CRM 项目封面——商店门面与转化漏斗插画",
       "badge": "日活 10W+ · 企业级 CRM",
@@ -567,6 +573,7 @@ export default {
   "works": [
     {
       "no": "W-01",
+      "featured": true,
       "title": "求职作品集 · 本站",
       "titleEn": "PORTFOLIO SITE",
       "detailId": "portfolio",
@@ -581,6 +588,7 @@ export default {
     },
     {
       "no": "W-02",
+      "featured": true,
       "title": "CareerAgent · 求职工作台",
       "titleEn": "CAREER-AGENT",
       "detailId": "career-agent",
@@ -596,6 +604,7 @@ export default {
     },
     {
       "no": "W-03",
+      "featured": true,
       "title": "IM Gateway · 分布式 IM 网关",
       "titleEn": "IM-GATEWAY",
       "detailId": "im-gateway",
@@ -609,6 +618,7 @@ export default {
     },
     {
       "no": "W-04",
+      "featured": true,
       "title": "AegisLoop · Agent Runtime",
       "titleEn": "AEGISLOOP-RUNTIME",
       "detailId": "aegisloop",
@@ -627,6 +637,7 @@ export default {
     },
     {
       "no": "W-05",
+      "featured": false,
       "title": "Personal Agent · 贾维斯",
       "titleEn": "PERSONAL AGENT",
       "desc": "个人 AI 智能体（预告）：面向日常任务的个人智能助理，未来着手开发，覆盖任务与社交场景。",
@@ -638,6 +649,7 @@ export default {
     },
     {
       "no": "W-06",
+      "featured": false,
       "title": "AI Reply · 社交自动回复",
       "titleEn": "AI-REPLY",
       "desc": "AI 社交回复助手（预告）：自动回复社交 / 产品消息，缓解社恐与线上社交困难；可获取聊天记录、分析对方性格特点与需求，辅助更自然的互动。项目名待定。",
@@ -650,6 +662,7 @@ export default {
     },
     {
       "no": "W-07",
+      "featured": false,
       "title": "Skill Hub · 技能中枢",
       "titleEn": "SKILL HUB",
       "desc": "AI 技能中枢（预告）：聚合、规划与按需调用个人 AI 技能包，支持技能检索、索引与持续更新。",
@@ -669,7 +682,8 @@ export default {
         "ref": "投研工作台",
         "stack": "Deep Agents · LangGraph · LangChain · LlamaIndex",
         "proof": "3 套 Agent 系统 0→1 · Deep Agents 长任务编排 · MCP / A2A",
-        "refUrl": "https://comein.cn"
+        "refUrl": "https://comein.cn",
+        "detailId": "skill-01"
       },
       {
         "name": "RAG 与评测治理",
@@ -677,7 +691,8 @@ export default {
         "ref": "人脉搜索",
         "stack": "Agentic RAG · Few-Shot · Langfuse",
         "proof": "评测集作上线闸门，链路可追溯",
-        "refUrl": "https://lessie.cn"
+        "refUrl": "https://lessie.cn",
+        "detailId": "skill-01"
       },
       {
         "name": "AI 驱动编程",
@@ -685,7 +700,8 @@ export default {
         "ref": "本站",
         "stack": "Claude Code · Codex · Cursor",
         "proof": "需求到部署交由 Coding Agent 驱动",
-        "refUrl": "https://chenpeisheng.cn"
+        "refUrl": "https://chenpeisheng.cn",
+        "detailId": "skill-03"
       },
       {
         "name": "后端与网关",
@@ -693,7 +709,8 @@ export default {
         "ref": "CHANMESH",
         "stack": "Java / Spring 5 年 · Python · Go",
         "proof": "Java 5 年撑 SaaS；自建 IM 网关",
-        "refUrl": "https://github.com/shenge-work/im-gateway"
+        "refUrl": "https://github.com/shenge-work/im-gateway",
+        "detailId": "skill-05"
       },
       {
         "name": "数据与中间件",
@@ -701,7 +718,8 @@ export default {
         "ref": "KOL 中台",
         "stack": "Milvus · Kafka · Flink · Redis",
         "proof": "300+ 万达人画像日更，检索链路贯通",
-        "refUrl": "https://hicreator.ai"
+        "refUrl": "https://hicreator.ai",
+        "detailId": "skill-04"
       },
       {
         "name": "前端与交付",
@@ -709,7 +727,8 @@ export default {
         "ref": "营销 SaaS",
         "stack": "Vue · UniApp · Electron · K8s",
         "proof": "多端上线；CI/CD 与 Nexus 私服自建",
-        "refUrl": "https://hicreator.ai"
+        "refUrl": "https://hicreator.ai",
+        "detailId": "skill-05"
       }
     ],
     "toolboxTitle": "工具箱 TOOLBOX",
@@ -803,7 +822,39 @@ export default {
         ]
       }
     ],
-    "note": "不设自评分 —— 分数无法被验证，落点可以。持续探索：A2A 协议、Coding Agent 底层架构。"
+    "note": "不设自评分 —— 分数无法被验证，落点可以。持续探索：A2A 协议、Coding Agent 底层架构。",
+    "detail": [
+      {
+        "id": "skill-01",
+        "name": "Agent 框架",
+        "main": "<em>Deep Agents</em><small>（熟悉 · 任务规划 / 虚拟文件系统 / SubAgent 委派）</small> · <em>LangGraph</em><small>（精通 · 状态机 / 断点持久化 / 多 Agent 协作）</small> · <em>LangChain</em><small>（精通 · 工具链与链路编排）</small> · <em>LlamaIndex</em><small>（熟练 · 检索索引与 RAG 管道）</small> · <b>LangSmith / Langfuse</b><small>（熟练 · 追踪、评测与样本回流）</small>",
+        "sub": "Agent 范式：Supervisor / ReAct / 层级协作（精通）· Agentic RAG Few-Shot 自学习检索（熟练）· Context Engineering（熟练）· Tool Calling（精通）· MCP / A2A 协议（熟练 · 服务端开发与工具接入）· 多轮任务拆解与角色分配（熟练）"
+      },
+      {
+        "id": "skill-02",
+        "name": "Agent 工程化",
+        "main": "<em>通用 Agent 基座二开</em><small>（熟练 · QwenPaw / OpenCode）</small> · <b>Sandbox 云沙箱</b><small>（多租户隔离执行 · 弹性配额 · 环境快照与重建）</small> · <b>Tool / MCP / Skill 统一扩展体系</b> · <b>Agent / Skill 全生命周期管控</b>",
+        "sub": "LLM 评测体系（精通 · LLM / 工具 / 业务三级埋点与模型选型）· SSE 流式会话与 interrupt / resume 长任务恢复（熟练）· AI 资源精细化计费与链路追溯（熟练）· 多租户权限与资源隔离（熟练）· 发布依赖管理与日志上报"
+      },
+      {
+        "id": "skill-03",
+        "name": "AI 驱动编程",
+        "main": "<em class=\"em-b\">Claude Code / Codex / Cursor</em><small>（熟练 · 日常开发主力）</small> · <b>Vibe Coding 高效开发模式</b>",
+        "sub": "熟悉主流 Coding Agent 底层架构 · 从开发到部署全流程工程化落地"
+      },
+      {
+        "id": "skill-04",
+        "name": "数据与中间件",
+        "main": "<b>Milvus</b><small>（向量检索）</small> · <b>Kafka</b> · <b>Flink</b> · <b>Redis</b> · <b>PostgreSQL</b> · <b>MySQL</b> · <b>Elasticsearch</b>",
+        "sub": "RAG 检索链路与实时数据管道建设 · 缓存 / 消息队列场景化集成 · Agent 评测与会话埋点落仓"
+      },
+      {
+        "id": "skill-05",
+        "name": "开发语言",
+        "main": "<b>Python</b><small>（Agent 层主力）</small> · <em>Java</em><small>（主干 3 年 · 母语）</small> · <b>TypeScript / Node</b><small>（服务与工具链）</small> · <b>Golang</b><small>（网关类服务）</small>",
+        "sub": "Agent 服务的接口设计、鉴权与限流、异步任务与消息驱动编排 · Java 生态 5 年工程基本功支撑高并发服务落地"
+      }
+    ]
   },
   "awards": {
     "certs": [
@@ -1135,38 +1186,6 @@ export default {
         ]
       }
     ],
-    "skills": [
-      {
-        "id": "skill-01",
-        "name": "Agent 框架",
-        "main": "<em>Deep Agents</em><small>（熟悉 · 任务规划 / 虚拟文件系统 / SubAgent 委派）</small> · <em>LangGraph</em><small>（精通 · 状态机 / 断点持久化 / 多 Agent 协作）</small> · <em>LangChain</em><small>（精通 · 工具链与链路编排）</small> · <em>LlamaIndex</em><small>（熟练 · 检索索引与 RAG 管道）</small> · <b>LangSmith / Langfuse</b><small>（熟练 · 追踪、评测与样本回流）</small>",
-        "sub": "Agent 范式：Supervisor / ReAct / 层级协作（精通）· Agentic RAG Few-Shot 自学习检索（熟练）· Context Engineering（熟练）· Tool Calling（精通）· MCP / A2A 协议（熟练 · 服务端开发与工具接入）· 多轮任务拆解与角色分配（熟练）"
-      },
-      {
-        "id": "skill-02",
-        "name": "Agent 工程化",
-        "main": "<em>通用 Agent 基座二开</em><small>（熟练 · QwenPaw / OpenCode）</small> · <b>Sandbox 云沙箱</b><small>（多租户隔离执行 · 弹性配额 · 环境快照与重建）</small> · <b>Tool / MCP / Skill 统一扩展体系</b> · <b>Agent / Skill 全生命周期管控</b>",
-        "sub": "LLM 评测体系（精通 · LLM / 工具 / 业务三级埋点与模型选型）· SSE 流式会话与 interrupt / resume 长任务恢复（熟练）· AI 资源精细化计费与链路追溯（熟练）· 多租户权限与资源隔离（熟练）· 发布依赖管理与日志上报"
-      },
-      {
-        "id": "skill-03",
-        "name": "AI 驱动编程",
-        "main": "<em class=\"em-b\">Claude Code / Codex / Cursor</em><small>（熟练 · 日常开发主力）</small> · <b>Vibe Coding 高效开发模式</b>",
-        "sub": "熟悉主流 Coding Agent 底层架构 · 从开发到部署全流程工程化落地"
-      },
-      {
-        "id": "skill-04",
-        "name": "数据与中间件",
-        "main": "<b>Milvus</b><small>（向量检索）</small> · <b>Kafka</b> · <b>Flink</b> · <b>Redis</b> · <b>PostgreSQL</b> · <b>MySQL</b> · <b>Elasticsearch</b>",
-        "sub": "RAG 检索链路与实时数据管道建设 · 缓存 / 消息队列场景化集成 · Agent 评测与会话埋点落仓"
-      },
-      {
-        "id": "skill-05",
-        "name": "开发语言",
-        "main": "<b>Python</b><small>（Agent 层主力）</small> · <em>Java</em><small>（主干 3 年 · 母语）</small> · <b>TypeScript / Node</b><small>（服务与工具链）</small> · <b>Golang</b><small>（网关类服务）</small>",
-        "sub": "Agent 服务的接口设计、鉴权与限流、异步任务与消息驱动编排 · Java 生态 5 年工程基本功支撑高并发服务落地"
-      }
-    ],
     "education": {
       "editable": "manual",
       "school": "中山大学新华学院",
@@ -1248,32 +1267,50 @@ export default {
       {
         "id": "G03",
         "section": "experience",
-        "trigger": { "type": "section-dwell", "dwellMs": 1800 },
+        "trigger": {
+          "type": "section-dwell",
+          "dwellMs": 1800
+        },
         "priority": 50,
         "title": "工作经历 · 四家公司",
         "speech": "工作经历一共四段，从周生生到进门财经。每段公司名都能点开公司档案，里面有业务、融资和团队背景。任职佐证材料，包括离职证明，也归档在对应档案里，需要申请解锁后查看。",
         "caption": "四家公司档案可点开；离职证明归档在对应档案，需申请解锁。",
-        "cta": { "label": "看进门财经档案", "action": "company:comein" }
+        "cta": {
+          "label": "看进门财经档案",
+          "action": "company:comein"
+        }
       },
       {
         "id": "G06",
         "section": "education",
-        "trigger": { "type": "section-dwell", "dwellMs": 1800 },
+        "trigger": {
+          "type": "section-dwell",
+          "dwellMs": 1800
+        },
         "priority": 50,
         "title": "教育经历 · 学校档案",
         "speech": "教育是中山大学新华学院，软件工程，2021 届全日制统招。点学校名能进学校档案，课程表、在校经历和获奖都在那里。学历验证码默认加锁，提交申请、我批准后才对当前设备开放。",
         "caption": "学校档案含课程表、在校经历与获奖；学历验证码需申请、批准后解锁。",
-        "cta": { "label": "打开学校档案", "action": "school:xinhua" }
+        "cta": {
+          "label": "打开学校档案",
+          "action": "school:xinhua"
+        }
       },
       {
         "id": "G08",
         "section": "contact",
-        "trigger": { "type": "section-dwell", "dwellMs": 1800 },
+        "trigger": {
+          "type": "section-dwell",
+          "dwellMs": 1800
+        },
         "priority": 50,
         "title": "联系方式 · 直接聊",
         "speech": "看到这里，如果觉得岗位匹配，最省事的是点邮箱发一封简短意向，附上 JD 我会更快回复。拿不准也可以先做一次 JD 匹配，带着结果来聊。",
         "caption": "附上 JD 发一封简短意向，我会更快回复。",
-        "cta": { "label": "发邮件", "action": "mailto" }
+        "cta": {
+          "label": "发邮件",
+          "action": "mailto"
+        }
       }
     ]
   }

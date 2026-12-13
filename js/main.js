@@ -341,7 +341,10 @@
     }).join('');
 
     /* ── 项目作品（企业项目 + 个人作品合并为一条横向轨道）── */
-    window.__PROJECTS__ = d.projects || [];
+    /* 精选口径：featured === false 的项目不进首页轨道，只出现在 projects.html
+       的完整档案库里（分页 / 筛选）。字段缺省按精选处理，老数据不会凭空消失。 */
+    function isFeatured(item) { return item.featured !== false; }
+    window.__PROJECTS__ = (d.projects || []).filter(isFeatured);
     var _projCards = window.__PROJECTS__.map(function (p, i) {
       /* 不挂 reveal：卡片在持续位移的轨道里，进场位移会与拖拽 / hover 变换打架 */
       return '<article class="proj-card" data-proj="' + i + '" tabindex="0" role="button" aria-label="查看项目 ' + escA(p.title) + ' 的详情">' +
@@ -361,7 +364,7 @@
     }).join('');
 
     /* ── 个人作品（与项目作品同轨、同一张卡片外壳；封面用排版式档案封面，不伪造产品截图）── */
-    var _workCards = (d.works || []).map(function (w) {
+    var _workCards = (d.works || []).filter(isFeatured).map(function (w) {
       var up = w.status === 'upcoming';
       var dev = w.status === 'in-progress';
       var caseHref = w.detailId ? 'work/' + escA(w.detailId) + '.html' : '';
@@ -419,7 +422,10 @@
     /* ── 专业技能 ── */
     var sk = d.skills || {};
     if (sk.rows && sk.rows.length) {
+      /* 卡片整体可点进技能详情页 skills.html；rows[].detailId 指向档案锚点（skill-01…）。
+         整卡用覆盖层链接（.cap-link）而不是嵌套 <a>：cap-ref 外链仍可独立点击。 */
       $('skillBars').innerHTML = '<div class="cap-list">' + sk.rows.map(function (r) {
+        var href = 'skills.html' + (r.detailId ? '#' + r.detailId : '');
         return '<div class="cap" data-domain="' + esc(r.domain || 'mix') + '">' +
             '<div class="cap-left">' +
               '<div class="cap-head">' +
@@ -433,7 +439,9 @@
             '</div>' +
             '<div class="cap-right">' +
               '<p class="cap-proof">' + esc(r.proof || '') + '</p>' +
+              '<span class="tag cap-more" aria-hidden="true">技能档案 ↗</span>' +
             '</div>' +
+            '<a class="cap-link" href="' + esc(href) + '" aria-label="查看' + esc(r.name) + '的技能详情"></a>' +
           '</div>';
       }).join('') + '</div>';
     } else {

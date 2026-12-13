@@ -89,11 +89,14 @@ function plainLines(s, max) {
 }
 
 /* 简历提炼：姓名 / 岗位 / 一句话总结 / 核心能力 / 代表项目，全部取自数据源 */
+/* 简历提炼：姓名 / 岗位 / 一句话总结 / 核心能力 / 代表项目，全部取自数据源。
+   技能名读 skills.detail（原 resume.skills 已迁往主页专业技能板块，简历不再展示） */
 export function resumeDigest() {
   const r = (SITE_DATA && SITE_DATA.resume) || {};
+  const sd = (SITE_DATA && SITE_DATA.skills) || {};
   const basics = r.basics || {};
   const summary = plain(r.summary && r.summary.html).slice(0, 220);
-  const skills = (r.skills || []).map((s) => plain(s.name)).filter(Boolean).slice(0, 5);
+  const skills = (sd.detail || []).map((s) => plain(s.name)).filter(Boolean).slice(0, 5);
   const projects = (r.projects || []).map((p) => ({
     name: plain(p.name),
     subtitle: plain(p.subtitle || p.lead || '').slice(0, 70),

@@ -238,49 +238,8 @@ body {
 .tags .t-o { background: var(--orange); color: #fff; }
 .tags .t-b { background: var(--blue); color: #fff; }
 
-/* ── 专业技能：分类 + 掌握层级两行式（ATS 友好） ── */
-.skill-cats { display: flex; flex-direction: column; }
-.skill-cat {
-  display: grid;
-  grid-template-columns: 112px 1fr;
-  gap: 4px 18px;
-  padding: 10px 0;
-  border-bottom: 1.5px dashed rgba(20, 19, 17, .3);
-}
-.skill-cat:last-child { border-bottom: none; padding-bottom: 2px; }
-.skill-cat:first-child { padding-top: 4px; }
-.skill-cat-name {
-  font-weight: 900;
-  font-size: 13.5px;
-  line-height: 1.5;
-  align-self: start;
-  padding-top: 1px;
-}
-.skill-row-main { font-size: 13px; line-height: 1.9; font-weight: 700; }
-.skill-row-main b { font-weight: 700; }
-.skill-row-main em {
-  font-style: normal;
-  font-weight: 700;
-  border: 1.5px solid var(--ink);
-  padding: 0 5px;
-  margin: 0 1px;
-  color: #fff;
-}
-/* 高亮块交替使用主题橙 / 蓝（与页面强调色体系一致）；.em-b 强制蓝色 */
-.skill-row-main em:nth-of-type(odd) { background: var(--orange); }
-.skill-row-main em:nth-of-type(even) { background: var(--blue); }
-.skill-row-main em.em-b { background: var(--blue); }
-.skill-row-main small {
-  font-size: 10px;
-  font-weight: 500;
-  color: var(--ink-soft);
-}
-.skill-row-sub {
-  font-size: 11.5px;
-  line-height: 1.7;
-  color: #7d786e;
-  margin-top: 1px;
-}
+/* ── 专业技能段已下线：内容迁往 data/site-data.json → skills.detail，
+   由 skills.html 详情页承载；样式同步移除，避免死代码留在打印页里 ── */
 
 .actions {
   max-width: 860px;
@@ -630,27 +589,14 @@ body {
   .sheet-head { padding: 10px 22px; }
   /* 要点行字距微收约 3%（肉眼不可辨），避免个别长行出现孤字换行 */
   .pts li { letter-spacing: -0.03em; }
-  /* 技能分类区块紧凑化，保证两页收束 */
-  .skill-cat { padding: 3px 0; }
-  .skill-row-main { line-height: 1.6; font-size: 12.3px; letter-spacing: -0.02em; }
-  .skill-row-main small { font-size: 9.5px; }
-  .skill-row-sub { line-height: 1.45; font-size: 10.8px; margin-top: 0; }
 
   /* ── 合并后的 PDF：只保留「彩色版」这一套版式（米白底 / 粗边框 / 彩色强调），
         并把原先黑白正式版里两处更克制的处理并进来 —— 一个按钮即最终稿。 ──
-     1) 专业技能高亮块由橙 / 蓝实心底改为「白底黑字 + 黑描边」的空白方框，
-        保留原有 1.5px 边框，宽度零变化，ATS 与黑白打印都友好；
+     1) 专业技能高亮块（空白方框化）已随技能段一起下线，简历不再渲染该区块；
      2) 板块序号色块的填充色沿用屏幕端 ARCHIVE 主题的橙 #FF5A1E，
         与网页简历里看到的完全一致，不再被打印态的深红覆盖。
      姓名保留屏幕端的橙色文字阴影（3px 3px 0 #FF5A1E），PDF 与网页一致。 */
   .sec-no { background: #FF5A1E; color: #ffffff; }
-  .sheet .skill-row-main em,
-  .sheet .skill-row-main em:nth-of-type(odd),
-  .sheet .skill-row-main em:nth-of-type(even),
-  .sheet .skill-row-main em.em-b {
-    background: #ffffff !important;
-    color: #000000 !important;
-  }
 }
 @media (max-width: 620px) {
   .head-name { font-size: 32px; }
@@ -658,8 +604,6 @@ body {
   .kv { grid-template-columns: 1fr; }
   .sheet-head { padding: 20px; }
   .sec { padding: 18px 20px; }
-  .skill-cat { grid-template-columns: 1fr; gap: 2px; }
-  .skill-cat-name { padding-top: 0; }
 }
 
 /* ── 打印效果预览组件（彩色 / 黑白并列；不影响真实导出） ── */
@@ -918,51 +862,9 @@ body.pv-open { overflow: hidden; }
     </div>
   </section>
 
-  <!-- 专业技能 -->
-  <section class="sec">
-    <div class="sec-title"><span class="sec-no">04</span><h2>专业技能</h2><span class="sec-line"></span></div>
-    <div class="skill-cats">
-      <div class="skill-cat">
-        <p class="skill-cat-name">Agent 框架</p>
-        <div>
-          <p class="skill-row-main"><em>Deep Agents</em><small>（熟悉 · 任务规划 / 虚拟文件系统 / SubAgent 委派）</small> · <em>LangGraph</em><small>（精通 · 状态机 / 断点持久化 / 多 Agent 协作）</small> · <em>LangChain</em><small>（精通 · 工具链与链路编排）</small> · <em>LlamaIndex</em><small>（熟练 · 检索索引与 RAG 管道）</small> · <b>LangSmith / Langfuse</b><small>（熟练 · 追踪、评测与样本回流）</small></p>
-          <p class="skill-row-sub">Agent 范式：Supervisor / ReAct / 层级协作（精通）· Agentic RAG Few-Shot 自学习检索（熟练）· Context Engineering（熟练）· Tool Calling（精通）· MCP / A2A 协议（熟练 · 服务端开发与工具接入）· 多轮任务拆解与角色分配（熟练）</p>
-        </div>
-      </div>
-      <div class="skill-cat">
-        <p class="skill-cat-name">Agent 工程化</p>
-        <div>
-          <p class="skill-row-main"><em>通用 Agent 基座二开</em><small>（熟练 · QwenPaw / OpenCode）</small> · <b>Sandbox 云沙箱</b><small>（多租户隔离执行 · 弹性配额 · 环境快照与重建）</small> · <b>Tool / MCP / Skill 统一扩展体系</b> · <b>Agent / Skill 全生命周期管控</b></p>
-          <p class="skill-row-sub">LLM 评测体系（精通 · LLM / 工具 / 业务三级埋点与模型选型）· SSE 流式会话与 interrupt / resume 长任务恢复（熟练）· AI 资源精细化计费与链路追溯（熟练）· 多租户权限与资源隔离（熟练）· 发布依赖管理与日志上报</p>
-        </div>
-      </div>
-      <div class="skill-cat">
-        <p class="skill-cat-name">AI 驱动编程</p>
-        <div>
-          <p class="skill-row-main"><em class="em-b">Claude Code / Codex / Cursor</em><small>（熟练 · 日常开发主力）</small> · <b>Vibe Coding 高效开发模式</b></p>
-          <p class="skill-row-sub">熟悉主流 Coding Agent 底层架构 · 从开发到部署全流程工程化落地</p>
-        </div>
-      </div>
-      <div class="skill-cat">
-        <p class="skill-cat-name">数据与中间件</p>
-        <div>
-          <p class="skill-row-main"><b>Milvus</b><small>（向量检索）</small> · <b>Kafka</b> · <b>Flink</b> · <b>Redis</b> · <b>PostgreSQL</b> · <b>MySQL</b> · <b>Elasticsearch</b></p>
-          <p class="skill-row-sub">RAG 检索链路与实时数据管道建设 · 缓存 / 消息队列场景化集成 · Agent 评测与会话埋点落仓</p>
-        </div>
-      </div>
-      <div class="skill-cat">
-        <p class="skill-cat-name">开发语言</p>
-        <div>
-          <p class="skill-row-main"><b>Python</b><small>（Agent 层主力）</small> · <em>Java</em><small>（主干 3 年 · 母语）</small> · <b>TypeScript / Node</b><small>（服务与工具链）</small> · <b>Golang</b><small>（网关类服务）</small></p>
-          <p class="skill-row-sub">Agent 服务的接口设计、鉴权与限流、异步任务与消息驱动编排 · Java 生态 5 年工程基本功支撑高并发服务落地</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <!-- 教育经历 -->
   <section class="sec">
-    <div class="sec-title"><span class="sec-no">05</span><h2>教育经历</h2><span class="sec-line"></span></div>
+    <div class="sec-title"><span class="sec-no">04</span><h2>教育经历</h2><span class="sec-line"></span></div>
     <div class="item">
       <div class="item-head">
         <p class="item-title"><a class="sp-name-link" data-sp="xinhua" href="https://chenpeisheng.cn/school.html?c=xinhua" title="学校档案：学校概况 / 在校经历 / 课程表 / 获奖证书 / 学历验证">中山大学新华学院</a> <span>全日制统招本科 · 软件工程 · 国家励志奖学金 · 校级奖学金</span></p>
@@ -1734,7 +1636,7 @@ document.getElementById('dlpSend').addEventListener('click', function () {
    js/print-preview.js 的彩色 / 黑白并列预览，预览里的「按此效果打印」再调用
    同一个 window.print()。预览图由 scripts/render_print_previews.mjs 从真实
    导出的 PDF 栅格化生成（黑白版为像素级灰度化），不靠 CSS 模拟打印效果。
-   打印样式里已把原先黑白正式版的三处克制处理（姓名无阴影 / 技能空白方框 /
+   打印样式里已把原先黑白正式版的两处克制处理（姓名无阴影 /
    序号色块与网页同色）合并进来，不再有第二套 bw-print 模式与灰度头像替换。 */
 
 /* 先按「默认加锁」渲染一次；通用组件挂载后会广播授权态，已批准的记录会自动解锁 */

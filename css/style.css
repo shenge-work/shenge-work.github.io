@@ -1170,6 +1170,58 @@ body.bar-tight .nav.open a { font-size: 17px; padding: 12px 10px; border-bottom:
 }
 .proj-hint .pixel-arrow { color: var(--orange); }
 
+/* ── 项目作品标题 = 完整档案库入口（标题文字可点，↗ 提示可跳转）──
+   悬停时整块标题保持档案风：颜色转橙 + 底部粗描边，不做下划线动画 */
+.section-title-link {
+  position: relative;
+  display: inline-block;
+  color: inherit;
+  transition: color .18s ease;
+}
+.section-title-link::after {
+  content: '↗';
+  font-family: var(--font-tech);
+  font-size: .34em;
+  font-weight: 400;
+  color: var(--orange);
+  vertical-align: 0.9em;
+  margin-left: .22em;
+  letter-spacing: 0;
+  transition: transform .18s ease;
+  display: inline-block;
+}
+.section-title-link::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: .5em;
+  bottom: -.06em;
+  height: 6px;
+  background: var(--orange);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform .2s ease;
+}
+@media (hover: hover) {
+  .section-title-link:hover { color: var(--orange); }
+  .section-title-link:hover::before { transform: scaleX(1); }
+  .section-title-link:hover::after { transform: translate(3px, -3px); }
+}
+.section-title-link:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 6px;
+}
+/* 轨道说明里的「翻完整档案库」入口：与说明同一行，橙色高亮 */
+.proj-hint-all {
+  color: var(--ink);
+  font-weight: 900;
+  border-bottom: 3px solid var(--orange);
+  white-space: nowrap;
+}
+@media (hover: hover) {
+  .proj-hint-all:hover { color: var(--orange); }
+}
+
 /* ══════════════ SEC.06 专业技能 ══════════════ */
 .skills-grid {
   display: grid;
@@ -1230,13 +1282,22 @@ body.bar-tight .nav.open a { font-size: 17px; padding: 12px 10px; border-bottom:
 .skills-bars { padding: 26px 26px; gap: 0; }
 .cap-list { display: flex; flex-direction: column; }
 .cap {
+  position: relative; /* 整卡可点：.cap-link 覆盖层铺满卡片 */
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 4px 22px;
   align-items: start;
   padding: 16px 0;
   border-bottom: 2px dashed var(--ink);
+  transition: background .2s ease;
 }
+/* 覆盖层链接：点整卡进 skills.html 技能档案；不与内层 a 嵌套（stretched-link 模式） */
+.cap-link { position: absolute; inset: 0; z-index: 1; }
+.cap:hover { background: rgba(var(--ink-rgb), .04); }
+.cap:focus-within { background: rgba(var(--ink-rgb), .04); }
+.cap-right { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.cap-more { font-size: 10.5px; padding: 1px 6px; white-space: nowrap; }
+.cap:hover .cap-more { background: var(--orange); color: var(--accent-text); }
 .cap:first-child { padding-top: 0; }
 .cap:last-child { border-bottom: 0; padding-bottom: 0; }
 .cap-left, .cap-right { min-width: 0; }
@@ -1254,7 +1315,7 @@ body.bar-tight .nav.open a { font-size: 17px; padding: 12px 10px; border-bottom:
 .cap-ref { margin-left: auto; font-size: 10.5px; padding: 1px 6px; white-space: nowrap; flex: none; }
 
 /* 落点标签可点击：作为 a 使用时保持原有标签外形，只加可点的视觉提示 */
-a.cap-ref { color: inherit; text-decoration: none; }
+a.cap-ref { position: relative; z-index: 2; /* 盖住 .cap-link 覆盖层，保住独立可点 */ color: inherit; text-decoration: none; }
 a.cap-ref:hover, a.cap-ref:focus-visible {
   background: var(--ink); color: var(--card);
   outline: none;

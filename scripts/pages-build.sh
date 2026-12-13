@@ -149,7 +149,7 @@ echo "=== ⑦ React 迁移页面混排（docs/react-refactor-plan.md §6 / M0 �
 # 回退开关：环境变量 REACT_MIGRATED_PAGES=none 一键回到全旧版行为（渐进迁移期遗留）。
 # 清单为空或 REACT_MIGRATED_PAGES=none 时本段跳过，构建行为与迁移前完全一致；
 # 混排只替换 dist 内对应 URL 的产物，未迁移页面继续走旧静态文件（渐进迁移 / N3 约束）。
-REACT_MIGRATED_PAGES="${REACT_MIGRATED_PAGES:-admin/index.html login.html jd.html company.html school.html 404.html index.html resume.html}"
+REACT_MIGRATED_PAGES="${REACT_MIGRATED_PAGES:-admin/index.html login.html jd.html company.html school.html 404.html index.html resume.html skills.html}"
 if [ -n "$REACT_MIGRATED_PAGES" ] && [ "$REACT_MIGRATED_PAGES" != "none" ]; then
   echo "   · 迁移页：$REACT_MIGRATED_PAGES"
   # pnpm 就绪：Pages 构建镜像 / 本地 / GitHub Actions 均为 Node 22+（corepack 内置）

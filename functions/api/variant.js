@@ -185,10 +185,14 @@ export async function onRequestPost({ request, env }) {
     return { ...p, bullets: p.bullets.filter((b) => picked.some((k) => k.id === b.id)) };
   });
 
-  /* 技能按 JD 命中度重排，只换顺序 */
-  const skillOrder = [...r.skills].sort((a, b) => scoreOf(b.id) - scoreOf(a.id)).map((g) => g.id);
-  const byId = new Map(r.skills.map((g) => [g.id, g]));
-  r.skills = skillOrder.map((id) => byId.get(id)).filter(Boolean);
+  /* 技能按 JD 命中度重排，只换顺序。
+     原 resume.skills 已迁往 skills.detail（简历正文不再渲染技能段），
+     这里排 skills.detail，保持变体数据与 skills_order 统计口径一致。 */
+  const sd = (variant.skills = variant.skills || {});
+  const skillSource = (sd.detail = sd.detail || []);
+  const skillOrder = [...skillSource].sort((a, b) => scoreOf(b.id) - scoreOf(a.id)).map((g) => g.id);
+  const byId = new Map(skillSource.map((g) => [g.id, g]));
+  sd.detail = skillOrder.map((id) => byId.get(id)).filter(Boolean);
 
   /* ── 可选：按 JD 微调 bullet 文案（只改措辞，护栏逐条卡） ── */
   let rewriteStats = { requested: wantRewrite, model: false, rewritten: 0, rejected: 0, chars_delta: 0, reasons: [], samples: [] };

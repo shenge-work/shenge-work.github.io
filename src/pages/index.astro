@@ -91,7 +91,7 @@ const showPeople = peopleVisible(people);
 <link rel="stylesheet" href="/css/noto-sans-sc.css" />
   <!-- 等宽英文字体本地自托管，不依赖境外 CDN -->
   <link rel="stylesheet" href="css/fonts.css?v=20261111a" />
-  <link rel="stylesheet" href="css/style.css?v=20261213f" />
+  <link rel="stylesheet" href="css/style.css?v=20261213i" />
   <link rel="stylesheet" href="css/ai-skins.css?v=20261206a" />
   <link rel="stylesheet" href="css/ai-voice.css?v=20261118b" />
   <!-- 面板窗口层：放大 / 还原 / 一步关闭，样式放最后以便覆盖基础面板规则 -->
@@ -295,7 +295,7 @@ const showPeople = peopleVisible(people);
 <section class="section section-tint" id="projects" hidden={RULES.projects === false}>
   <div class="section-head">
     <span class="section-no">{secNo('projects')}</span>
-    <h2 class="section-title">项目作品 <span class="title-en">WORKS</span></h2>
+    <h2 class="section-title"><a class="section-title-link" href="projects.html" title="打开项目档案库：全部项目（含未精选）">项目作品</a> <span class="title-en">WORKS</span></h2>
     <span class="section-line" aria-hidden="true"></span>
     <span class="section-coord" aria-hidden="true">SHOWCASE//PROJECTS + SOURCE</span>
   </div>
@@ -303,7 +303,7 @@ const showPeople = peopleVisible(people);
   <div class="works-scroller" id="worksScroller" role="region" aria-label="项目作品横向列表，可拖动或用左右方向键浏览" tabindex="0">
     <div class="works-track" id="worksGrid">
       <div class="works-set">
-        {(d.projects || []).map((p, i) => (
+        {(d.projects || []).filter((p) => p.featured !== false).map((p, i) => (
           <article class="proj-card" data-proj={i} tabindex="0" role="button" aria-label={`查看项目 ${p.title} 的详情`}>
             <div class="proj-media">
               <img src={p.img} alt={p.imgAlt} width="640" height="360" loading="lazy" decoding="async" />
@@ -327,7 +327,7 @@ const showPeople = peopleVisible(people);
             </div>
           </article>
         ))}
-        {(d.works || []).map((w) => {
+        {(d.works || []).filter((w) => w.featured !== false).map((w) => {
           const up = w.status === 'upcoming';
           const dev = w.status === 'in-progress';
           const caseHref = w.detailId ? `work/${w.detailId}.html` : '';
@@ -382,7 +382,7 @@ const showPeople = peopleVisible(people);
       </div>
     </div>
   </div>
-  <p class="proj-hint"><span class="pixel-arrow" aria-hidden="true">▶▶</span> 卡片自右向左循环滚动，可按住鼠标左右拖拽浏览（悬停暂停）；点击项目卡调出完整项目档案，点击作品卡进入案例页（架构 / 技术选型 / 难题复盘）；「GitHub 源码」直达仓库，「开发中」为已开源、仍在迭代的半成品，带「预告」角标为规划中的项目</p>
+  <p class="proj-hint"><span class="pixel-arrow" aria-hidden="true">▶▶</span> 卡片自右向左循环滚动，可按住鼠标左右拖拽浏览（悬停暂停）；点击项目卡调出完整项目档案，点击作品卡进入案例页（架构 / 技术选型 / 难题复盘）；「GitHub 源码」直达仓库，「开发中」为已开源、仍在迭代的半成品，带「预告」角标为规划中的项目；此处只放精选，<a class="proj-hint-all" href="projects.html">翻完整档案库 · 全部项目分页浏览 →</a></p>
 </section>
 
 <!-- ══════════════ SEC.03 工作经历 ══════════════ -->
@@ -448,7 +448,10 @@ const showPeople = peopleVisible(people);
               </div>
               <div class="cap-right">
                 <p class="cap-proof">{r.proof}</p>
+                <span class="tag cap-more" aria-hidden="true">技能档案 ↗</span>
               </div>
+              {/* 整卡可点进 skills.html；detailId 指向档案锚点，覆盖层不与内层 a 嵌套 */}
+              <a class="cap-link" href={`skills.html${r.detailId ? '#' + r.detailId : ''}`} aria-label={`查看${r.name}的技能详情`}></a>
             </div>
           ))}
         </div>
@@ -775,14 +778,14 @@ const showPeople = peopleVisible(people);
 </button>
 <AiShell client:idle />
 
-<script is:inline src="data/site-data.js?v=20261213g"></script>
+<script is:inline src="data/site-data.js?v=20261213i"></script>
 <script is:inline src="data/people.js"></script>
 <!-- 静态资源 CDN 重写：须在数据之后、main.js 之前同步执行 -->
 <script is:inline src="data/asset-map.js"></script>
 <script is:inline src="js/asset-cdn.js"></script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 <script is:inline>window.CP_AI_REACT = 1; /* M3-B：main.js 第 11 节短路，面板由 React 岛接管 */</script>
-<script is:inline src="js/main.js?v=20261213g"></script>
+<script is:inline src="js/main.js?v=20261213i"></script>
 <script is:inline src="js/phone-reveal.js?v=20261202a"></script>
 <script is:inline src="js/ai-skins.js?v=20261206a"></script>
 <script is:inline src="js/gender-switch.js?v=20261125b"></script>

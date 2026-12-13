@@ -347,6 +347,7 @@ window.SITE_DATA = {
   "projects": [
     {
       "no": "P-01",
+      "featured": true,
       "img": "images/project-1.jpg",
       "imgAlt": "AI 金融投研工作台项目封面——机器人与K线图盾牌插画",
       "badge": "企业 AI 基建 · 金融投研",
@@ -391,6 +392,7 @@ window.SITE_DATA = {
     },
     {
       "no": "P-02",
+      "featured": true,
       "img": "images/project-2.jpg",
       "imgAlt": "AI 人脉搜索引擎项目封面——地球仪与放大镜节点连线插画",
       "badge": "Multi-Agent · Agentic RAG",
@@ -439,6 +441,7 @@ window.SITE_DATA = {
     },
     {
       "no": "P-03",
+      "featured": true,
       "img": "images/project-3.jpg",
       "imgAlt": "海外红人营销一体化 SaaS 平台项目封面——摄像机爱心与火箭插画",
       "badge": "FDE 式业务落地",
@@ -482,6 +485,7 @@ window.SITE_DATA = {
     },
     {
       "no": "P-04",
+      "featured": true,
       "img": "images/project-4.jpg",
       "imgAlt": "海外邮件群发系统项目封面——信封纸飞机与队列插画",
       "badge": "0→1 自建触达基建",
@@ -525,6 +529,7 @@ window.SITE_DATA = {
     },
     {
       "no": "P-05",
+      "featured": true,
       "img": "images/project-5.jpg",
       "imgAlt": "多渠道潜客 CRM 项目封面——商店门面与转化漏斗插画",
       "badge": "日活 10W+ · 企业级 CRM",
@@ -570,6 +575,7 @@ window.SITE_DATA = {
   "works": [
     {
       "no": "W-01",
+      "featured": true,
       "title": "求职作品集 · 本站",
       "titleEn": "PORTFOLIO SITE",
       "detailId": "portfolio",
@@ -584,6 +590,7 @@ window.SITE_DATA = {
     },
     {
       "no": "W-02",
+      "featured": true,
       "title": "CareerAgent · 求职工作台",
       "titleEn": "CAREER-AGENT",
       "detailId": "career-agent",
@@ -599,6 +606,7 @@ window.SITE_DATA = {
     },
     {
       "no": "W-03",
+      "featured": true,
       "title": "IM Gateway · 分布式 IM 网关",
       "titleEn": "IM-GATEWAY",
       "detailId": "im-gateway",
@@ -612,6 +620,7 @@ window.SITE_DATA = {
     },
     {
       "no": "W-04",
+      "featured": true,
       "title": "AegisLoop · Agent Runtime",
       "titleEn": "AEGISLOOP-RUNTIME",
       "detailId": "aegisloop",
@@ -630,6 +639,7 @@ window.SITE_DATA = {
     },
     {
       "no": "W-05",
+      "featured": false,
       "title": "Personal Agent · 贾维斯",
       "titleEn": "PERSONAL AGENT",
       "desc": "个人 AI 智能体（预告）：面向日常任务的个人智能助理，未来着手开发，覆盖任务与社交场景。",
@@ -641,6 +651,7 @@ window.SITE_DATA = {
     },
     {
       "no": "W-06",
+      "featured": false,
       "title": "AI Reply · 社交自动回复",
       "titleEn": "AI-REPLY",
       "desc": "AI 社交回复助手（预告）：自动回复社交 / 产品消息，缓解社恐与线上社交困难；可获取聊天记录、分析对方性格特点与需求，辅助更自然的互动。项目名待定。",
@@ -653,6 +664,7 @@ window.SITE_DATA = {
     },
     {
       "no": "W-07",
+      "featured": false,
       "title": "Skill Hub · 技能中枢",
       "titleEn": "SKILL HUB",
       "desc": "AI 技能中枢（预告）：聚合、规划与按需调用个人 AI 技能包，支持技能检索、索引与持续更新。",
@@ -672,7 +684,8 @@ window.SITE_DATA = {
         "ref": "投研工作台",
         "stack": "Deep Agents · LangGraph · LangChain · LlamaIndex",
         "proof": "3 套 Agent 系统 0→1 · Deep Agents 长任务编排 · MCP / A2A",
-        "refUrl": "https://comein.cn"
+        "refUrl": "https://comein.cn",
+        "detailId": "skill-01"
       },
       {
         "name": "RAG 与评测治理",
@@ -680,7 +693,8 @@ window.SITE_DATA = {
         "ref": "人脉搜索",
         "stack": "Agentic RAG · Few-Shot · Langfuse",
         "proof": "评测集作上线闸门，链路可追溯",
-        "refUrl": "https://lessie.cn"
+        "refUrl": "https://lessie.cn",
+        "detailId": "skill-01"
       },
       {
         "name": "AI 驱动编程",
@@ -688,7 +702,8 @@ window.SITE_DATA = {
         "ref": "本站",
         "stack": "Claude Code · Codex · Cursor",
         "proof": "需求到部署交由 Coding Agent 驱动",
-        "refUrl": "https://chenpeisheng.cn"
+        "refUrl": "https://chenpeisheng.cn",
+        "detailId": "skill-03"
       },
       {
         "name": "后端与网关",
@@ -696,7 +711,8 @@ window.SITE_DATA = {
         "ref": "CHANMESH",
         "stack": "Java / Spring 5 年 · Python · Go",
         "proof": "Java 5 年撑 SaaS；自建 IM 网关",
-        "refUrl": "https://github.com/shenge-work/im-gateway"
+        "refUrl": "https://github.com/shenge-work/im-gateway",
+        "detailId": "skill-05"
       },
       {
         "name": "数据与中间件",
@@ -704,7 +720,8 @@ window.SITE_DATA = {
         "ref": "KOL 中台",
         "stack": "Milvus · Kafka · Flink · Redis",
         "proof": "300+ 万达人画像日更，检索链路贯通",
-        "refUrl": "https://hicreator.ai"
+        "refUrl": "https://hicreator.ai",
+        "detailId": "skill-04"
       },
       {
         "name": "前端与交付",
@@ -712,7 +729,8 @@ window.SITE_DATA = {
         "ref": "营销 SaaS",
         "stack": "Vue · UniApp · Electron · K8s",
         "proof": "多端上线；CI/CD 与 Nexus 私服自建",
-        "refUrl": "https://hicreator.ai"
+        "refUrl": "https://hicreator.ai",
+        "detailId": "skill-05"
       }
     ],
     "toolboxTitle": "工具箱 TOOLBOX",
@@ -806,7 +824,39 @@ window.SITE_DATA = {
         ]
       }
     ],
-    "note": "不设自评分 —— 分数无法被验证，落点可以。持续探索：A2A 协议、Coding Agent 底层架构。"
+    "note": "不设自评分 —— 分数无法被验证，落点可以。持续探索：A2A 协议、Coding Agent 底层架构。",
+    "detail": [
+      {
+        "id": "skill-01",
+        "name": "Agent 框架",
+        "main": "<em>Deep Agents</em><small>（熟悉 · 任务规划 / 虚拟文件系统 / SubAgent 委派）</small> · <em>LangGraph</em><small>（精通 · 状态机 / 断点持久化 / 多 Agent 协作）</small> · <em>LangChain</em><small>（精通 · 工具链与链路编排）</small> · <em>LlamaIndex</em><small>（熟练 · 检索索引与 RAG 管道）</small> · <b>LangSmith / Langfuse</b><small>（熟练 · 追踪、评测与样本回流）</small>",
+        "sub": "Agent 范式：Supervisor / ReAct / 层级协作（精通）· Agentic RAG Few-Shot 自学习检索（熟练）· Context Engineering（熟练）· Tool Calling（精通）· MCP / A2A 协议（熟练 · 服务端开发与工具接入）· 多轮任务拆解与角色分配（熟练）"
+      },
+      {
+        "id": "skill-02",
+        "name": "Agent 工程化",
+        "main": "<em>通用 Agent 基座二开</em><small>（熟练 · QwenPaw / OpenCode）</small> · <b>Sandbox 云沙箱</b><small>（多租户隔离执行 · 弹性配额 · 环境快照与重建）</small> · <b>Tool / MCP / Skill 统一扩展体系</b> · <b>Agent / Skill 全生命周期管控</b>",
+        "sub": "LLM 评测体系（精通 · LLM / 工具 / 业务三级埋点与模型选型）· SSE 流式会话与 interrupt / resume 长任务恢复（熟练）· AI 资源精细化计费与链路追溯（熟练）· 多租户权限与资源隔离（熟练）· 发布依赖管理与日志上报"
+      },
+      {
+        "id": "skill-03",
+        "name": "AI 驱动编程",
+        "main": "<em class=\"em-b\">Claude Code / Codex / Cursor</em><small>（熟练 · 日常开发主力）</small> · <b>Vibe Coding 高效开发模式</b>",
+        "sub": "熟悉主流 Coding Agent 底层架构 · 从开发到部署全流程工程化落地"
+      },
+      {
+        "id": "skill-04",
+        "name": "数据与中间件",
+        "main": "<b>Milvus</b><small>（向量检索）</small> · <b>Kafka</b> · <b>Flink</b> · <b>Redis</b> · <b>PostgreSQL</b> · <b>MySQL</b> · <b>Elasticsearch</b>",
+        "sub": "RAG 检索链路与实时数据管道建设 · 缓存 / 消息队列场景化集成 · Agent 评测与会话埋点落仓"
+      },
+      {
+        "id": "skill-05",
+        "name": "开发语言",
+        "main": "<b>Python</b><small>（Agent 层主力）</small> · <em>Java</em><small>（主干 3 年 · 母语）</small> · <b>TypeScript / Node</b><small>（服务与工具链）</small> · <b>Golang</b><small>（网关类服务）</small>",
+        "sub": "Agent 服务的接口设计、鉴权与限流、异步任务与消息驱动编排 · Java 生态 5 年工程基本功支撑高并发服务落地"
+      }
+    ]
   },
   "awards": {
     "certs": [

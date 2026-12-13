@@ -235,49 +235,8 @@ body {
 .tags .t-o { background: var(--orange); color: #fff; }
 .tags .t-b { background: var(--blue); color: #fff; }
 
-/* ── 专业技能：分类 + 掌握层级两行式（ATS 友好） ── */
-.skill-cats { display: flex; flex-direction: column; }
-.skill-cat {
-  display: grid;
-  grid-template-columns: 112px 1fr;
-  gap: 4px 18px;
-  padding: 10px 0;
-  border-bottom: 1.5px dashed rgba(20, 19, 17, .3);
-}
-.skill-cat:last-child { border-bottom: none; padding-bottom: 2px; }
-.skill-cat:first-child { padding-top: 4px; }
-.skill-cat-name {
-  font-weight: 900;
-  font-size: 13.5px;
-  line-height: 1.5;
-  align-self: start;
-  padding-top: 1px;
-}
-.skill-row-main { font-size: 13px; line-height: 1.9; font-weight: 700; }
-.skill-row-main b { font-weight: 700; }
-.skill-row-main em {
-  font-style: normal;
-  font-weight: 700;
-  border: 1.5px solid var(--ink);
-  padding: 0 5px;
-  margin: 0 1px;
-  color: #fff;
-}
-/* 高亮块交替使用主题橙 / 蓝（与页面强调色体系一致）；.em-b 强制蓝色 */
-.skill-row-main em:nth-of-type(odd) { background: var(--orange); }
-.skill-row-main em:nth-of-type(even) { background: var(--blue); }
-.skill-row-main em.em-b { background: var(--blue); }
-.skill-row-main small {
-  font-size: 10px;
-  font-weight: 500;
-  color: var(--ink-soft);
-}
-.skill-row-sub {
-  font-size: 11.5px;
-  line-height: 1.7;
-  color: #7d786e;
-  margin-top: 1px;
-}
+/* ── 专业技能段已下线：内容迁往 data/site-data.json → skills.detail，
+   由 skills.html 详情页承载；样式同步移除，避免死代码留在打印页里 ── */
 
 .actions {
   max-width: 860px;
@@ -627,27 +586,14 @@ body {
   .sheet-head { padding: 10px 22px; }
   /* 要点行字距微收约 3%（肉眼不可辨），避免个别长行出现孤字换行 */
   .pts li { letter-spacing: -0.03em; }
-  /* 技能分类区块紧凑化，保证两页收束 */
-  .skill-cat { padding: 3px 0; }
-  .skill-row-main { line-height: 1.6; font-size: 12.3px; letter-spacing: -0.02em; }
-  .skill-row-main small { font-size: 9.5px; }
-  .skill-row-sub { line-height: 1.45; font-size: 10.8px; margin-top: 0; }
 
   /* ── 合并后的 PDF：只保留「彩色版」这一套版式（米白底 / 粗边框 / 彩色强调），
         并把原先黑白正式版里两处更克制的处理并进来 —— 一个按钮即最终稿。 ──
-     1) 专业技能高亮块由橙 / 蓝实心底改为「白底黑字 + 黑描边」的空白方框，
-        保留原有 1.5px 边框，宽度零变化，ATS 与黑白打印都友好；
+     1) 专业技能高亮块（空白方框化）已随技能段一起下线，简历不再渲染该区块；
      2) 板块序号色块的填充色沿用屏幕端 ARCHIVE 主题的橙 #FF5A1E，
         与网页简历里看到的完全一致，不再被打印态的深红覆盖。
      姓名保留屏幕端的橙色文字阴影（3px 3px 0 #FF5A1E），PDF 与网页一致。 */
   .sec-no { background: #FF5A1E; color: #ffffff; }
-  .sheet .skill-row-main em,
-  .sheet .skill-row-main em:nth-of-type(odd),
-  .sheet .skill-row-main em:nth-of-type(even),
-  .sheet .skill-row-main em.em-b {
-    background: #ffffff !important;
-    color: #000000 !important;
-  }
 }
 @media (max-width: 620px) {
   .head-name { font-size: 32px; }
@@ -655,8 +601,6 @@ body {
   .kv { grid-template-columns: 1fr; }
   .sheet-head { padding: 20px; }
   .sec { padding: 18px 20px; }
-  .skill-cat { grid-template-columns: 1fr; gap: 2px; }
-  .skill-cat-name { padding-top: 0; }
 }
 
 /* ── 打印效果预览组件（彩色 / 黑白并列；不影响真实导出） ── */
@@ -1561,7 +1505,7 @@ document.getElementById('dlpSend').addEventListener('click', function () {
    js/print-preview.js 的彩色 / 黑白并列预览，预览里的「按此效果打印」再调用
    同一个 window.print()。预览图由 scripts/render_print_previews.mjs 从真实
    导出的 PDF 栅格化生成（黑白版为像素级灰度化），不靠 CSS 模拟打印效果。
-   打印样式里已把原先黑白正式版的三处克制处理（姓名无阴影 / 技能空白方框 /
+   打印样式里已把原先黑白正式版的两处克制处理（姓名无阴影 /
    序号色块与网页同色）合并进来，不再有第二套 bw-print 模式与灰度头像替换。 */
 
 /* 先按「默认加锁」渲染一次；通用组件挂载后会广播授权态，已批准的记录会自动解锁 */

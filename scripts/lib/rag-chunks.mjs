@@ -202,8 +202,10 @@ export function buildChunks(data, opts = {}) {
     });
   });
 
-  /* ── 技能组：main + sub 合成一片，技能名进标题 ── */
-  (r.skills || []).forEach((s, si) => {
+  /* ── 技能组：main + sub 合成一片，技能名进标题 ──
+     原 resume.skills 已迁往 skills.detail（简历正文不再展示技能段），
+     片 id（skill-01…）保持不变，指向新的 skills.html 详情页。 */
+  ((data.skills && data.skills.detail) || []).forEach((s, si) => {
     push({
       id: s.id,
       kind: 'skill_group',
@@ -212,8 +214,8 @@ export function buildChunks(data, opts = {}) {
       entity_type: 'skill',
       title: `专业技能 · ${s.name}`,
       text: `【专业技能 · ${s.name}】${clean(s.main)} ${clean(s.sub)}`.replace(/\s+/g, ' '),
-      url: 'resume.html',
-      source_path: `${sourcePath}#/resume/skills/${si}`,
+      url: 'skills.html',
+      source_path: `${sourcePath}#/skills/detail/${si}`,
     });
   });
 

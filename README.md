@@ -11,7 +11,7 @@
 > Cloudflare Pages Functions + D1 + Vectorize + Workers AI，外加腾讯云 TTS。  
 > 展示内容以仓库 `data/site-data.json` 为脱敏生成源；线上真人数据存放于 D1 `site_content`（见[数据与内容模型](#数据与内容模型)分层）。
 
-- **线上站点**：<https://chenpeisheng.cn/> · [在线简历](https://chenpeisheng.cn/resume.html) · [JD 岗位匹配](https://chenpeisheng.cn/jd.html)
+- **线上站点**：<https://chenpeisheng.cn/> · [在线简历](https://chenpeisheng.cn/resume.html) · [技能档案](https://chenpeisheng.cn/skills.html) · [项目档案库](https://chenpeisheng.cn/projects.html) · [JD 岗位匹配](https://chenpeisheng.cn/jd.html)
 - **备用线路**：<https://shenge-work.pages.dev/>（同一套构建产物）
 - **管理后台**：<https://chenpeisheng.cn/admin>（免密登录，见 [交互与后台](#交互与后台)）
 
@@ -58,9 +58,10 @@
 
 ### 展示层
 
-- **主页** `index.html`：Hero + 9 个板块（关于我 / 项目作品（企业项目 + 个人作品同轨横向滚动，可拖拽）/ 工作经历 / 专业技能 / 教育经历 / 获奖证书 / 求职意向 / 联系方式 / 留言板），数据驱动渲染。
-- **在线简历** `resume.html`：ATS 友好的 A4 两页版式，由数据生成；支持浏览器打印、黑白省墨打印、打印效果预览，以及页内「自动投递」。
-- **独立页**：`jd.html`（岗位匹配）、`company.html?c=<id>`（公司档案抽屉，含高管轮播与 360° 全景）、`school.html`（学校档案，验证码默认加锁）、`work/*.html`（作品案例页）。
+- **主页** `index.html`：Hero + 9 个板块（关于我 / 项目作品（只放精选：企业项目 + 个人作品同轨横向滚动，可拖拽）/ 工作经历 / 专业技能 / 教育经历 / 获奖证书 / 求职意向 / 联系方式 / 留言板），数据驱动渲染。
+- **在线简历** `resume.html`：ATS 友好的 A4 两页版式，由数据生成（技能段已外迁，版面让给经历与项目）；支持浏览器打印、黑白省墨打印、打印效果预览，以及页内「自动投递」。
+- **技能档案** `skills.html`：主页「专业技能」六张能力卡整卡可点进入；数据来自 `skills.detail`（原 `resume.skills`），五组技能与掌握层级全量直出，锚点直达（`skills.html#skill-01`）。
+- **独立页**：`projects.html`（项目档案库：全量企业项目 + 个人作品，卡片与首页同款，支持精选 / 企业 / 个人筛选与分页，点「项目作品」标题即达）、`jd.html`（岗位匹配）、`company.html?c=<id>`（公司档案抽屉，含高管轮播与 360° 全景）、`school.html`（学校档案，验证码默认加锁）、`work/*.html`（作品案例页）。
 - **视觉系统**：Neo-brutalism 纸感设计（米白 `#F3EEE2` / 卡片 `#FFFCF4` / 4px 描边 / 硬偏移阴影），四套配色主题，桌面与移动端自适应。
 - **分享卡**：竖版 / 方形宣传图预览与下载；资源支持一键 CDN 重写（`js/asset-cdn.js` + `data/asset-map.js`）。
 
@@ -161,6 +162,7 @@ PORT=8878 TURNSTILE_SECRET=test node scripts/dev-api-server.mjs   # 严格限流
 ```bash
 # 内容只改 data/site-data.json，然后重建生成物
 node scripts/render_resume.mjs          # 简历 HTML
+node scripts/render_skills_detail.mjs   # 技能档案页 skills.html
 node scripts/render_work_details.mjs    # 作品案例页
 python3 scripts/sync_site_data.py       # data/site-data.js 快照
 
@@ -221,12 +223,13 @@ Cloudflare Pages → Settings → Variables and Secrets 配置（Secret 类型�
 
 ## 数据与内容模型
 
-**单一数据模型**：同一份 canonical JSON 决定简历与主页的全部文案；`resume.html`、`work/*.html`、`data/site-data.js` 都是生成物，**不要手改**——CI 会逐字比对，改错地方直接红。
+**单一数据模型**：同一份 canonical JSON 决定简历与主页的全部文案；`resume.html`、`skills.html`、`work/*.html`、`data/site-data.js` 都是生成物，**不要手改**——CI 会逐字比对，改错地方直接红。
 
 ```text
 data/site-data.json（仓库脱敏副本）
         │
         ├─▶ scripts/render_resume.mjs ────▶ resume.html
+        ├─▶ scripts/render_skills_detail.mjs ▶ skills.html
         ├─▶ scripts/render_work_details.mjs ▶ work/*.html
         ├─▶ scripts/sync_site_data.py ────▶ data/site-data.js
         ├─▶ scripts/build_rag_chunks.mjs ─▶ .temp/rag 切片种子（本地排查 / 冷启动灌库）
@@ -292,7 +295,7 @@ npx wrangler d1 execute portfolio-db --remote --file=db/migrations/<file>.sql
 
 ```text
 .
-├── index.html / resume.html / jd.html / company.html / school.html / 404.html
+├── index.html / resume.html / skills.html / projects.html / jd.html / company.html / school.html / 404.html
 ├── css/                     # 设计系统、主题、各独立页样式、字体
 ├── js/                      # main.js（渲染与交互）、AI 面板/语音/皮肤、JD、档案、计数、埋点
 ├── data/                    # 脱敏源副本 + 资源映射 + 公司/学校/人物档案
@@ -309,7 +312,7 @@ npx wrangler d1 execute portfolio-db --remote --file=db/migrations/<file>.sql
 ├── miniprogram/             # 微信小程序扫码登录端
 ├── scripts/                 # 生成链、构建、部署、联调、备份、自检
 ├── templates/               # 简历与案例页模板
-├── tests/                   # node:test 单测（29 个文件）
+├── tests/                   # node:test 单测（含 projects-archive 档案库契约）
 ├── tools/ variants/ work/   # 桌宠制作脚本、简历变体、作品案例页
 ├── worker/
 │   ├── kb/                  # 语义层 Worker resume-kb-api（embed / query / rerank / rebuild）
@@ -360,7 +363,7 @@ python3 scripts/sync_site_data.py --check
 
 **空数据板块自动隐藏**：主页各板块按数据自动收起，fork 后没有对应内容不必删代码——把 `data/site-data.json` 里相应数组留空（或只放空对象）即可，整节连同导航项一起消失、后续编号自动重排。三处特例：
 
-- **项目作品**（`projects` + `works`）：企业项目卡与个人作品卡已合并为同一板块；两边都为空（或只有空对象）→ 整节连同导航项一起隐藏，任一侧有数据即展示；
+- **项目作品**（`projects` + `works`）：企业项目卡与个人作品卡已合并为同一板块；两边都为空（或只有空对象）→ 整节连同导航项一起隐藏，任一侧有数据即展示。首页轨道只渲染 `featured !== false` 的**精选**；把某条的 `featured` 改成 `false` 即从首页撤下，但仍留在 `projects.html` 全量档案库里（分页 / 筛选）；
 - **GitHub 贡献热力图**：`/api/contributions` 现拉 GitHub 公开日历（5 分钟 KV 缓存），不可用才回退 `data/contributions.json`；两者都没有贡献 / 无 `days` 或**无你的 `username`** → 整块不展示（不会回退到原作者的 GitHub 地址）；
 - **页脚推荐的人**：`data/people.json` 的 `people` 留空 → 整节隐藏。
 
@@ -397,7 +400,7 @@ npx wrangler pages deploy dist --branch=preview-check            # 发一个预�
 
 欢迎 issue 与 PR。开始前请读 [CONTRIBUTING.md](CONTRIBUTING.md)，重点三条：
 
-1. **不要手改生成物**（`resume.html`、`work/*.html`、`data/site-data.js`）——改数据或模板，然后跑生成脚本。
+1. **不要手改生成物**（`resume.html`、`skills.html`、`work/*.html`、`data/site-data.js`）——改数据或模板，然后跑生成脚本。
 2. **不要把个人隐私写进仓库**：手机号、验证码、密钥、真实设备数据一律不入库。
 3. **前端用 Astro + React 岛屿**（迁移方案与验收台账见 [docs/react-refactor-plan.md](docs/react-refactor-plan.md)）；新增接口先写纯函数 + 单测，再接到 Functions。
 

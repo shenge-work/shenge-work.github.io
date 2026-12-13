@@ -1,0 +1,22 @@
+---
+// /skills.html —— 专业技能详情页（主页 SEC.04 能力卡的落地档案）
+//
+// 策略【单源等价】（与 resume.astro 同款）：构建期调用旧链同一个 render()
+// （scripts/render_skills_detail.mjs），模板文本显式注入——bundle 后
+// import.meta.url 失效，其内部读盘路径不可用；frontmatter 以 process.cwd()
+// 读同一份 templates/skills-detail.template.html + data/site-data.json，
+// 以 <Fragment set:html> 注入完整静态 HTML。构建产物与根目录 skills.html
+// 逐字一致，等价由结构保证而非测试保证。
+//
+// 真相源链（不变）：data/site-data.json → skills.detail →
+//   ├─ scripts/render_skills_detail.mjs → skills.html（根目录生成物 · 生产/备份线）
+//   └─ src/pages/skills.astro（本页 · 构建期同一 render → dist-react/skills.html）
+
+import { readFileSync } from 'node:fs';
+import { render } from '../../scripts/render_skills_detail.mjs';
+import siteData from '@data/site-data.json';
+
+const html = render(siteData, readFileSync('templates/skills-detail.template.html', 'utf8'));
+---
+
+<Fragment set:html={html} />

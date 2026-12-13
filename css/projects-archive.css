@@ -1,0 +1,315 @@
+/* ════════════════════════════════════════════════════════════
+   项目档案库 / PROJECT ARCHIVE（projects.html）
+   ────────────────────────────────────────────────────────────
+   定位：首页横向轨道只放精选；本页是全量项目（企业项目 + 个人作品），
+   卡片外壳直接复用 style.css 的 .proj-card / .work-cover，不另造一套视觉，
+   这里只补「页面框架 + 筛选条 + 网格 + 分页」四块。
+   ════════════════════════════════════════════════════════════ */
+
+/* 本页不加载整站 JS：入场动画直接放行，避免 .reveal 初始态把内容藏住 */
+.reveal { opacity: 1 !important; transform: none !important; }
+
+/* ── 顶栏：与 jd.html / 简历页同一套深色档案头 ── */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  background: var(--ink);
+  color: var(--paper);
+  border-bottom: var(--border);
+}
+.topbar-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.tb-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.tb-left a {
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  letter-spacing: .05em;
+  white-space: nowrap;
+}
+.tb-left a:hover { color: var(--orange); }
+.tb-brand {
+  font-weight: 900;
+  font-size: 12px;
+  letter-spacing: .14em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tb-right a {
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  opacity: .8;
+  white-space: nowrap;
+}
+.tb-right a:hover { opacity: 1; color: var(--orange); }
+
+/* ── 页面框架 ── */
+.archive-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 20px 74px;
+}
+/* 独立页不需要首页那种 96px 板块呼吸：把 .section 的内边距收回，首屏直接见到筛选条与卡片 */
+.archive-page .section {
+  padding: 0;
+  max-width: none;
+  content-visibility: visible;
+}
+.archive-page .section-head { margin-bottom: 26px; }
+.archive-lead {
+  max-width: 860px;
+  margin-top: 6px;
+  font-size: 15.5px;
+  color: var(--ink-soft);
+}
+.archive-lead b { color: var(--ink); }
+
+/* ── 筛选条：左边分类按钮，右边统计 ── */
+.archive-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-top: 26px;
+  padding: 14px 16px;
+  background: var(--card);
+  border: var(--border-thick);
+  box-shadow: var(--shadow-sm);
+}
+.archive-filters { display: flex; flex-wrap: wrap; gap: 10px; }
+.archive-filters button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 13px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  color: var(--ink);
+  background: var(--card);
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  cursor: pointer;
+  transition: transform .12s ease, box-shadow .12s ease, background .12s ease, color .12s ease;
+}
+.archive-filters button b {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 6px;
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  line-height: 1.5;
+}
+@media (hover: hover) {
+  .archive-filters button:hover { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--ink); }
+}
+.archive-filters button:active { transform: translate(1px, 1px); box-shadow: 2px 2px 0 var(--ink); }
+.archive-filters button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.archive-filters button.on {
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: 4px 4px 0 var(--orange);
+}
+.archive-filters button.on b {
+  background: var(--orange);
+  color: var(--accent-text);
+  border-color: var(--orange);
+}
+.archive-count {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+.archive-count b { color: var(--ink); }
+
+/* ── 卡片网格：卡片本体来自 .proj-card（边框 / 阴影 / 标题 / 标签全套继承）──
+   轨道里靠奇偶微旋转制造手感；列表页要整齐对齐，所以静态取消旋转，
+   悬停仍保留「抬起 + 实心投影」，跟首页是同一套反馈。 */
+.archive-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 30px 26px;
+  margin-top: 28px;
+}
+.archive-grid .proj-card,
+.archive-grid .proj-card:nth-child(odd),
+.archive-grid .proj-card:nth-child(even) { transform: none; }
+.archive-grid .proj-card:focus-visible { box-shadow: 8px 12px 0 var(--blue); }
+@media (hover: hover) {
+  .archive-grid .proj-card:hover,
+  .archive-grid .proj-card:nth-child(odd):hover,
+  .archive-grid .proj-card:nth-child(even):hover {
+    transform: translateY(-8px);
+    box-shadow: 10px 16px 0 var(--ink);
+    z-index: 2;
+  }
+}
+/* 网格列比轨道窄：标题 / 内边距按列宽收一档，避免四行标题把卡片拉太长 */
+.archive-grid .proj-body { padding: 18px 20px 22px; }
+.archive-grid .proj-title { font-size: clamp(20px, 2.1vw, 26px); }
+.archive-grid .proj-title-en { font-size: .52em; }
+.archive-grid .proj-desc { font-size: 14.5px; }
+.archive-grid .proj-stack { margin-top: 14px; }
+.archive-grid .proj-stack span { font-size: 11px; padding: 4px 8px; }
+.archive-grid .proj-meta { gap: 8px; margin-bottom: 9px; }
+
+/* 翻页 / 换筛选时卡片重绘：短促淡入，说明「换了一批」而不是页面抖了 */
+.archive-grid.is-swapping { opacity: .35; transition: opacity .12s ease; }
+
+/* ── 空态 ── */
+.archive-empty {
+  margin-top: 44px;
+  padding: 40px 20px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--ink-soft);
+  border: 3px dashed var(--ink);
+  background: var(--card);
+}
+.archive-empty a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.archive-empty a:hover { color: var(--orange); }
+
+/* ── 分页：上一页 / 页码 / 下一页 + 当前范围 ── */
+.archive-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 42px;
+}
+.archive-pager button {
+  min-width: 44px;
+  height: 44px;
+  padding: 0 12px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--card);
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  cursor: pointer;
+  transition: transform .12s ease, box-shadow .12s ease, background .12s ease, color .12s ease;
+}
+@media (hover: hover) {
+  .archive-pager button:not(:disabled):hover { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--ink); background: var(--paper); }
+}
+.archive-pager button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.archive-pager button[aria-current="page"] {
+  background: var(--orange);
+  color: var(--accent-text);
+  box-shadow: 4px 4px 0 var(--ink);
+  cursor: default;
+}
+.archive-pager button:disabled { opacity: .35; cursor: not-allowed; box-shadow: 2px 2px 0 var(--ink); }
+.archive-pager .pager-gap {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--ink-soft);
+  padding: 0 2px;
+}
+.archive-pager .pager-info {
+  flex-basis: 100%;
+  margin-top: 10px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  letter-spacing: .02em;
+}
+
+/* ── 页脚说明 ── */
+.archive-legend {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 30px;
+  padding-top: 14px;
+  border-top: 2px dashed var(--ink);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-soft);
+}
+.archive-legend span { display: inline-flex; align-items: center; gap: 7px; }
+.archive-legend .legend-dot {
+  width: 9px;
+  height: 9px;
+  background: var(--orange);
+  border: 2px solid var(--ink);
+  display: inline-block;
+}
+.archive-legend code {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 0 4px;
+  background: var(--card);
+  border: 1px solid var(--ink);
+}
+
+.archive-foot {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px 36px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-soft);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: space-between;
+}
+.archive-foot a { color: var(--ink); text-decoration: underline; }
+
+/* ── 响应式：1200 以内两列，平板一列到两列，手机单列 ── */
+@media (max-width: 1080px) {
+  .archive-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 22px; }
+}
+@media (max-width: 680px) {
+  .archive-page { padding: 20px 14px 54px; }
+  .archive-page .section-head { margin-bottom: 18px; gap: 10px; }
+  .archive-page .section-line,
+  .archive-page .section-coord { display: none; }
+  .archive-page .section-title { font-size: clamp(28px, 8vw, 34px); }
+  .archive-lead { font-size: 14px; line-height: 1.7; }
+  .archive-grid { grid-template-columns: minmax(0, 1fr); gap: 22px; margin-top: 22px; }
+  .archive-bar { padding: 12px; gap: 12px; align-items: stretch; }
+  .archive-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 8px;
+  }
+  .archive-filters button { justify-content: space-between; padding: 8px 10px; font-size: 11.5px; }
+  .archive-count { font-size: 11.5px; white-space: normal; text-align: right; }
+  .archive-pager { gap: 6px; margin-top: 30px; }
+  .archive-pager button { min-width: 40px; height: 40px; font-size: 12px; padding: 0 9px; }
+  .tb-right { display: none; }
+  .tb-brand { font-size: 11px; }
+}
+
+/* ── 打印 / 存 PDF：只留标题、筛选结果与卡片，分页交互件不上纸 ── */
+@media print {
+  html[data-theme] { --paper: #fff; --card: #fff; --ink: #000; --ink-soft: #333; --shadow: none; --shadow-sm: none; }
+  body { background: #fff; color: #000; }
+  .topbar, .archive-foot, .archive-pager, .archive-filters { display: none !important; }
+  .archive-page { padding: 0; max-width: none; }
+  .archive-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .archive-grid .proj-card { break-inside: avoid; box-shadow: none; }
+  .archive-grid .proj-card:nth-child(even) { transform: none; }
+}

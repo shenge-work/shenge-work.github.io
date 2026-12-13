@@ -169,22 +169,8 @@ function projectsSection(r) {
   return section('项目经历', '03', '项目经历', inner);
 }
 
-function skillsSection(r) {
-  const inner = ['    <div class="skill-cats">'];
-  r.skills.forEach((s) => {
-    inner.push(
-      '      <div class="skill-cat">',
-      `        <p class="skill-cat-name">${esc(s.name)}</p>`,
-      '        <div>',
-      `          <p class="skill-row-main">${raw(s.main)}</p>`,
-      `          <p class="skill-row-sub">${raw(s.sub)}</p>`,
-      '        </div>',
-      '      </div>',
-    );
-  });
-  inner.push('    </div>');
-  return section('专业技能', '04', '专业技能', inner);
-}
+/* 专业技能段已下线：内容迁往 data/site-data.json → skills.detail，
+   由 skills.html（scripts/render_skills_detail.mjs 生成）承载，简历正文不再渲染。 */
 
 /* 学校名即学校档案入口：与公司名同款，href 用线上绝对地址，
    打印成 PDF 后 Chrome 会把它转成可点击的链接注释；
@@ -208,7 +194,7 @@ function educationSection(r) {
        数据仍保留在 data/site-data.json（校验与知识库要读），这里只去掉版面。 */
     '    </div>',
   ];
-  return section('教育经历', '05', '教育经历', inner);
+  return section('教育经历', '04', '教育经历', inner);
 }
 
 function renderBody(r) {
@@ -217,7 +203,6 @@ function renderBody(r) {
     summarySection(r),
     experienceSection(r),
     projectsSection(r),
-    skillsSection(r),
     educationSection(r),
   ].map((sec) => sec.join('\n')).join('\n\n');
 }

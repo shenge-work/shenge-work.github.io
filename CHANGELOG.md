@@ -3,6 +3,41 @@
 本仓库按日期记录变更（未打语义化版本 tag）。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)；
 更早的历史见 `git log`。
 
+## 2026-12-13
+
+### 新增
+- **项目档案库独立页 `projects.html`**：主页「项目作品」标题文字现在可点（悬停变橙 + 粗下划线与 ↗ 提示），
+  直达全量项目列表；首页横向轨道改为只放**精选**，档案库收录全部企业项目与个人作品（含未精选）。
+  卡片直接复用 `.proj-card` / `.work-cover` 外壳，与首页同款；新增筛选（全部 / 精选 / 企业项目 / 个人作品）、
+  每页 6 张的分页、`?f=&p=` URL 状态同步、左右方向键翻页、企业项目详情弹窗（含实战视频），
+  以及图片缺失时退回排版封面。新增 `css/projects-archive.css`、`js/projects-archive.js`、
+  `tests/projects-archive.test.mjs`；`sitemap.xml` 收录该页；`scripts/pages-build.sh` 的根目录
+  自动收集无需再改白名单。
+- **精选字段 `featured`**：`data/site-data.json` 的 `projects` / `works` 每条新增布尔字段（缺省按精选处理），
+  首页 `js/main.js` 与 `src/pages/index.astro` 同口径过滤；当前把三条「预告 · 规划中」（W-05 ~ W-07）
+  设为 `false`，它们只出现在档案库。`src/features/index/data.ts` 的 zod 契约同步补字段。
+- **技能档案独立页 `skills.html`**：主页「专业技能」六张能力卡整卡可点（覆盖层链接 `.cap-link`，
+  悬停底色微亮 + 「技能档案 ↗」标签变橙，`cap-ref` 外链保持独立可点），按 `rows[].detailId`
+  锚点直达对应技能组（`skills.html#skill-01`，目标卡橙色投影高亮）。数据由 `skills.detail` 直出，
+  新增 `scripts/render_skills_detail.mjs` + `templates/skills-detail.template.html` +
+  `src/pages/skills.astro`（与 resume.astro 同款单源等价），`sitemap.xml` 收录，
+  `pages-build.sh` 混排清单纳入。
+
+### 调整
+- **简历移除专业技能段**：`resume.skills` 五组技能整体迁往 `data/site-data.json` → `skills.detail`
+  （数据一字未删），简历正文不再渲染技能段（版面让给经历与项目，正文 3704 → 2733 字），
+  段编号重排为 01 个人简介 / 02 工作经历 / 03 项目经历 / 04 教育经历；模板内 `skill-cat` 相关
+  CSS 同步移除，打印预览图与投递 PDF 已重新生成（`render_print_previews.mjs`，仍是 2 页）。
+  下游同口径更新：知识库切片（`rag-chunks.mjs`，`skill-01…05` 片 id 不变，指向 skills.html）、
+  投递邮件提炼（`deliver-content.js`）、JD 变体（`variant.js` / `plan_variant.mjs` / `render_variant.mjs`）、
+  内容校验（`validate_content.mjs`：技能预算改查 `skills.detail`，`rows[].detailId` 必须指向真实锚点，
+  简历字数预算不再计入技能）、zod 契约（`data.ts`）。新增 `tests/skills-detail.test.mjs`（7 项）。
+
+### 文档
+- README 的功能一览、独立页清单、目录结构与「空数据板块」说明补上档案库与精选口径。
+- README 与 `docs/cloudflare-rag-admin-plan.md` 同步技能段外迁：生成物清单加 `skills.html`，
+  简历版面预算表标注「专业技能不再由简历承载」。
+
 ## 2026-12-04
 
 ### 调整

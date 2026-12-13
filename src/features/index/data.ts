@@ -65,6 +65,8 @@ const ProjectSchema = z.object({
   img: z.string().optional(),
   imgAlt: z.string().optional(),
   no: z.string().optional(),
+  /* 精选标记：false = 只进 projects.html 完整档案库，不上首页横向轨道 */
+  featured: z.boolean().optional(),
   company: z.string().optional(),
   url: z.string().optional(),
   note: z.string().optional(),
@@ -99,6 +101,8 @@ const WorkSchema = z.object({
   live: z.string().optional(),
   status: z.string().optional(),
   img: z.string().optional(),
+  /* 同上：精选标记只影响首页轨道，不影响档案库全量 */
+  featured: z.boolean().optional(),
 }).passthrough();
 
 const SkillsSchema = z.object({
@@ -109,6 +113,8 @@ const SkillsSchema = z.object({
     refUrl: z.string().optional(),
     stack: z.string().optional(),
     proof: z.string().optional(),
+    /* 卡片 → skills.html 档案锚点（skill-01…）；缺省时整卡链到详情页顶部 */
+    detailId: z.string().optional(),
   })).optional(),
   bars: z.array(z.object({
     label: z.string().optional(),
@@ -121,6 +127,13 @@ const SkillsSchema = z.object({
   })).optional(),
   toolbox: z.array(z.object({ text: z.string().optional(), cls: z.string().optional() })).optional(),
   note: z.string().optional(),
+  /* 完整技能档案（原 resume.skills 迁移而来）：skills.html 详情页渲染，简历不再展示 */
+  detail: z.array(z.object({
+    id: z.string().optional(),
+    name: z.string().optional(),
+    main: z.string().optional(),
+    sub: z.string().optional(),
+  })).optional(),
 }).passthrough();
 
 const EducationSchema = z.object({
