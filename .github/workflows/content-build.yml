@@ -166,5 +166,13 @@ jobs:
           python3 scripts/sync_people.py --check
 
       # 含投递凭证、限流、防爬虫中间件的回归用例
+      - uses: pnpm/action-setup@v4
+        with:
+          version: '12.23.0'
+
+      # 用例直接 import jsdom，需要先装 devDependencies（同 tests 工作流）
+      - name: 安装测试依赖
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
       - name: 单元测试
         run: node --test tests/*.test.mjs

@@ -21,9 +21,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: pnpm/action-setup@v4
+        with:
+          version: '12.23.0'
+
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+          cache: 'pnpm'
+
+      # node:test 用例里 visits / people-analytics 直接 import jsdom；
+      # 不装 devDependencies 会 ERR_MODULE_NOT_FOUND，CI 从 2026-12-05 起一直红。
+      - name: 安装依赖（jsdom 等测试依赖）
+        run: pnpm install --frozen-lockfile --ignore-scripts
 
       - name: 语法检查（前端与会话脚本 / 后台 Functions）
         run: |
