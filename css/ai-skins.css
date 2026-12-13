@@ -16,7 +16,7 @@ body.has-ai-skin .ai-fab {
 /* 主动打招呼气泡：锚到角色头顶正上方（原来 240px 落在角色胸口，看起来像贴在人身上） */
 body.has-ai-skin .ai-fab-tip { bottom: 300px; right: 18px; }
 @media (max-width: 560px) {
-  body.has-ai-skin .ai-fab-tip { bottom: 124px; right: 10px; }
+  body.has-ai-skin .ai-fab-tip { bottom: 104px; right: 6px; }
 }
 
 /* ── 角色舞台 ─────────────────────────────────────────────── */
@@ -363,12 +363,13 @@ model-viewer.ai-mv {
 
 /* ── 响应式 / 可访问性 ───────────────────────────────────── */
 @media (max-width: 560px) {
-  .ai-stage { width: 116px; height: 156px; right: 10px; bottom: 10px; }
-  .ai-stage-hint { top: 2px; font-size: 8.5px; letter-spacing: .04em; padding: 3px 5px 4px; }
-  .ai-stage-think { top: 22px; padding: 4px 6px; gap: 3px; }
+  /* 手机常驻角色收窄贴边：原 116×156 在 320px 屏占 36% 宽，会压住正文末列 */
+  .ai-stage { width: 96px; height: 132px; right: 4px; bottom: 4px; }
+  .ai-stage-hint { top: 2px; font-size: 8px; letter-spacing: .02em; padding: 3px 4px 4px; gap: 3px; }
+  .ai-stage-think { top: 20px; padding: 4px 6px; gap: 3px; }
   .ai-stage-think::after { width: 6px; height: 6px; bottom: -4px; }
   .ai-stage-think i { width: 3px; height: 3px; }
-  .ai-stage-ground { bottom: 20px; width: 62px; height: 10px; }
+  .ai-stage-ground { bottom: 18px; width: 54px; height: 9px; }
   .ai-skin-menu { right: 12px; left: 12px; bottom: 64px; width: auto; }
   .ai-skin-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

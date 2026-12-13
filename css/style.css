@@ -1211,6 +1211,8 @@ body.bar-tight .nav.open a { font-size: 17px; padding: 12px 10px; border-bottom:
   outline: 3px solid var(--blue);
   outline-offset: 6px;
 }
+/* 触屏版轨道说明：默认只给桌面看长文案，窄屏由 680px 媒体查询切换 */
+.proj-hint-touch { display: none; }
 /* 轨道说明里的「翻完整档案库」入口：与说明同一行，橙色高亮 */
 .proj-hint-all {
   color: var(--ink);
@@ -2164,7 +2166,26 @@ a.cap-ref:hover, a.cap-ref:focus-visible {
   .proj-stack { gap: 6px; margin-top: 14px; }
   .proj-stack span { font-size: 11px; padding: 4px 8px; }
   .proj-meta { gap: 8px; }
-  .proj-hint { font-size: 12px; margin-top: 32px; }
+  /* 轨道说明：基础样式是 flex 居中，窄屏下匿名文本 flex item 会被两侧箭头 /
+     长链接挤成 4~5 字一行的竖排窄列（320px 下整段高达 693px）。改为块级
+     排版 + 触屏文案（「鼠标拖拽 / 悬停暂停」在手机上不适用）。 */
+  .proj-hint {
+    display: block;
+    text-align: left;
+    line-height: 1.85;
+    font-size: 12px;
+    margin-top: 28px;
+  }
+  .proj-hint .pixel-arrow,
+  .proj-hint-desktop { display: none; }
+  .proj-hint-touch { display: inline; }
+  .proj-hint-all {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    margin-top: 8px;
+    white-space: normal;
+  }
   .proj-no { font-size: 13px; padding: 5px 8px; }
 
   /* ── 专业技能 ── */
@@ -2249,6 +2270,30 @@ a.cap-ref:hover, a.cap-ref:focus-visible {
 
   /* ── Toast ── */
   .toast { bottom: 20px; font-size: 13px; padding: 11px 18px; }
+
+  /* ── 触屏可用性：主要可点元素补到 40px 最小高度（桌面视觉不变）── */
+  .share-btn, .wall-refresh { min-height: 40px; }
+  .proj-link { display: inline-flex; align-items: center; min-height: 40px; }
+  .tag.cap-ref { display: inline-flex; align-items: center; min-height: 38px; }
+
+  /* ── 窄屏不再单行省略：推荐语 / 封面技术栈允许两行读全 ── */
+  .fp-reason {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+    line-height: 1.45;
+    overflow: hidden;
+  }
+}
+
+/* ══════════════ 超窄屏（≤380px）首屏按钮 ══════════════
+   三按钮 flex:1 平分后每个仅 89px，文字被挤成 2~3 行竖排（按钮高 76px）。
+   改成两列 + 末项满宽，文字恢复单行，点击目标也更好按。 */
+@media (max-width: 380px) {
+  .hero-cta { gap: 8px; }
+  .hero-cta .btn { flex: 1 1 calc(50% - 4px); padding: 12px 10px; }
+  .hero-cta .btn:last-child { flex: 1 1 100%; }
 }
 
 /* ══════════════ 无障碍：减少动画 ══════════════ */
@@ -2771,6 +2816,14 @@ a.cap-ref:hover, a.cap-ref:focus-visible {
 @media (max-width: 620px) {
   .works-set { gap: 16px; padding-right: 16px; }
   .works-track .proj-card { width: min(88vw, 340px); }
+  /* 封面底栏基础样式在文件后面（white-space:nowrap），窄屏覆盖必须放在它之后 */
+  .work-cover-foot {
+    display: block;
+    white-space: normal;
+    text-overflow: clip;
+    line-height: 1.45;
+    overflow: hidden;
+  }
   .works-track .proj-title { font-size: 20px; }
   .works-track .proj-body { padding: 16px 16px 20px; }
   .work-cover-fallback { padding: 12px 16px; }

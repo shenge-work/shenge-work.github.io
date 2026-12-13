@@ -27,7 +27,7 @@ const TEMPLATE_FILE = resolve(ROOT, 'templates/skills-detail.template.html');
 const OUTPUT_FILE = resolve(ROOT, 'skills.html');
 
 /* 缓存版本：css/style.css 有改动时同步 bump（主页 index.html 用同一版本号） */
-const STYLE_VER = '20261213i';
+const STYLE_VER = '20261214a';
 
 const BANNER = [
   '<!-- AUTO-GENERATED FILE — 请勿手改 -->',
