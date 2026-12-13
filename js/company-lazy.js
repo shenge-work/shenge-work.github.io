@@ -23,7 +23,7 @@
   if (window.CompanyProfile) return; /* 档案脚本已由页面同步加载（如独立档案页） */
 
   var FILES = [
-    'data/company-profiles.js?v=20261125g',
+    'data/company-profiles.js?v=20261214a',
     'js/cp-panorama.js?v=20261125g',
     'js/company-social.js?v=20261125g',
     'js/secure-access.js?v=20261201a',

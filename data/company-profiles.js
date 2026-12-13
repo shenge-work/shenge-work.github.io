@@ -3293,6 +3293,9 @@ window.COMPANY_PROFILES = {
     "sujing": {
       "id": "sujing",
       "code": "SPD",
+      "logo": "images/company/sujing/logo.png",
+      "logoSource": 6,
+      "logoNote": "公司 logo 取自 SPEEDIANCE 官方 App 图标（App Store，开发者为深圳速境生活科技有限公司），与 BOSS直聘速境生活公司主页顶部标识一致，仅用于本档案的公司识别。",
       "name": "深圳速境生活科技有限公司",
       "shortName": "速境生活",
       "industry": "智能硬件 · 家庭数字力量健身（SPEEDIANCE）",
