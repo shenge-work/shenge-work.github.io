@@ -777,6 +777,7 @@ body.pv-open { overflow: hidden; }
       </div>
         <p class="cp-quick" data-cp-quick="comein"></p>
       <ul class="pts">
+        <li>落地「投研大脑」思维链（CoT）体系：把业绩点评、观点对比、信号挖掘等 12 款场景 Agent 的高频投研流程预封装为可调用、可自定义的思维链模块，<strong>以「按需调用思维链」替代全量工具说明书预加载</strong>，压缩上下文成本、让输出稳定可预期，并支持上传研报抽取分析框架沉淀为个人投研工作流</li>
         <li>研发 AI 金融投研工作台核心基建：Agent 基座与多租户云沙箱、MCP / Skill 扩展、AI 资源计费、五端 IM 网关，<strong>支撑 Agent 从接入到计费全链路落地</strong></li>
       </ul>
     </div>
@@ -800,7 +801,10 @@ body.pv-open { overflow: hidden; }
       </div>
         <p class="cp-quick" data-cp-quick="fanggeek"></p>
       <ul class="pts">
-        <li>参与小鹿选房 C 端、看房日记 B 端、经纪人 ERP 中台研发，负责新房报备 / 上下架 / 房源跟进 / 权限控制 / 余额划转等模块，<strong>打通新房业务线上流转</strong></li>
+        <li>负责新房报备 / 到访 / 上下架全链路：报备有效期与到访保护期按提交时设置计算，补齐到期提醒、报备规则展示、确认后撤回与导出字段，<strong>让新房从报备到认购在 PC / APP / 后台三端口径一致、全程线上流转</strong></li>
+        <li>参与楼栋门牌数据权限设计：按企业设置与「列表隐藏 / 详情点击查看」分级返回门牌，结合公盘、私盘、联卖与职位 / 部门 / 作业范围判定，覆盖房源列表、选择器、推荐与合同场景，<strong>兼顾经纪公司防飞单与作业效率</strong></li>
+        <li>研发经纪人 ERP 中台模块：钥匙管理批量改门店、房源录音上锁与收听权限、跟进置顶、增值账户余额划转与审批筛选、近期出手客户盘点（私客 + 公客），<strong>覆盖组织权限、财务与客源经营</strong></li>
+        <li>承担数据治理与性能优化：补报备表客户信息索引并清洗历史数据，部门缓存由本地 @Cacheable 迁至 Redis 解决 key 冲突，CompletableFuture 并行聚合统计，<strong>适配 JDK17 与 V2→V3 接口升级、减少慢查询与重复通知</strong></li>
       </ul>
     </div>
     <div class="item">

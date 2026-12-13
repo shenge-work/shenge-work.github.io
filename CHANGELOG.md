@@ -32,6 +32,10 @@
   投递邮件提炼（`deliver-content.js`）、JD 变体（`variant.js` / `plan_variant.mjs` / `render_variant.mjs`）、
   内容校验（`validate_content.mjs`：技能预算改查 `skills.detail`，`rows[].detailId` 必须指向真实锚点，
   简历字数预算不再计入技能）、zod 契约（`data.ts`）。新增 `tests/skills-detail.test.mjs`（7 项）。
+- **工作经历与主页同步**：简历里深圳进门财经补上「投研大脑」思维链（CoT）要点并置顶（2 条）；
+  房极客由单条概括改为与主页一致的四条要点（新房报备全链路 / 楼牌数据权限 / 经纪人 ERP / 数据治理与性能）。
+  工作经历 bullet 预算 10 → 12，两页上限仍以 `check_resume_pages.mjs` 真 PDF 页数为准（当前 2 页，3209 字）；
+  D1 同步、KB 重建（47 片）与打印预览、投递 PDF 一并更新。
 
 ### 文档
 - README 的功能一览、独立页清单、目录结构与「空数据板块」说明补上档案库与精选口径。

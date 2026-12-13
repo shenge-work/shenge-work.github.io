@@ -11,7 +11,7 @@
     { "q": "学信网 学历验证码", "expect": ["edu-verify"] },
     { "q": "期望城市 到岗时间", "expect": ["me-02"] },
     { "q": "联系方式 邮箱 GitHub", "expect": ["contact-01"] },
-    { "q": "小鹿选房 房源 ERP 中台", "expect": ["exp-fangjike-01"] },
+    { "q": "小鹿选房 房源 ERP 中台", "expect": ["exp-fangjike-03"] },
     { "q": "潜客 CRM 日活 10W 转化率", "expect": ["exp-chowsang-01"] },
     { "q": "帝舵官网 会员 订单 对账", "expect": ["exp-chowsang-02"] },
     { "q": "Stripe 支付中台 订阅 退款对账", "expect": ["proj-hicreator-04"] },
