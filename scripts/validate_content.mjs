@@ -33,9 +33,9 @@ const warn = (m) => warns.push(m);
 const BUDGET = {
   maxPages: 2,
   summaryChars: 220,
-  /* 2026-12 起 12 条：进门财经补「投研大脑」、房极客四条要点与主页同步；
+  /* 2026-12 起 15 条：进门财经补「投研大脑」、房极客四条、周生生五条要点与主页同步；
      两页上限以 check_resume_pages.mjs 的真 PDF 页数为准（当前 2 页） */
-  experienceBullets: 12,
+  experienceBullets: 15,
   projectBullets: 16,
   skillGroups: 6,
   totalChars: 3800,

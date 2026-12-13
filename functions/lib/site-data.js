@@ -1090,11 +1090,23 @@ export default {
         "bullets": [
           {
             "id": "exp-chowsang-01",
-            "html": "研发多渠道潜客 CRM 平台，整合大陆、港澳台线上线下销售线索，<strong>日活 10W+、销售转化率提升 70%</strong>"
+            "html": "研发多渠道潜客 <strong>CRM 平台</strong>：整合大陆、港澳台线上线下销售线索，日活 <strong>10W+</strong>，销售转化率提升 <strong>70%</strong>"
           },
           {
             "id": "exp-chowsang-02",
-            "html": "参与香港帝舵官网研发，负责会员体系、订单支付与对账、库存同步模块，<strong>打通品牌官网会员、交易、库存一体的线上销售链路</strong>"
+            "html": "搭建门店预约体验流程与预约限额体系，设计分地区业务分层与跨境敏感数据过滤 / 定期清除机制，预约到店率提升 <strong>40%</strong>"
+          },
+          {
+            "id": "exp-chowsang-03",
+            "html": "基于 <strong>JBPM</strong> 编排财务差异审批流程，任务自动分配并处理超时 / 驳回异常，保障财务审批全流程闭环、替代人工流转"
+          },
+          {
+            "id": "exp-chowsang-04",
+            "html": "搭建供应商 <strong>API 网关</strong>（鉴权 / 额度 / 监控）与 <strong>Redash BI</strong> 多维看板，支撑供应商管理与经营可视化"
+          },
+          {
+            "id": "exp-chowsang-05",
+            "html": "参与香港帝舵官网研发，负责会员体系、订单支付与对账、库存同步模块，打通品牌官网会员、交易、库存一体的线上销售链路"
           }
         ]
       }
