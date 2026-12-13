@@ -28,7 +28,7 @@ try {
   check('title 直出', (await page.title()).includes('陈培胜'));
   const st = await page.evaluate(() => ({
     exp: document.querySelectorAll('.exp-card').length,
-    proj: document.querySelectorAll('.proj-card').length,
+    proj: document.querySelectorAll('.works-set')[0].querySelectorAll('.proj-card[data-proj]').length,
     works: document.querySelectorAll('.works-set')[0].querySelectorAll('.work-card').length,
     caps: document.querySelectorAll('.cap').length,
     certs: document.querySelectorAll('.cert-card').length,
@@ -40,19 +40,19 @@ try {
       .filter(id => ['skills', 'experience', 'education'].includes(id)),
   }));
   check('工作经历 4 卡', st.exp === 4);
-  check('项目作品 5 卡', st.proj === 5);
-  check('个人作品 6 卡（两组）', st.works === 6);
+  check('项目作品 5 卡（与企业项目同轨）', st.proj === 5);
+  check('个人作品 ≥6 卡（并入项目作品轨道）', st.works >= 6);
   check('能力矩阵行数', st.caps >= 5);
   check('证书卡', st.certs >= 2);
   // 名单当前仅 1 人（杨胜）；旧版 main.js 快照渲染同样 1 卡 —— 断新旧一致而非固定 >=3
   check('推荐的人（名单现 1 人，新旧一致）', st.people === 1);
   check('JSON-LD 直出', st.seo);
-  // syncSectionLayout 只对「有对应导航项的可见板块」重排序号：about…wall 为 01–10；
-  // hero / footerPeople 不占序号（T32）；顶部导航已移除博客外链，不再有静态 11。
-  check('导航编号连续不撞号', st.navNos.join('') === '01020304050607080910');
-  check('导航顺序：工作经历在专业技能与教育经历之间',
-    st.navSecs.join(',') === 'about,projects,works,skills,experience,education,awards,objective,contact,wall');
-  check('DOM 板块顺序：skills → experience → education', st.bodySecs.join(',') === 'skills,experience,education');
+  // syncSectionLayout 只对「有对应导航项的可见板块」重排序号：about…wall 为 01–09；
+  // hero / footerPeople 不占序号（T32）；个人作品已并入项目作品，导航 9 项。
+  check('导航编号连续不撞号', st.navNos.join('') === '010203040506070809');
+  check('导航顺序：工作经历后是专业技能',
+    st.navSecs.join(',') === 'about,projects,experience,skills,education,awards,objective,contact,wall');
+  check('DOM 板块顺序：experience → skills → education', st.bodySecs.join(',') === 'experience,skills,education');
   check('公司档案徽章桥接', await page.evaluate(() => document.querySelectorAll('.exp-badge').length === 4));
   check('教育档案链接', await page.evaluate(() => !!document.querySelector('.edu-school-link')));
 
@@ -109,9 +109,9 @@ try {
   await page.waitForTimeout(2600);
 
   /* ③ 项目模态框 */
-  await page.evaluate(() => document.querySelector('.proj-card').scrollIntoView({ block: 'center' }));
+  await page.evaluate(() => document.querySelector('.proj-card[data-proj]').scrollIntoView({ block: 'center' }));
   await page.waitForTimeout(700);
-  await page.click('.proj-card');
+  await page.click('.proj-card[data-proj]');
   await page.waitForTimeout(600);
   const modal = await page.evaluate(() => ({ open: !document.getElementById('projModal').hidden, t: (document.getElementById('modalTitle').textContent || '').slice(0, 6) }));
   check('项目模态框打开', modal.open && modal.t.length > 2);

@@ -98,6 +98,7 @@ const WorkSchema = z.object({
   github: z.string().optional(),
   live: z.string().optional(),
   status: z.string().optional(),
+  img: z.string().optional(),
 }).passthrough();
 
 const SkillsSchema = z.object({

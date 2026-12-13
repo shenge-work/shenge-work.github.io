@@ -223,13 +223,13 @@ export function buildChunks(data, opts = {}) {
     push({
       id: 'work-' + String(w.no || wi + 1).toLowerCase().replace(/[^a-z0-9]/g, ''),
       kind: 'work',
-      section: 'works',
+      section: 'projects',
       entity_id: w.no || `work-${wi}`,
       entity_type: 'work',
       title: `${w.title} · ${w.titleEn || ''}`.trim(),
       text: `【作品 · ${w.title} · ${tech}】${w.desc || ''}`,
-      url: 'index.html#works',
-      source_path: `${sourcePath}#/works/${wi}`,
+      url: 'index.html#projects',
+      source_path: `${sourcePath}#/projects/${wi}`,
     });
   });
 

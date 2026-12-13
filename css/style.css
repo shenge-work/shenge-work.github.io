@@ -149,7 +149,8 @@ button { font-family: inherit; cursor: pointer; }
    · contain-intrinsic-size 两级写法：老浏览器退回固定值，不塌陷；
      带 auto 的新浏览器会记住上次真实高度，二次滚动后尺寸精确。 */
 @supports (content-visibility: auto) {
-  .section:not(#works) {
+  /* 项目作品是横向滚动轨：屏外跳过会让卡片宽度量成 0，必须排除 */
+  .section:not(#projects) {
     content-visibility: auto;
     contain-intrinsic-size: 900px;
     contain-intrinsic-size: auto 900px;
@@ -1046,18 +1047,8 @@ body.bar-tight .nav.open a { font-size: 17px; padding: 12px 10px; border-bottom:
 .exp-points strong { color: var(--ink); }
 .exp-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
 
-/* ══════════════ SEC.05 项目作品 ══════════════ */
-.proj-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 40px 32px;
-}
-/* 5 卡布局：最后一张单卡限宽居中，避免孤卡靠左 */
-.proj-grid > .proj-card:nth-child(5):nth-last-child(1) {
-  grid-column: 1 / -1;
-  max-width: calc(50% - 16px);
-  justify-self: center;
-}
+/* ══════════════ SEC.02 项目作品（企业项目 + 个人作品 · 同一水平轨道） ══════════════ */
+/* 卡片宽度由轨道统一控制（.works-track .proj-card），不再用网格排版 */
 .proj-card {
   border: var(--border-thick);
   background: var(--card);
@@ -2103,9 +2094,7 @@ a.cap-ref:hover, a.cap-ref:focus-visible {
   .exp-points li::before { font-size: 16px; }
   .exp-tags { gap: 6px; margin-top: 16px; }
 
-  /* ── 项目作品 ── */
-  .proj-grid { grid-template-columns: 1fr; gap: 28px; }
-  .proj-grid > .proj-card:nth-child(5):nth-last-child(1) { max-width: none; justify-self: stretch; }
+  /* ── 项目作品（卡片均在横向轨道内） ── */
   .proj-card:nth-child(even) { transform: rotate(0.6deg) translateY(0); }
   .proj-body { padding: 18px 20px 22px; }
   .proj-title { font-size: clamp(20px, 5.5vw, 26px); }
@@ -2591,114 +2580,143 @@ a.cap-ref:hover, a.cap-ref:focus-visible {
   .ai-panel { left: 12px; right: 12px; bottom: 12px; width: auto; height: min(72vh, 620px); }
 }
 
-/* ══════════════ SEC.05 个人作品（水平无缝自动滚动） ══════════════ */
+/* ══════════════ SEC.02 项目作品（水平无缝轨道 · 自动左移 / 拖拽） ══════════════ */
 .works-scroller {
   position: relative;
+  /* 拖拽轨道时不选中卡片文字；图片禁用原生拖拽（否则 pointermove 会被打断） */
+  -webkit-user-select: none;
+  user-select: none;
   /* --vw-real 由 js/main.js 写入真实内容视口宽度：Windows 经典滚动条会吃掉
      约 15px，直接用 100vw 会让全幅区块右缘溢出并被裁切 */
   width: var(--vw-real, 100vw);
   margin-left: calc(50% - var(--vw-real, 100vw) * .5);
-  overflow: hidden;
+  /* 无 JS（或脚本失败）时退化为原生横向滚动：卡片仍可看全 */
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  cursor: grab;
   --ws-fade: min(160px, 14vw); /* 两端渐隐宽度：从窗口边缘起，桌面约160px、移动自适应 */
   -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--ws-fade), #000 calc(100% - var(--ws-fade)), transparent 100%);
   mask-image: linear-gradient(to right, transparent 0, #000 var(--ws-fade), #000 calc(100% - var(--ws-fade)), transparent 100%);
   padding: 6px 0 10px; /* 给 hover 抬升阴影留出空间 */
+  outline-offset: 4px;
+}
+.works-scroller::-webkit-scrollbar { display: none; }
+.works-scroller img { -webkit-user-drag: none; user-select: none; }
+/* JS 接管位移：隐藏原生滚动，横向手势交给拖拽逻辑（纵向留给页面）。
+   prefers-reduced-motion 下 JS 不再自动推进位移，拖拽 / 键盘 / 横向滚轮仍可用。 */
+.works-scroller.js-marquee { overflow: hidden; touch-action: pan-y; }
+.works-scroller.is-dragging { cursor: grabbing; }
+.works-scroller.is-dragging * { cursor: grabbing; }
+.works-scroller:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+/* 轨道在全幅 tint 底板里必须突破 .section-tint > * 的 1200 内容宽限制，才能两端渐隐贴齐窗口 */
+.section-tint > .works-scroller {
+  max-width: none;
+  margin-left: calc(50% - var(--vw-real, 100vw) * .5);
+  margin-right: 0;
 }
 .works-track {
   display: flex;
   width: max-content;
-  animation: worksScroll var(--scroll-duration, 40s) linear infinite;
   will-change: transform;
+  transform: translate3d(0, 0, 0);
+  /* 内容安全区只加在整条轨道开头一次：若放进每个 .works-set，克隆组的
+     左内边距会在首尾衔接处叠加成「22px + 120px」的大空档 */
+  padding-left: var(--ws-pad, 0px);
 }
-.works-scroller:hover .works-track { animation-play-state: paused; }
-.works-set { display: flex; gap: 22px; padding-left: var(--ws-pad, 0px); padding-right: 22px; }
-@keyframes worksScroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-.work-card {
-  position: relative;
-  display: flex; flex-direction: column;
-  width: 380px;
-  flex: 0 0 auto;
-  background: var(--card);
-  border: var(--border);
-  box-shadow: var(--shadow);
-  padding: 22px 20px;
-  transition: transform .15s ease, box-shadow .15s ease;
+.works-set { display: flex; align-items: center; gap: 22px; padding-right: 22px; }
+/* 企业项目卡进入轨道：固定卡宽，超出视口由轨道滚动；图片区维持 16:9 */
+.works-track .proj-card { width: 440px; flex: 0 0 auto; }
+.works-track .proj-title { font-size: clamp(21px, 2.1vw, 27px); }
+.works-track .proj-body { padding: 18px 20px 22px; }
+
+/* ── 个人作品卡：外观完全继承 .proj-card，只补封面区与状态差异 ── */
+.work-card { cursor: pointer; }
+.work-card:not(.has-case) { cursor: default; }
+/* 整卡入口（.work-card-hit 覆盖层）之下的文字标签不拦截点击；meta 里的链抬到上层 */
+.work-card .proj-link { position: relative; z-index: 2; }
+.work-card .proj-note { position: relative; z-index: 2; }
+.work-card.has-case:hover .proj-title,
+.work-card.has-case:focus-visible .proj-title {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
 }
-.work-card:hover { transform: translate(-3px, -3px); box-shadow: var(--shadow-lg); }
-/* 整卡可点：透明覆盖层负责跳详情页，内部链接抬到上层保留自己的行为 */
-.work-card.has-case { cursor: pointer; }
 .work-card-hit { position: absolute; inset: 0; z-index: 1; }
 .work-card-hit:focus-visible { outline: 3px solid var(--blue); outline-offset: -5px; }
-.work-card .work-links { position: relative; z-index: 2; }
-.work-card.has-case:hover .work-title { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
-.work-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px; }
-.work-no {
-  font-family: var(--font-mono); font-size: 12px; font-weight: 700;
-  color: var(--card); background: var(--orange);
-  border: 2px solid var(--ink);
-  padding: 2px 7px; white-space: nowrap;
-}
-.work-title { font-family: var(--font-display); font-weight: 900; font-size: 18px; line-height: 1.3; word-break: keep-all; }
-.work-title-en { display: block; font-family: var(--font-tech); font-weight: 400; font-size: 11px; letter-spacing: .14em; color: var(--blue); margin-top: 3px; }
-.work-desc { flex: 1; font-size: 14px; line-height: 1.72; color: var(--ink-soft); margin-bottom: 14px; }
-.work-tech { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 16px; }
-.work-tech span {
-  font-family: var(--font-mono); font-size: 11px; font-weight: 700;
-  border: 2px solid var(--ink); background: var(--paper);
-  padding: 3px 8px; white-space: nowrap;
-}
-.work-links { display: flex; flex-wrap: wrap; gap: 10px; }
-.work-link {
-  display: inline-flex; align-items: center;
-  font-size: 13px; font-weight: 700;
-  border: 2px solid var(--ink);
-  padding: 8px 14px;
-  text-decoration: none; color: var(--ink);
-  background: var(--card);
-  transition: transform .12s ease, box-shadow .12s ease, background .12s ease, color .12s ease;
-}
-.work-link:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: 4px 4px 0 var(--ink);
-}
-.work-gh { background: var(--ink); color: var(--card); }
-.work-gh:hover { background: var(--orange); color: var(--card); }
-/* 案例页入口已并入整卡点击（.work-card-hit 覆盖层 + hover 标题下划线），
-   不再有独立的「查看案例」按钮 */
+/* hover 遮罩只是视觉层，不能挡住整卡链接（项目卡仍由卡片自身承接点击） */
+.proj-hover-ui { pointer-events: none; }
+/* 作品卡的编号徽章 / 状态印章 / 封面图 / 回退层都是纯视觉层，
+   必须放行 pointer events，否则会挡住底下的整卡案例链接 */
+.work-cover-img,
+.work-cover-fallback,
+.work-cover .proj-no,
+.work-cover-stamp { pointer-events: none; }
 
-/* 预告卡（规划中项目） */
-.work-upcoming { padding-top: 56px; }
-.work-badge {
-  position: absolute; top: 16px; right: 16px;
+/* 排版式档案封面：与项目卡同构的媒体区（左上角 W-xx 徽章 + 居中英文名 + 底部技术栈）。
+   个人作品没有真实产品截图，这里不伪造界面，用网格纸档案封面替代产品图。 */
+.work-cover {
+  background:
+    repeating-linear-gradient(0deg, transparent 0 15px, rgba(20,19,17,.055) 15px 16px),
+    repeating-linear-gradient(90deg, transparent 0 15px, rgba(20,19,17,.055) 15px 16px),
+    var(--paper);
+}
+/* 排版封面作为回退层：真实封面图加载成功时会被图片完全盖住 */
+.work-cover-fallback {
+  position: absolute; inset: 0; z-index: 0;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  padding: 14px 20px;
+}
+.work-cover-img {
+  position: absolute; inset: 0; z-index: 1;
+  display: block; width: 100%; height: 100%; object-fit: cover;
+}
+.work-cover.cover-img-error .work-cover-img { display: none; }
+.work-cover .proj-hover-ui { z-index: 3; }
+.work-cover-stamp {
+  position: absolute; top: 12px; right: 12px; z-index: 3;
+  font-family: var(--font-mono); font-size: 10px; font-weight: 700;
+  letter-spacing: .08em; white-space: nowrap;
+  color: var(--card); background: var(--ink);
+  border: 2px solid var(--ink); padding: 3px 7px;
+}
+.work-cover-en {
+  position: absolute; left: 20px; right: 20px; top: 50%;
+  transform: translateY(-50%);
+  font-family: var(--font-display); font-weight: 900;
+  font-size: clamp(22px, 2.4vw, 32px); line-height: 1.04;
+  letter-spacing: .02em; text-transform: uppercase; color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.work-cover-foot {
+  padding-top: 7px;
+  border-top: 2px solid var(--ink);
   font-family: var(--font-mono); font-size: 11px; font-weight: 700;
-  letter-spacing: .06em; white-space: nowrap;
-  color: var(--card); background: var(--orange);
-  border: 2px solid var(--ink); padding: 3px 9px;
+  letter-spacing: .04em; color: var(--ink-soft);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.work-soon {
-  display: inline-flex; align-items: center;
-  font-size: 13px; font-weight: 700; color: var(--ink-soft);
-  border: 2px dashed var(--ink-soft); padding: 8px 14px;
+.work-cover-dev .work-cover-stamp { background: var(--blue); }
+.work-cover-upcoming {
+  background:
+    repeating-linear-gradient(-45deg, transparent 0 9px, rgba(20,19,17,.05) 9px 18px),
+    var(--paper);
 }
-
-/* 开发中卡（已开源 · 持续迭代） */
-.work-dev { padding-top: 56px; }
-.work-badge-dev { background: var(--blue); }
+.work-cover-upcoming .work-cover-en { color: var(--ink-soft); }
+.work-cover-upcoming .work-cover-stamp { background: var(--ink-soft); border-color: var(--ink-soft); }
 
 @media (max-width: 1024px) {
-  .work-card { width: 360px; }
+  .works-track .proj-card { width: 400px; }
 }
 @media (max-width: 620px) {
   .works-set { gap: 16px; padding-right: 16px; }
-  .work-card { width: min(92vw, 360px); padding: 18px 16px; }
-  .work-upcoming { padding-top: 52px; }
-  .work-dev { padding-top: 52px; }
+  .works-track .proj-card { width: min(88vw, 340px); }
+  .works-track .proj-title { font-size: 20px; }
+  .works-track .proj-body { padding: 16px 16px 20px; }
+  .work-cover-fallback { padding: 12px 16px; }
+  .work-cover-stamp { top: 10px; right: 10px; }
+  .work-cover-en { left: 16px; right: 16px; font-size: 22px; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .works-scroller { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
-  .works-track { animation: none; }
-}
-
+/* 减弱动效：自动滚动由 JS 关闭（仍可拖拽 / 键盘浏览），悬停抬起等反馈保留 */
 /* ══════════════ 中等桌面顶栏瘦身（1281–1600） ══════════════
    10 项导航 + 品牌 + 分享按钮 + 访问计数器，在 1366 / 1281 这类常见笔记本宽度下
    原本会互相挤压，右侧计数器被挤出视口裁掉。这里配合 .nav 的视口缩放把两处

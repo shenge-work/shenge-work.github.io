@@ -65,10 +65,10 @@ test('首屏 LCP 图保持高优先级，视口外图片全部 lazy', () => {
   });
 });
 
-test('视口隔离排除 works（宽度测量）并为锚点落点兜底', () => {
+test('视口隔离排除项目作品轨道（宽度测量）并为锚点落点兜底', () => {
   const css = read('css/style.css');
   assert.match(css, /content-visibility:\s*auto/, '应启用视口隔离');
-  assert.match(css, /\.section:not\(#works\)/, 'works 必须排除');
+  assert.match(css, /\.section:not\(#projects\)/, '项目作品轨道必须排除');
   assert.match(css, /\.section:target\s*\{\s*content-visibility:\s*visible/, '锚点落点应强制渲染');
   assert.match(css, /contain-intrinsic-size:\s*900px/, '应有固定尺寸降级');
   assert.match(css, /contain-intrinsic-size:\s*auto 900px/, '应有 auto 尺寸记忆');

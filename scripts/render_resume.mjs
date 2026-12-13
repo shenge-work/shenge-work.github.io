@@ -120,6 +120,41 @@ function profileBits(e) {
   };
 }
 
+/* 工作时间后补时长：2024.03 — 2025.11 → （1年8个月）。
+   与 js/main.js、src/pages/index.astro 同口径：按月差计算，支持省略结束年份 /
+   至今 / 旧括号注解（先剥离再重算）。改一处要同步三处。 */
+function withDuration(period) {
+  const text = String(period == null ? '' : period).trim();
+  if (!text) return text;
+  const plain = text.replace(/[（(][^（）()]*[）)]\s*$/, '').trim();
+  const start = plain.match(/^(\d{4})(?:[.\/年-](\d{1,2}))?/);
+  if (!start) return plain;
+  const sy = parseInt(start[1], 10);
+  const sm = start[2] ? parseInt(start[2], 10) : 1;
+  let ey, em;
+  if (/(?:—|–|~|－|-|至|到|to)\s*(?:至今|现在|今|present|now)\s*$/i.test(plain)) {
+    const now = new Date();
+    ey = now.getFullYear();
+    em = now.getMonth() + 1;
+  } else {
+    const end = plain.match(/(?:—|–|~|－|-|至|到|to)\s*(?:(\d{4})(?:[.\/年-](\d{1,2}))?|(\d{1,2}))\s*$/i);
+    if (!end) return plain;
+    if (end[1]) {
+      ey = parseInt(end[1], 10);
+      em = end[2] ? parseInt(end[2], 10) : 1;
+    } else {
+      ey = sy;
+      em = parseInt(end[3], 10);
+      if (em < sm) ey += 1;
+    }
+  }
+  const months = (ey - sy) * 12 + (em - sm);
+  if (!(months > 0)) return plain;
+  const y = Math.floor(months / 12);
+  const mo = months % 12;
+  return plain + '（' + (y ? y + '年' : '') + (mo ? mo + '个月' : '') + '）';
+}
+
 function experienceSection(r) {
   const inner = [];
   r.experience.forEach((e) => {
@@ -129,7 +164,7 @@ function experienceSection(r) {
       '    <div class="item">',
       '      <div class="item-head">',
       `        <p class="item-title">${companyName}<span> ${esc(e.companyNote)}</span><span>${esc(e.role)}</span></p>`,
-      `        <span class="item-time">${esc(e.period)}</span>`,
+      `        <span class="item-time">${esc(withDuration(e.period))}</span>`,
       '      </div>',
     );
     if (e.profileId) inner.push(pb.quickLine);

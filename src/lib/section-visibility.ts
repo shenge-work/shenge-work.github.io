@@ -63,8 +63,11 @@ export function sectionRules(d: unknown): Record<string, boolean> {
   return {
     about: true,
     experience: hasRows(x.experience, 'company') || hasRows(x.experience, 'role'),
-    projects: hasRows(x.projects, 'title') || hasRows(x.projects, 'no'),
-    works: worksVisible(x),
+    /* 企业项目与个人作品已合并为同一个「项目作品」板块：任一侧有数据即展示 */
+    projects:
+      hasRows(x.projects, 'title') ||
+      hasRows(x.projects, 'no') ||
+      worksVisible(x),
     skills: hasRows(skills.rows, 'name') || hasRows(skills.bars, 'label'),
     education: !!(eduMain && filled(eduMain.school)),
     awards: hasRows(awards.certs, 'title') || hasRows(awards.list, 'name'),

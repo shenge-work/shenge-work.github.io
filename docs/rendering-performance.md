@@ -22,7 +22,7 @@
 
 ```css
 @supports (content-visibility: auto) {
-  .section:not(#works) {
+  .section:not(#projects) {
     content-visibility: auto;
     contain-intrinsic-size: 900px;      /* 老浏览器降级 */
     contain-intrinsic-size: auto 900px; /* 新浏览器记住真实高度 */
@@ -116,3 +116,5 @@ LCP 元素为 SSG 直出的 `#heroBio`（TTFB 约 857 ms，占 12%）。剩余�
 - 留言墙 / 贡献图已改为视口预取（见 §4）；访问计数等其余远程数据仍首屏发起，体量小、暂不动。
 - 线上 Lighthouse 已重跑一次（见「线上实测」）；注意本次优化（远程数据预取）尚未上线，
   下一次部署后可再测一次确认收益是否叠加。
+
+> AI生成

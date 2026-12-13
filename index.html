@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="/css/noto-sans-sc.css" />
 <!-- 等宽英文字体本地自托管，不依赖境外 CDN -->
 <link rel="stylesheet" href="css/fonts.css?v=20261111a">
-<link rel="stylesheet" href="css/style.css?v=20261206a">
+<link rel="stylesheet" href="css/style.css?v=20261213f">
 <link rel="stylesheet" href="css/ai-skins.css?v=20261206a">
 <link rel="stylesheet" href="css/ai-voice.css?v=20261118b">
 <!-- 面板窗口层：放大 / 还原 / 一步关闭，样式放最后以便覆盖基础面板规则 -->
@@ -21,7 +21,7 @@
 <link rel="stylesheet" href="css/ai-stage-link.css?v=20261121b">
 <!-- 桌宠行为导览：字幕卡 / 安静模式 / 移动端底条（P0 只出字幕，不自动发声） -->
 <link rel="stylesheet" href="css/guide-tour.css?v=20261128a">
-<!-- 公司档案（SEC.03 徽章 + 抽屉）：与 resume.html 共用，数据源 data/company-profiles.js -->
+<!-- 公司档案（工作经历徽章 + 抽屉）：与 resume.html 共用，数据源 data/company-profiles.js -->
 <link rel="stylesheet" href="css/company-profile.css?v=20261201b">
 <link rel="stylesheet" href="css/secure-access.css?v=20261201a">
 <link rel="stylesheet" href="css/phone-reveal.css?v=20261201b">
@@ -69,7 +69,7 @@
   }
 }
 </script>
-<script src="data/site-data.js?v=20261206a"></script>
+<script src="data/site-data.js?v=20261213g"></script>
 <script src="data/people.js"></script>
 <!-- 静态资源 CDN 重写：须在数据之后、main.js 之前同步执行 -->
 <script src="data/asset-map.js"></script>
@@ -148,14 +148,13 @@
     <nav class="nav" id="nav">
       <a href="#about" data-sec="about"><span class="nav-no">01</span>关于我</a>
       <a href="#projects" data-sec="projects"><span class="nav-no">02</span>项目作品</a>
-      <a href="#works" data-sec="works"><span class="nav-no">03</span>个人作品</a>
+      <a href="#experience" data-sec="experience"><span class="nav-no">03</span>工作经历</a>
       <a href="#skills" data-sec="skills"><span class="nav-no">04</span>专业技能</a>
-      <a href="#experience" data-sec="experience"><span class="nav-no">05</span>工作经历</a>
-      <a href="#education" data-sec="education"><span class="nav-no">06</span>教育经历</a>
-      <a href="#awards" data-sec="awards"><span class="nav-no">07</span>获奖证书</a>
-      <a href="#objective" data-sec="objective"><span class="nav-no">08</span>求职意向</a>
-      <a href="#contact" data-sec="contact"><span class="nav-no">09</span>联系方式</a>
-      <a href="#wall" data-sec="wall"><span class="nav-no">10</span>留言墙</a>
+      <a href="#education" data-sec="education"><span class="nav-no">05</span>教育经历</a>
+      <a href="#awards" data-sec="awards"><span class="nav-no">06</span>获奖证书</a>
+      <a href="#objective" data-sec="objective"><span class="nav-no">07</span>求职意向</a>
+      <a href="#contact" data-sec="contact"><span class="nav-no">08</span>联系方式</a>
+      <a href="#wall" data-sec="wall"><span class="nav-no">09</span>留言墙</a>
     </nav>
     <div class="topbar-right">
       <button class="share-btn" id="shareBtn" title="分享作品集" aria-label="分享作品集" hidden>分享 ⤴</button>
@@ -265,30 +264,30 @@
 
 <!-- 岗位匹配入口已收敛：主页仅 hero「JD 匹配」按钮 → 独立页 jd.html，无区块、无导航项 -->
 
-<!-- ══════════════ SEC.02 项目作品 ══════════════ -->
+<!-- ══════════════ SEC.02 项目作品（企业项目 + 个人作品合并 · 水平无缝滚动 / 可拖拽） ══════════════ -->
 <section class="section section-tint" id="projects">
   <div class="section-head">
     <span class="section-no">SEC.02</span>
     <h2 class="section-title">项目作品 <span class="title-en">WORKS</span></h2>
     <span class="section-line" aria-hidden="true"></span>
-    <span class="section-coord" aria-hidden="true">SHOWCASE//P-01→P-05</span>
+    <span class="section-coord" aria-hidden="true">SHOWCASE//PROJECTS + SOURCE</span>
   </div>
-  <div class="proj-grid" id="projGrid"></div>
-  <p class="proj-hint"><span class="pixel-arrow" aria-hidden="true">▶▶</span> 点击任意卡片，调出完整项目档案</p>
-</section>
-
-<!-- ══════════════ SEC.03 个人作品 ══════════════ -->
-<section class="section" id="works" hidden>
-  <div class="section-head">
-    <span class="section-no">SEC.03</span>
-    <h2 class="section-title">个人作品 <span class="title-en">PERSONAL WORKS</span></h2>
-    <span class="section-line" aria-hidden="true"></span>
-    <span class="section-coord" aria-hidden="true">SOURCE//GITHUB-REPO</span>
-  </div>
-  <div class="works-scroller" id="worksScroller">
+  <!-- 横向无缝滚动轨道：企业项目卡与个人作品卡同轨；自动左移，鼠标可拖拽，键盘 ← → 可翻卡 -->
+  <div class="works-scroller" id="worksScroller" role="region" aria-label="项目作品横向列表，可拖动或用左右方向键浏览" tabindex="0">
     <div class="works-track" id="worksGrid"></div>
   </div>
-  <p class="proj-hint"><span class="pixel-arrow" aria-hidden="true">▶▶</span> 点击作品卡片进入项目详情（架构 / 技术选型 / 难题复盘）；「GitHub 源码」直达仓库；「开发中」为已开源、仍在迭代的半成品；带「预告」角标为规划中的项目，敬请期待</p>
+  <p class="proj-hint"><span class="pixel-arrow" aria-hidden="true">▶▶</span> 卡片自右向左循环滚动，可按住鼠标左右拖拽浏览（悬停暂停）；点击项目卡调出完整项目档案，点击作品卡进入案例页（架构 / 技术选型 / 难题复盘）；「GitHub 源码」直达仓库，「开发中」为已开源、仍在迭代的半成品，带「预告」角标为规划中的项目</p>
+</section>
+
+<!-- ══════════════ SEC.03 工作经历 ══════════════ -->
+<section class="section" id="experience">
+  <div class="section-head">
+    <span class="section-no">SEC.03</span>
+    <h2 class="section-title">工作经历 <span class="title-en">EXPERIENCE</span></h2>
+    <span class="section-line" aria-hidden="true"></span>
+    <span class="section-coord" aria-hidden="true">LOG//CAREER-TRACE</span>
+  </div>
+  <div class="exp-list" id="expList"></div>
 </section>
 
 <!-- ══════════════ SEC.04 专业技能 ══════════════ -->
@@ -312,21 +311,10 @@
   </div>
 </section>
 
-<!-- ══════════════ SEC.05 工作经历 ══════════════ -->
-<section class="section" id="experience">
-  <div class="section-head">
-    <span class="section-no">SEC.05</span>
-    <h2 class="section-title">工作经历 <span class="title-en">EXPERIENCE</span></h2>
-    <span class="section-line" aria-hidden="true"></span>
-    <span class="section-coord" aria-hidden="true">LOG//CAREER-TRACE</span>
-  </div>
-  <div class="exp-list" id="expList"></div>
-</section>
-
-<!-- ══════════════ SEC.06 教育经历 ══════════════ -->
+<!-- ══════════════ SEC.05 教育经历 ══════════════ -->
 <section class="section" id="education">
   <div class="section-head">
-    <span class="section-no">SEC.06</span>
+    <span class="section-no">SEC.05</span>
     <h2 class="section-title">教育经历 <span class="title-en">EDUCATION</span></h2>
     <span class="section-line" aria-hidden="true"></span>
     <span class="section-coord" aria-hidden="true">RECORD//SCHOOL-FILE</span>
@@ -334,10 +322,10 @@
   <div class="edu-grid" id="eduGrid"></div>
 </section>
 
-<!-- ══════════════ SEC.07 获奖证书 ══════════════ -->
+<!-- ══════════════ SEC.06 获奖证书 ══════════════ -->
 <section class="section section-tint" id="awards">
   <div class="section-head">
-    <span class="section-no">SEC.07</span>
+    <span class="section-no">SEC.06</span>
     <h2 class="section-title">获奖证书 <span class="title-en">AWARDS</span></h2>
     <span class="section-line" aria-hidden="true"></span>
     <span class="section-coord" aria-hidden="true">PROOF//HONOR-RECORD</span>
@@ -346,10 +334,10 @@
   <ol class="award-list" id="awardList"></ol>
 </section>
 
-<!-- ══════════════ SEC.08 求职意向 ══════════════ -->
+<!-- ══════════════ SEC.07 求职意向 ══════════════ -->
 <section class="section section-tint" id="objective">
   <div class="section-head">
-    <span class="section-no">SEC.08</span>
+    <span class="section-no">SEC.07</span>
     <h2 class="section-title">求职意向 <span class="title-en">TARGET</span></h2>
     <span class="section-line" aria-hidden="true"></span>
     <span class="section-coord" aria-hidden="true">LOCKED//JOB-PREFS</span>
@@ -357,10 +345,10 @@
   <div class="obj-grid" id="objGrid"></div>
 </section>
 
-<!-- ══════════════ SEC.09 联系方式 + 简历下载 ══════════════ -->
+<!-- ══════════════ SEC.08 联系方式 + 简历下载 ══════════════ -->
 <section class="section section-contact" id="contact">
   <div class="section-head">
-    <span class="section-no">SEC.09</span>
+    <span class="section-no">SEC.08</span>
     <h2 class="section-title">联系方式 <span class="title-en">CONTACT</span></h2>
     <span class="section-line" aria-hidden="true"></span>
     <span class="section-coord" aria-hidden="true">SIGNAL//SEND-MESSAGE</span>
@@ -372,10 +360,10 @@
   <div class="resume-cta reveal" id="resumeCta"></div>
 </section>
 
-<!-- ══════════════ SEC.10 留言墙 / GUEST WALL ══════════════ -->
+<!-- ══════════════ SEC.09 留言墙 / GUEST WALL ══════════════ -->
 <section class="section section-tint" id="wall">
   <div class="section-head">
-    <span class="section-no">SEC.10</span>
+    <span class="section-no">SEC.09</span>
     <h2 class="section-title">留言墙 <span class="title-en">GUEST WALL</span></h2>
     <span class="section-line" aria-hidden="true"></span>
     <span class="section-coord" aria-hidden="true">SIGNAL//PRIVATE-NOTE</span>
@@ -531,7 +519,7 @@
 </aside>
 
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
-<script src="js/main.js?v=20261205a"></script>
+<script src="js/main.js?v=20261213g"></script>
 <script src="js/phone-reveal.js?v=20261202a"></script>
 <script src="js/jd-match.js?v=20261125g"></script>
 <script src="js/ai-skins.js?v=20261206a"></script>
@@ -539,7 +527,7 @@
 <script src="js/ai-voice.js?v=20261125b"></script>
 <script src="js/ai-voice-cloud.js?v=20261125b"></script>
 <script src="js/ai-panel-ux.js?v=20261118a"></script>
-<script src="js/ai-stage-link.js?v=20261121b"></script>
+<script src="js/ai-stage-link.js?v=20261213e"></script>
 <!-- 桌宠行为导览：纯决策层 + DOM 编排层，P0 三条板块级字幕，绝不自动滚动/发声 -->
 <script src="js/guide-core.js?v=20261128a"></script>
 <script src="js/guide-tour.js?v=20261128a" defer></script>

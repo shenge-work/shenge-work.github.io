@@ -269,7 +269,6 @@
         "companyShort": "进门财经",
         "role": "Agent 工程师",
         "period": "2026.01 — 2026.07",
-        "endReason": "组织架构调整",
         "audience": ["ai", "backend", "infra"],
         "bullets": [
           {

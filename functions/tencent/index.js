@@ -255,8 +255,7 @@ var SECTION_HINTS = [
   { section: 'contact', terms: ['联系', '邮箱', '邮件', '微信', '电话'] },
   { section: 'skills', terms: ['技能', '技术栈', '会什么', '语言', '框架', '工具'] },
   { section: 'awards', terms: ['证书', '获奖', '荣誉', '职称'] },
-  { section: 'works', terms: ['作品', '开源', '个人项目', '作品集'] },
-  { section: 'projects', terms: ['项目', '系统', '架构', '业务'] },
+  { section: 'projects', terms: ['项目', '作品', '系统', '架构', '业务', '开源', '个人项目', '作品集'] },
   { section: 'experience', terms: ['工作', '公司', '任职', '在职', '离职', '经历'] },
   { section: 'about', terms: ['自我介绍', '你是谁', '简单介绍'] }
 ];

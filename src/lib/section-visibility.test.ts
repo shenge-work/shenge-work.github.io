@@ -21,7 +21,7 @@ describe('hasRows：空对象数组视为无数据', () => {
   });
 });
 
-describe('worksVisible：个人作品板块', () => {
+describe('worksVisible：个人作品数据判定（并入「项目作品」板块）', () => {
   it('无 works / 空数组 / 空对象数组 → false', () => {
     expect(worksVisible({})).toBe(false);
     expect(worksVisible({ works: [] })).toBe(false);
@@ -67,7 +67,7 @@ describe('sectionRules：整页板块自适应', () => {
     const rules = sectionRules({});
     expect(rules.about).toBe(true);
     expect(rules.wall).toBe(true);
-    for (const id of ['experience', 'projects', 'works', 'skills', 'education', 'awards', 'objective', 'contact']) {
+    for (const id of ['experience', 'projects', 'skills', 'education', 'awards', 'objective', 'contact']) {
       expect(rules[id], id).toBe(false);
     }
   });
@@ -78,7 +78,6 @@ describe('sectionRules：整页板块自适应', () => {
       objective: { cards: [{}] }, contact: { cards: [{}] },
       education: { main: { school: '' } },
     });
-    expect(rules.works).toBe(false);
     expect(rules.projects).toBe(false);
     expect(rules.experience).toBe(false);
     expect(rules.skills).toBe(false);
@@ -98,8 +97,16 @@ describe('sectionRules：整页板块自适应', () => {
       objective: { cards: [{ desc: '目标' }] },
       contact: { cards: [{ value: 'hi@example.com' }] },
     });
-    for (const id of ['works', 'projects', 'experience', 'skills', 'education', 'awards', 'objective', 'contact']) {
+    for (const id of ['projects', 'experience', 'skills', 'education', 'awards', 'objective', 'contact']) {
       expect(rules[id], id).toBe(true);
     }
+  });
+  it('只有个人作品数据 → 合并后的项目作品板块仍展示', () => {
+    const rules = sectionRules({ works: [{ no: 'W-01', title: '作品' }] });
+    expect(rules.projects).toBe(true);
+  });
+  it('只有企业项目数据 → 合并后的项目作品板块展示', () => {
+    const rules = sectionRules({ projects: [{ no: 'P-01', title: '项目' }] });
+    expect(rules.projects).toBe(true);
   });
 });

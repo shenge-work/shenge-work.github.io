@@ -99,6 +99,45 @@
     return esc(s).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
 
+  /* 工作时间后补时长：2024.03 — 2025.11 → 2024.03 — 2025.11（1年8个月）。
+     规则：按月差计算（结束月 - 开始月），不再额外 +1，与「1年8个月」示例一致；
+     支持省略结束年份（2026.01 — 07）、「至今」、以及旧数据里的括号注解
+     （如「（岗位备注）」——先剥掉再按纯时间重算，避免旧注解残留）。
+     同一份逻辑在 src/pages/index.astro 与 scripts/render_resume.mjs 各有一份，改一处要同步。 */
+  function withDuration(period) {
+    var text = String(period == null ? '' : period).trim();
+    if (!text) return text;
+    var plain = text.replace(/[（(][^（）()]*[）)]\s*$/, '').trim();
+    var start = plain.match(/^(\d{4})(?:[.\/年-](\d{1,2}))?/);
+    if (!start) return plain;
+    var sy = parseInt(start[1], 10);
+    var sm = start[2] ? parseInt(start[2], 10) : 1;
+    var ey, em, months;
+    if (/(?:—|–|~|－|-|至|到|to)\s*(?:至今|现在|今|present|now)\s*$/i.test(plain)) {
+      var now = new Date();
+      ey = now.getFullYear();
+      em = now.getMonth() + 1;
+      months = (ey - sy) * 12 + (em - sm);
+    } else {
+      var end = plain.match(/(?:—|–|~|－|-|至|到|to)\s*(?:(\d{4})(?:[.\/年-](\d{1,2}))?|(\d{1,2}))\s*$/i);
+      if (!end) return plain;
+      if (end[1]) {
+        ey = parseInt(end[1], 10);
+        em = end[2] ? parseInt(end[2], 10) : 1;
+      } else {
+        ey = sy;
+        em = parseInt(end[3], 10);
+        if (em < sm) ey += 1;
+      }
+      months = (ey - sy) * 12 + (em - sm);
+    }
+    if (!(months > 0)) return plain;
+    var y = Math.floor(months / 12);
+    var mo = months % 12;
+    var label = (y ? y + '年' : '') + (mo ? mo + '个月' : '');
+    return plain + '（' + label + '）';
+  }
+
   /* 板块可见性：与 src/lib/section-visibility.ts 等价的内联实现（fork 空数据一律收起）。
      数组非空还不够——空对象数组也算无数据；改动请同步 TS 版与其单测。 */
   function filled(v) { return v != null && String(v).trim().length > 0; }
@@ -292,7 +331,7 @@
           : '') +
         '<div class="exp-head"><div><h3 class="exp-company">' + name + '</h3>' +
         quick +
-        '<p class="exp-role">' + roleText + '</p></div><span class="exp-time">' + esc(x.time) + '</span></div>' +
+        '<p class="exp-role">' + roleText + '</p></div><span class="exp-time">' + esc(withDuration(x.time)) + '</span></div>' +
         '<ul class="exp-points">' + (x.points || []).map(function (p) {
           return '<li>' + p + '</li>'; /* 要点支持 <strong> 内联标记 */
         }).join('') + '</ul>' +
@@ -301,17 +340,18 @@
         }).join('') + '</div></article>';
     }).join('');
 
-    /* ── 项目作品 ── */
+    /* ── 项目作品（企业项目 + 个人作品合并为一条横向轨道）── */
     window.__PROJECTS__ = d.projects || [];
-    $('projGrid').innerHTML = window.__PROJECTS__.map(function (p, i) {
-      return '<article class="proj-card reveal" data-proj="' + i + '" tabindex="0" role="button" aria-label="查看项目 ' + esc(p.title) + ' 的详情">' +
-        '<div class="proj-media"><img src="' + esc(p.img) + '" alt="' + esc(p.imgAlt) + '" width="640" height="360" loading="lazy" decoding="async">' +
+    var _projCards = window.__PROJECTS__.map(function (p, i) {
+      /* 不挂 reveal：卡片在持续位移的轨道里，进场位移会与拖拽 / hover 变换打架 */
+      return '<article class="proj-card" data-proj="' + i + '" tabindex="0" role="button" aria-label="查看项目 ' + escA(p.title) + ' 的详情">' +
+        '<div class="proj-media"><img src="' + escA(p.img) + '" alt="' + escA(p.imgAlt) + '" width="640" height="360" loading="lazy" decoding="async">' +
         '<span class="proj-no" aria-hidden="true">' + esc(p.no) + '</span>' +
         '<span class="proj-hover-ui" aria-hidden="true"><span class="proj-hover-btn">查看详情 <i>▶</i></span></span></div>' +
         '<div class="proj-body"><div class="proj-meta">' +
         '<span class="proj-co"' + (p.company ? '' : ' hidden') + '>' + esc(p.company || '') + '</span>' +
         (p.url
-          ? '<a class="proj-link" href="' + esc(p.url) + '" target="_blank" rel="noopener noreferrer" aria-label="打开 ' + esc(p.title) + ' 线上产品">线上产品 ↗</a>'
+          ? '<a class="proj-link" href="' + escA(p.url) + '" target="_blank" rel="noopener noreferrer" aria-label="打开 ' + escA(p.title) + ' 线上产品">线上产品 ↗</a>'
           : (p.note ? '<span class="proj-note">' + esc(p.note) + '</span>' : '')) +
         '<span class="tag ' + (p.badgeCls || 'tag-orange') + '">' + esc(p.badge) + '</span>' +
         '<span class="proj-year">' + esc(p.year) + '</span></div>' +
@@ -320,40 +360,61 @@
         '<div class="proj-stack">' + (p.stackTags || []).map(function (s) { return '<span>' + esc(s) + '</span>'; }).join('') + '</div></div></article>';
     }).join('');
 
-    /* ── 个人作品（水平无缝自动滚动）── */
-    var _worksCards = (d.works || []).map(function (w) {
+    /* ── 个人作品（与项目作品同轨、同一张卡片外壳；封面用排版式档案封面，不伪造产品截图）── */
+    var _workCards = (d.works || []).map(function (w) {
       var up = w.status === 'upcoming';
       var dev = w.status === 'in-progress';
-      /* 有 detailId 的作品有独立案例页（work/<id>.html）：整卡点击即入口（_cardHit 覆盖层），
-         不再单列「查看案例」按钮——与整卡点击重复 */
-      var _cardHit = w.detailId
-        ? '<a class="work-card-hit" href="work/' + esc(w.detailId) + '.html" tabindex="-1" aria-hidden="true"></a>'
+      var caseHref = w.detailId ? 'work/' + escA(w.detailId) + '.html' : '';
+      /* 有 detailId 的作品有独立案例页（work/<id>.html）：整卡点击即入口（_cardHit 覆盖层） */
+      var _cardHit = caseHref
+        ? '<a class="work-card-hit" href="' + caseHref + '" tabindex="-1" aria-hidden="true"></a>'
         : '';
-      return '<article class="work-card' + (w.detailId ? ' has-case' : '') + (up ? ' work-upcoming' : '') + (dev ? ' work-dev' : '') + '">' +
+      var stamp = dev ? 'IN PROGRESS' : (up ? 'CONCEPT' : '');
+      var badge = up ? '预告 · 规划中' : (dev ? '开发中 · 持续迭代' : '开源项目');
+      var badgeCls = dev ? 'tag-blue' : 'tag-orange';
+      var links = up
+        ? '<span class="proj-note">规划中 · 敬请期待</span>'
+        : ((w.live ? '<a class="proj-link" href="' + escA(w.live) + '" target="_blank" rel="noopener noreferrer" aria-label="在线访问 ' + escA(w.title) + '">在线访问 ↗</a>' : '') +
+           (w.github ? '<a class="proj-link" href="' + escA(w.github) + '" target="_blank" rel="noopener noreferrer" aria-label="查看 ' + escA(w.title) + ' 的 GitHub 源码">GitHub 源码 ↗</a>' : '') ||
+           '<span class="proj-note">源码未公开</span>');
+      var coverFoot = (w.tech || []).slice(0, 3).join(' / ');
+      /* 作品封面图：优先数据里的 img，否则按编号取 images/work-01.jpg…（缺失时退回排版封面） */
+      var numMatch = /(\d+)/.exec(w.no || '');
+      var num = numMatch ? numMatch[1] : '';
+      if (num && num.length < 2) num = '0' + num;
+      var coverSrc = w.img || (num ? 'images/work-' + num + '.jpg' : '');
+      return '<article class="proj-card work-card' + (caseHref ? ' has-case' : '') + (up ? ' work-upcoming' : '') + (dev ? ' work-dev' : '') + '"' +
+        (caseHref
+          ? ' data-work="' + escA(w.detailId) + '" tabindex="0" role="link"'
+          : ' role="group"') +
+        ' aria-label="' + (caseHref ? '查看 ' + escA(w.title) + ' 的作品案例' : escA(w.title) + ' · ' + esc(badge)) + '">' +
         _cardHit +
-        (up ? '<span class="work-badge">预告 · 规划中</span>' : '') +
-        (dev ? '<span class="work-badge work-badge-dev">开发中 · 持续迭代</span>' : '') +
-        '<div class="work-head"><span class="work-no" aria-hidden="true">' + esc(w.no) + '</span>' +
-        '<h3 class="work-title">' + esc(w.title) + '<span class="work-title-en">' + esc(w.titleEn) + '</span></h3></div>' +
-        '<p class="work-desc">' + esc(w.desc) + '</p>' +
-        '<div class="work-tech">' + (w.tech || []).map(function (t) {
+        '<div class="proj-media work-cover' + (up ? ' work-cover-upcoming' : '') + (dev ? ' work-cover-dev' : '') + '">' +
+        '<span class="work-cover-fallback" aria-hidden="true">' +
+        '<span class="work-cover-en">' + esc(w.titleEn) + '</span>' +
+        '<span class="work-cover-foot">' + esc(coverFoot) + '</span></span>' +
+        (coverSrc ? '<img class="work-cover-img" src="' + escA(coverSrc) + '" alt="' + escA(w.title + ' · 作品视觉图') + '" width="1280" height="720" loading="lazy" decoding="async">' : '') +
+        '<span class="proj-no" aria-hidden="true">' + esc(w.no) + '</span>' +
+        (stamp ? '<span class="work-cover-stamp" aria-hidden="true">' + stamp + '</span>' : '') +
+        (caseHref ? '<span class="proj-hover-ui" aria-hidden="true"><span class="proj-hover-btn">查看案例 <i>▶</i></span></span>' : '') +
+        '</div>' +
+        '<div class="proj-body">' +
+        '<div class="proj-meta">' +
+        '<span class="proj-co">个人作品</span>' +
+        links +
+        '<span class="tag ' + badgeCls + '">' + esc(badge) + '</span>' +
+        '</div>' +
+        '<h3 class="proj-title">' + esc(w.title) + ' <span class="proj-title-en">' + esc(w.titleEn) + '</span></h3>' +
+        '<p class="proj-desc">' + esc(w.desc) + '</p>' +
+        '<div class="proj-stack">' + (w.tech || []).map(function (t) {
           return '<span>' + esc(t) + '</span>';
-        }).join('') + '</div>' +
-        '<div class="work-links">' +
-        (up
-          ? '<span class="work-soon">规划中 · 敬请期待</span>'
-          : ((w.github || w.live)
-            ? (w.github ? '<a class="work-link work-gh" href="' + esc(w.github) + '" target="_blank" rel="noopener noreferrer" aria-label="查看 ' + esc(w.title) + ' 的 GitHub 源码">GitHub 源码 ↗</a>' : '') +
-              (w.live ? '<a class="work-link" href="' + esc(w.live) + '" target="_blank" rel="noopener noreferrer" aria-label="在线访问 ' + esc(w.title) + '">在线访问 ↗</a>' : '')
-            : '<span class="work-soon">内部项目 · 未公开源码</span>')) +
-        '</div></article>';
+        }).join('') + '</div></div></article>';
     }).join('');
-    /* 无缝滚动：卡片组重复两遍，track 平移 -50% 形成无限循环 */
-    var _worksSet = '<div class="works-set">' + _worksCards + '</div>';
+
+    /* 无缝滚动：首组直出，第二份及后续由 initWorksMarquee 按需克隆（无 JS 时退回原生横向滚动） */
+    var _cardsHtml = _projCards + _workCards;
     var _wGrid = $('worksGrid');
-    _wGrid.innerHTML = _worksSet + '<div class="works-set" aria-hidden="true">' + _worksCards + '</div>';
-    /* 布局计算由 layoutWorks() 在板块可见性判定后执行：
-       hidden 板块宽度为 0，过早计算会得到 0s / 0px。 */
+    if (_wGrid) _wGrid.innerHTML = '<div class="works-set">' + _cardsHtml + '</div>';
 
     /* ── 专业技能 ── */
     var sk = d.skills || {};
@@ -650,8 +711,9 @@
     var RULES = {
       about: true,
       experience: hasRows(d.experience, 'company') || hasRows(d.experience, 'role'),
-      projects: hasRows(d.projects, 'title') || hasRows(d.projects, 'no'),
-      works: worksVisible(d),
+      /* 企业项目与个人作品已合并为一个板块：任一侧有数据就展示 */
+      projects: hasRows(d.projects, 'title') || hasRows(d.projects, 'no') ||
+        worksVisible(d),
       skills: hasRows(d.skills && d.skills.rows, 'name') || hasRows(d.skills && d.skills.bars, 'label'),
       education: !!(d.education && d.education.main && filled(d.education.main.school)),
       awards: hasRows(d.awards && d.awards.certs, 'title') || hasRows(d.awards && d.awards.list, 'name'),
@@ -691,19 +753,268 @@
     });
   }
 
-  /* 个人作品滚动布局：板块可见后量宽度，避免 hidden 时算成 0 */
-  function layoutWorks() {
-    var grid = $('worksGrid');
-    var sec = document.getElementById('works');
-    if (!grid || !sec || sec.hidden) return;
-    var set = grid.firstElementChild;
-    /* 恒定速度：滚动时长 = 单组宽度 / 速度(px/s)，随内容多少自适应 */
-    if (set) {
-      grid.style.setProperty('--scroll-duration', (set.getBoundingClientRect().width / 110).toFixed(2) + 's');
+  /* ══════════════ 项目作品横向轨道：自动左移 + 鼠标拖拽 + 键盘 ══════════════
+     · 内容由若干份完全相同的 .works-set 组成，单组宽度即循环周期 period；
+     · 位移用 translate3d 逐帧累加（替代旧的 CSS animation），对 period 取模实现无缝；
+     · 鼠标按住拖动直接改位移（pointer capture），松手带惯性，随后恢复自动滚动；
+     · 悬停即暂停，与旧版个人作品一致；拖拽期间同样暂停；
+     · 减弱动效偏好：不自动滚动，仍保留拖拽与键盘浏览；
+     · 无 JS 时 CSS 默认 overflow-x:auto，轨道可原生横向滚动看全。 */
+  function initWorksMarquee() {
+    var scroller = $('worksScroller');
+    var track = $('worksGrid');
+    var sec = document.getElementById('projects');
+    if (!scroller || !track || !sec || !track.firstElementChild) return;
+    if (sec.hidden) return; /* 无作品数据时整节收起，不做测量 */
+
+    var mqReduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    var SPEED = 110;      /* 自动滚动速度 px/s：与旧版个人作品一致 */
+    var period = 0;       /* 单组宽度 = 循环周期 */
+    var offset = 0;       /* 已滚动位移（px，取模后使用） */
+    var rafId = 0, lastT = 0;
+    var vel = 0;          /* 松手惯性 px/s */
+    var hovering = false, dragging = false;
+    var keyPauseUntil = 0, keyTimer = null;
+    var suppressClick = false;
+
+    scroller.classList.add('js-marquee');
+
+    /* 作品封面图 404 / 解码失败：隐藏 img，露出底下的排版封面兜底 */
+    track.addEventListener('error', function (e) {
+      var t = e.target;
+      if (!t || !t.classList || !t.classList.contains('work-cover-img')) return;
+      var box = t.closest ? t.closest('.proj-media') : null;
+      if (box) box.classList.add('cover-img-error');
+    }, true);
+
+    function reduced() { return !!(mqReduce && mqReduce.matches); }
+    function paused() {
+      /* 不把 focus 算作暂停：轨道是可聚焦容器，点一下就会获得焦点，
+         若焦点也暂停，点过卡片后自动滚动会一直停着，像卡死一样。
+         键盘操作用 keyPauseUntil 单独停 2.2s。 */
+      return hovering || dragging || Date.now() < keyPauseUntil;
     }
-    /* 卡片对齐内容安全区：偏移 = 板块左缘到窗口 + 板块左内边距（随宽度自适应） */
-    var pad = sec.getBoundingClientRect().left + parseFloat(getComputedStyle(sec).paddingLeft);
-    grid.style.setProperty('--ws-pad', Math.max(0, Math.round(pad)) + 'px');
+    function apply() {
+      track.style.transform = 'translate3d(' + (-offset).toFixed(2) + 'px,0,0)';
+    }
+    function wrap() {
+      if (!period) return;
+      offset = ((offset % period) + period) % period;
+    }
+
+    /* 内容太少（fork 用户只有一两张卡）时补齐份数，保证窗口右侧永远有卡 */
+    function ensureCopies() {
+      var first = track.firstElementChild;
+      if (!first) return;
+      var viewport = scroller.clientWidth || window.innerWidth;
+      var guard = 0;
+      while (track.getBoundingClientRect().width <
+        first.getBoundingClientRect().width + viewport + 240 && guard < 6) {
+        var copy = first.cloneNode(true);
+        copy.setAttribute('aria-hidden', 'true');
+        /* 副本不进 Tab 序；鼠标仍可点，保证拖到后段时卡片可用 */
+        Array.prototype.forEach.call(copy.querySelectorAll('a, button, [tabindex]'), function (el) {
+          el.setAttribute('tabindex', '-1');
+        });
+        track.appendChild(copy);
+        guard++;
+      }
+    }
+
+    function measure() {
+      var first = track.firstElementChild;
+      if (!first) return;
+      /* 卡片对齐内容安全区：与区块标题左缘对齐。
+         section-tint 是全幅底板，标题被 .section-tint > * 收在 1200 内容宽内居中，
+         所以取 .section-head 的实际左缘，而不是板块左缘 + padding（那样会偏到屏幕边）。
+         先写 --ws-pad 再量宽度——单组宽度包含这段内边距。 */
+      var head = sec.querySelector('.section-head');
+      var pad = head
+        ? head.getBoundingClientRect().left
+        : sec.getBoundingClientRect().left + parseFloat(getComputedStyle(sec).paddingLeft);
+      track.style.setProperty('--ws-pad', Math.max(0, Math.round(pad)) + 'px');
+      ensureCopies();
+      period = first.getBoundingClientRect().width;
+      wrap();
+      apply();
+      start();
+    }
+
+    function needsLoop() {
+      if (document.hidden) return false;
+      if (Math.abs(vel) > 0.5) return true;
+      if (reduced()) return false;
+      return !paused();
+    }
+
+    function frame(ts) {
+      rafId = 0;
+      var dt = lastT ? Math.min((ts - lastT) / 1000, 0.1) : 0;
+      lastT = ts;
+      if (!document.hidden) {
+        if (Math.abs(vel) > 0.5) {
+          offset += vel * dt;
+          vel *= Math.pow(0.0015, dt); /* 指数衰减：约 1s 后基本停下 */
+          if (Math.abs(vel) < 20) vel = 0;
+        } else if (!reduced() && !paused()) {
+          offset += SPEED * dt;
+        }
+        wrap();
+        apply();
+      }
+      if (needsLoop()) start(); else lastT = 0;
+    }
+
+    function start() {
+      if (rafId || !needsLoop()) return;
+      rafId = requestAnimationFrame(frame);
+    }
+
+    function stop() {
+      if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+      lastT = 0;
+    }
+
+    /* ── 拖拽：pointer 事件统一鼠标 / 触摸 / 触控笔 ── */
+    var pId = null, pStartX = 0, pStartOffset = 0, pLastX = 0, pLastT = 0, pMoved = 0, pCaptured = false;
+
+    function onDown(e) {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      /* 注意：不能在 pointerdown 上 preventDefault —— 那会连带压掉 click，
+         卡片 / 链接就点不开了；也不要一按下就 setPointerCapture：捕获会把 click
+         重定向到容器，同样点不开卡片。选字 / 图片拖拽由 CSS + dragstart 挡住。 */
+      pId = e.pointerId;
+      dragging = true;
+      pMoved = 0;
+      pCaptured = false;
+      pStartX = pLastX = e.clientX;
+      pStartOffset = offset;
+      pLastT = performance.now();
+      vel = 0;
+      stop();
+      scroller.classList.add('is-dragging');
+    }
+
+    function onMove(e) {
+      if (!dragging || e.pointerId !== pId) return;
+      var dx = e.clientX - pStartX;
+      if (Math.abs(dx) > pMoved) pMoved = Math.abs(dx);
+      /* 确认是拖拽后再捕获指针：纯点击保持原事件目标，卡片照常响应 */
+      if (!pCaptured && pMoved > 4) {
+        pCaptured = true;
+        try { scroller.setPointerCapture(e.pointerId); } catch (err) {}
+      }
+      offset = pStartOffset - dx;
+      wrap();
+      apply();
+      var now = performance.now();
+      var dt = (now - pLastT) / 1000;
+      if (dt > 0.004) {
+        /* 向左拖为正方向；限幅避免单帧抖动被放大成失控惯性 */
+        var raw = -(e.clientX - pLastX) / dt;
+        vel = Math.max(-1600, Math.min(1600, vel * 0.55 + raw * 0.45));
+        pLastX = e.clientX;
+        pLastT = now;
+      }
+    }
+
+    function onUp(e) {
+      if (!dragging || (e && e.pointerId !== pId)) return;
+      dragging = false;
+      pId = null;
+      scroller.classList.remove('is-dragging');
+      if (pCaptured) {
+        try { scroller.releasePointerCapture(e.pointerId); } catch (err) {}
+        pCaptured = false;
+      }
+      if (pMoved > 6) {
+        /* 拖完松手会补一个 click：抑制掉，避免误开案例页 / 项目档案 */
+        suppressClick = true;
+        setTimeout(function () { suppressClick = false; }, 320);
+      }
+      if (performance.now() - pLastT > 140) vel = 0; /* 停住再松手：不甩 */
+      start();
+    }
+
+    /* 拖卡片时不要触发链接 / 图片的原生拖拽（会打断 pointermove） */
+    scroller.addEventListener('dragstart', function (e) { e.preventDefault(); });
+
+    /* 按下在轨道上，移动 / 抬起挂到 window：拖出轨道后仍能继续跟手 */
+    scroller.addEventListener('pointerdown', onDown);
+    window.addEventListener('pointermove', onMove, { passive: true });
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+    scroller.addEventListener('click', function (e) {
+      if (!suppressClick) return;
+      e.preventDefault();
+      e.stopPropagation();
+      suppressClick = false;
+    }, true);
+
+    /* ── 悬停暂停（旧版个人作品悬停即停，保持一致）── */
+    scroller.addEventListener('pointerenter', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      hovering = true;
+      stop();
+    });
+    scroller.addEventListener('pointerleave', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      hovering = false;
+      start();
+    });
+    /* 拖出浏览器窗口再松手：收不到 pointerup，用 blur 兜底结束拖拽 */
+    window.addEventListener('blur', function () {
+      if (!dragging) return;
+      dragging = false;
+      pId = null;
+      scroller.classList.remove('is-dragging');
+      start();
+    });
+
+    /* ── 横向滚轮 / 触控板双指横滑：接管为轨道位移，竖向滚动仍交给页面 ── */
+    scroller.addEventListener('wheel', function (e) {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      offset += e.deltaX;
+      wrap();
+      apply();
+      keyPauseUntil = Date.now() + 1200;
+      clearTimeout(keyTimer);
+      keyTimer = setTimeout(function () { start(); }, 1300);
+    }, { passive: false });
+
+    /* ── 键盘：← → 翻卡，翻完停 2.2s 再继续自动滚动 ── */
+    scroller.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      var step = Math.round(Math.min(period || 400, (scroller.clientWidth || 400) * 0.8));
+      offset += (e.key === 'ArrowRight' ? 1 : -1) * Math.max(280, step);
+      wrap();
+      apply();
+      keyPauseUntil = Date.now() + 2200;
+      clearTimeout(keyTimer);
+      keyTimer = setTimeout(function () { start(); }, 2300);
+    });
+
+    /* 视口宽度变化：重新对齐安全区并重算周期 */
+    var resizeTimer = null;
+    window.addEventListener('resize', function () {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(measure, 180);
+    }, { passive: true });
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) stop(); else start();
+    });
+    if (mqReduce && mqReduce.addEventListener) {
+      mqReduce.addEventListener('change', function () {
+        if (reduced()) { vel = 0; stop(); } else start();
+      });
+    }
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(measure).catch(function () {});
+    }
+
+    measure();
   }
 
   /* ══════════════ 交互层（渲染完成后初始化） ══════════════ */
@@ -726,7 +1037,8 @@
     window.addEventListener('resize', function () { if (window.innerWidth > 1280) closeMenu(); });
 
     /* ── 2. 导航当前区高亮 ── */
-    var sections = ['about', 'experience', 'projects', 'works', 'skills', 'education', 'awards', 'objective', 'contact', 'wall']
+    /* 顺序必须与 DOM 一致：高亮取「最后一个 offsetTop 已过的板块」，数组乱序会高亮错项 */
+    var sections = ['about', 'projects', 'experience', 'skills', 'education', 'awards', 'objective', 'contact', 'wall']
       .map(function (id) { return document.getElementById(id); })
       .filter(Boolean);
     var navLinks = Array.prototype.slice.call(nav.querySelectorAll('a[data-sec]'));
@@ -894,14 +1206,28 @@
       });
     }
     document.querySelectorAll('.proj-card').forEach(function (card) {
+      var idx = parseInt(card.dataset.proj, 10);
+      /* 个人作品卡复用了项目卡外壳（同一套样式），但没有数据项下标：
+         其整卡入口是 .work-card-hit 案例页链接，不能误开项目档案弹窗 */
+      if (isNaN(idx)) {
+        var hit = card.querySelector('.work-card-hit');
+        if (hit) {
+          card.addEventListener('keydown', function (e) {
+            if (e.key !== 'Enter' && e.key !== ' ') return;
+            e.preventDefault();
+            location.href = hit.getAttribute('href');
+          });
+        }
+        return;
+      }
       card.addEventListener('click', function (e) {
         if (e.target.closest && e.target.closest('a')) return; /* 卡片内的外链自行跳转 */
-        openModal(parseInt(card.dataset.proj, 10));
+        openModal(idx);
       });
       card.addEventListener('keydown', function (e) {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
-          openModal(parseInt(card.dataset.proj, 10));
+          openModal(idx);
         }
       });
     });
@@ -1092,6 +1418,14 @@
     } else {
     var AI_ENDPOINT = API_BASES[0] + '/api/chat';
 
+    /* 引导语里的作品数量按快照实时算：作品卡增减（如新增 W-07）不会再把文案写死成旧数字 */
+    var _leadData = window.__SITE_DATA__ || {};
+    var _leadProj = (_leadData.projects || []).length;
+    var _leadWorks = (_leadData.works || []).length;
+    var _leadCount = (_leadProj && _leadWorks)
+      ? _leadProj + ' 个企业项目、' + _leadWorks + ' 个个人作品'
+      : (_leadProj + _leadWorks) + ' 个作品';
+
     var AI_CONFIG = {
       endpoint: AI_ENDPOINT,   // Cloudflare Pages Function：混合检索 → 受约束生成；github.io 下自动跨站
       timeout: 20000,       // 云函数执行超时 30s，前端留余量
@@ -1105,7 +1439,7 @@
       autoTipAhead: 8500,           // 保留字段（自动弹出已停用）
       autoCooldown: 30 * 60 * 1000, // 保留字段（自动弹出已停用）
       autoTip: '👋 我是陈培胜的数字分身，点我聊聊～',
-      autoLead: '你好，我是陈培胜的数字分身。<br>这页有 5 个企业项目、6 个个人作品和几十条技术细节，翻起来慢——<b>直接问我更快</b>，回答都带原文出处。<br>不想打字就先点一个：',
+      autoLead: '你好，我是陈培胜的数字分身。<br>这页有 ' + _leadCount + '和几十条技术细节，翻起来慢——<b>直接问我更快</b>，回答都带原文出处。<br>不想打字就先点一个：',
       autoPrompts: [
         { q: '你主导过哪些 0→1 的系统？', label: '0→1 系统' },
         { q: 'Agent 架构这块你做到什么程度？', label: 'Agent 深度' },
@@ -2349,7 +2683,7 @@
     try {
       renderSite(data);
       syncSectionLayout(data);
-      layoutWorks();
+      initWorksMarquee();
       initInteractions();
       initWall();
       initContributions();

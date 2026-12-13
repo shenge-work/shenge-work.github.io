@@ -64,7 +64,7 @@ export function tokenize(text) {
 /* 口语问法的章节意图：命中后放宽覆盖闸门，并给同章节结果一点名次补偿 */
 const INTENTS = [
   { re: /(几年|多少年|工作经历|履历|几家公司|换过|就职|任职)/, sections: ['experience', 'about'] },
-  { re: /(项目|作品)/, sections: ['projects', 'works'] },
+  { re: /(项目|作品)/, sections: ['projects'] },
   { re: /(学历|毕业|学校|专业|大学|奖学金|统招)/, sections: ['education'] },
   { re: /(联系|邮箱|电话|微信|github|作品集)/i, sections: ['contact'] },
   { re: /(技能|技术栈|会什么|熟悉什么)/, sections: ['skills'] },

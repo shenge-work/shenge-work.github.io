@@ -43,7 +43,7 @@ ZHIPU_URL = "https://open.bigmodel.cn/api/paas/v4/embeddings"
 ZHIPU_MODEL = "embedding-3"
 
 TAG_RE = re.compile(r"<[^>]+>")
-# 工作时间里的括号注解（如「（组织架构调整）」）只服务于页面排版：
+# 工作时间里的括号注解（如「（岗位备注）」或「（1年8个月）」）只服务于页面排版：
 # 分块标题会被拼进检索正文，若把「架构」这类词放进去，会让履历块
 # 在「Agent 架构经验」之类的问题上压过技能分块。语义索引只用纯时间。
 PERIOD_NOTE_RE = re.compile(r"（[^（）]*）")

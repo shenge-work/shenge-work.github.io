@@ -58,7 +58,7 @@
 
 ### 展示层
 
-- **主页** `index.html`：Hero + 10 个板块（关于我 / 工作经历 / 项目作品 / 个人作品 / 专业技能 / 教育经历 / 获奖证书 / 求职意向 / 联系方式 / 留言板），数据驱动渲染。
+- **主页** `index.html`：Hero + 9 个板块（关于我 / 项目作品（企业项目 + 个人作品同轨横向滚动，可拖拽）/ 工作经历 / 专业技能 / 教育经历 / 获奖证书 / 求职意向 / 联系方式 / 留言板），数据驱动渲染。
 - **在线简历** `resume.html`：ATS 友好的 A4 两页版式，由数据生成；支持浏览器打印、黑白省墨打印、打印效果预览，以及页内「自动投递」。
 - **独立页**：`jd.html`（岗位匹配）、`company.html?c=<id>`（公司档案抽屉，含高管轮播与 360° 全景）、`school.html`（学校档案，验证码默认加锁）、`work/*.html`（作品案例页）。
 - **视觉系统**：Neo-brutalism 纸感设计（米白 `#F3EEE2` / 卡片 `#FFFCF4` / 4px 描边 / 硬偏移阴影），四套配色主题，桌面与移动端自适应。
@@ -354,13 +354,13 @@ python3 scripts/sync_site_data.py --check
 5. **部署知识库 Worker**：`cd worker/kb && npx wrangler deploy`，再 `npx wrangler secret put KB_TOKEN`；回到 Pages 配 `KB_WORKER_URL`（Worker 的地址）和同一个 `KB_TOKEN`。
 6. **配环境变量**：照 [`.env.example`](.env.example)，至少填 `ADMIN_SESSION_SECRET`、`ADMIN_EMAILS`、`DEVICE_HASH_PEPPER`、`VERIFY_ACCESS_SECRET`、`DELIVER_CHALLENGE_SECRET`。
 7. **建索引**：先 `npx wrangler vectorize create resume-kb --dimensions=1024 --metric=cosine`（索引名须与 `worker/kb/wrangler.toml` 一致），再进后台「站点数据」点一次「重建知识库」，切片的向量会自动灌进 Vectorize；之后每次保存站点数据都会自动重建，不需要 CI 令牌。
-8. **换个人素材**：`images/`（形象照、证书）、`assets/skins/models/*.glb`（3D 形象）、`favicon*`、`assets/resume/*.pdf`。原作者的人像与证书**不可复用**。
+8. **换个人素材**：`images/`（形象照、证书、`work-01.jpg`~`work-07.jpg` 个人作品封面）、`assets/skins/models/*.glb`（3D 形象）、`favicon*`、`assets/resume/*.pdf`。原作者的人像与证书**不可复用**。
 9. **按需关掉别人的服务**：不用的微信登录 / TTS / Worker 检索留空即可，代码均有降级；`KB_WORKER_URL` 不配时走 D1 词面 + 关键词兜底。
 10. **手机号与 PDF**：仓库里的简历页/PDF 只有占位号。`/resume` 由中间件从 D1 注入真号码；投递用的真实 PDF 用 `node scripts/make-cloud-pdf.mjs --put` 生成并上传 KV（键 `resume:pdf`），`/api/resume-pdf` 下发、`/api/deliver` 发信时优先用它。
 
 **空数据板块自动隐藏**：主页各板块按数据自动收起，fork 后没有对应内容不必删代码——把 `data/site-data.json` 里相应数组留空（或只放空对象）即可，整节连同导航项一起消失、后续编号自动重排。三处特例：
 
-- **个人作品**（`works`）：空数组 / 空对象数组 → SEC.04 整节隐藏；
+- **项目作品**（`projects` + `works`）：企业项目卡与个人作品卡已合并为同一板块；两边都为空（或只有空对象）→ 整节连同导航项一起隐藏，任一侧有数据即展示；
 - **GitHub 贡献热力图**：`/api/contributions` 现拉 GitHub 公开日历（5 分钟 KV 缓存），不可用才回退 `data/contributions.json`；两者都没有贡献 / 无 `days` 或**无你的 `username`** → 整块不展示（不会回退到原作者的 GitHub 地址）；
 - **页脚推荐的人**：`data/people.json` 的 `people` 留空 → 整节隐藏。
 
