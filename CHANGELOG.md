@@ -36,6 +36,11 @@
   房极客由单条概括改为与主页一致的四条要点（新房报备全链路 / 楼牌数据权限 / 经纪人 ERP / 数据治理与性能）。
   工作经历 bullet 预算 10 → 12，两页上限仍以 `check_resume_pages.mjs` 真 PDF 页数为准（当前 2 页，3209 字）；
   D1 同步、KB 重建（47 片）与打印预览、投递 PDF 一并更新。
+- **新增速境生活（在职）工作经历与公司档案**：主页与简历置顶新增「速境生活 · 深圳速境生活科技有限公司」
+  （2026.12 — 至今，AI Agent 工程师（AI 私教），1 条要点：Dify 老 Agent 项目重构迁移 + Memory / RAG / 评测规划）；
+  data/company-profiles.json 新增 sujing 档案（工商 / 四轮融资 / SIL 与 Oryn / 竞品格局 / 来源口径，依据用户调研档案 + 公开检索）；
+  about.stats 段企业经历 4 → 5；工作经历 bullet 预算 15 → 16（实测仍 2 页 / 3528 字）；KB 重建 51 片；
+  golden-queries 与 rag / duration 测试随位置 id 顺移更新。
 - **周生生工作内容同步**：简历由 2 条压缩版扩为与主页一致的 5 条（潜客 CRM / 门店预约与跨境数据 / JBPM 财务审批 / 供应商 API 网关与 BI / 帝舵官网）；
   bullet 预算 12 → 15，实测仍 2 页（3378 字），D1 同步后 KB 重建、`golden-queries` 期望 id 随条目重排更新（帝舵 → `exp-chowsang-05`）。
 

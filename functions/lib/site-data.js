@@ -40,7 +40,7 @@ export default {
     "ctaResume": "简历",
     "resumeFile": "resume.html",
     "resumeDownloadName": "陈培胜-AIAgent工程师-简历.html",
-    "statusMeta": "OPEN TO WORK · 随时到岗 · 深圳 / 广州 / 远程",
+    "statusMeta": "OPEN TO WORK · 在职看机会 · 深圳 / 广州 / 远程",
     "idcard": {
       "photo": "images/portrait.jpg",
       "titleCn": "人才档案终端",
@@ -104,7 +104,7 @@ export default {
         "label": "年工程经验"
       },
       {
-        "count": 4,
+        "count": 5,
         "suffix": "",
         "label": "段企业经历"
       },
@@ -141,8 +141,8 @@ export default {
       },
       {
         "tag": "到岗时间 START",
-        "roleSm": "随时到岗",
-        "desc": "当前处于开放期，流程顺利即可入职，交接零负担。",
+        "roleSm": "在职 · 看机会",
+        "desc": "2026.12 起在职于速境生活（AI 私教 Agent）；遇到合适机会可随时沟通，确认后按常规交接周期到岗。",
         "cls": "obj-blue-card"
       },
       {
@@ -207,6 +207,34 @@ export default {
     ]
   },
   "experience": [
+    {
+      "profileId": "sujing",
+      "company": "速境生活 · 深圳速境生活科技有限公司",
+      "companyNote": "智能健身 · AI 私教",
+      "role": "AI Agent 工程师（AI 私教）",
+      "time": "2026.12 — 至今",
+      "points": [
+        "负责 C 端 AI 私教 Agent 研发与工程化：把 Dify 搭建的老 Agent 项目重构迁移为 LangChain / LangGraph / DeepAgents 代码态架构，规划 Memory 记忆体系、RAG 检索与评测链路，<strong>为基于力量设备与穿戴数据的运动健康 Agent 0→1 打底</strong>"
+      ],
+      "tags": [
+        {
+          "text": "Python"
+        },
+        {
+          "text": "LangChain / LangGraph"
+        },
+        {
+          "text": "DeepAgents"
+        },
+        {
+          "text": "RAG / Memory"
+        },
+        {
+          "text": "FastAPI",
+          "cls": "tag-blue"
+        }
+      ]
+    },
     {
       "profileId": "comein",
       "company": "进门财经 · 深圳进门财经科技股份有限公司",
@@ -982,6 +1010,27 @@ export default {
       "html": "红杉系初创 + 金融头部 AI 主力，擅长 Agent 工程化、RAG 及评测治理、AI 网关、分布式 IM 网关，把大模型能力从 Demo 推进到生产环境稳定运行；多套 Agent 系统 0→1——AI 金融投研工作台、AI 人脉搜索引擎、一站式营销 SaaS（云沙箱多租户）"
     },
     "experience": [
+      {
+        "id": "exp-sujing",
+        "profileId": "sujing",
+        "company": "深圳速境生活科技有限公司",
+        "companyNote": "智能健身 · AI 私教",
+        "role": "AI Agent 工程师（AI 私教）",
+        "period": "2026.12 — 至今",
+        "lock": [
+          "company",
+          "companyNote",
+          "role",
+          "period"
+        ],
+        "editable": "ai",
+        "bullets": [
+          {
+            "id": "exp-sujing-01",
+            "html": "负责 C 端 AI 私教 Agent 研发与工程化：把 Dify 搭建的老 Agent 项目重构迁移为 LangChain / LangGraph / DeepAgents 代码态架构，规划 Memory 记忆体系、RAG 检索与评测链路，<strong>为基于力量设备与穿戴数据的运动健康 Agent 0→1 打底</strong>"
+          }
+        ]
+      },
       {
         "id": "exp-inmen",
         "profileId": "comein",

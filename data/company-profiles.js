@@ -3289,6 +3289,220 @@ window.COMPANY_PROFILES = {
           }
         ]
       }
+    },
+    "sujing": {
+      "id": "sujing",
+      "code": "SPD",
+      "name": "深圳速境生活科技有限公司",
+      "shortName": "速境生活",
+      "industry": "智能硬件 · 家庭数字力量健身（SPEEDIANCE）",
+      "entity": "深圳速境生活科技有限公司（曾用名：深圳大力熊科技有限公司；外商投资·非独资）",
+      "website": {
+        "text": "speediance.top",
+        "href": "https://www.speediance.top/"
+      },
+      "registry": {
+        "founded": "2020-12-29",
+        "hq": "深圳 · 南山粤海街道金地威新中心 A 座 19 层（高新南十道 16 号）",
+        "legalRep": "刘韬",
+        "capital": "187.0025 万元人民币",
+        "source": 1
+      },
+      "stage": "A 轮（2024.08）",
+      "scale": "480 人（2026.12 公司口径）/ 年报 310 人（2025 社保口径）",
+      "oneLine": "「硬件 + 内容 + AI 私教 + 社群」的全球化智能健身科技企业：数字力量设备 + 自研 Oryn 垂域模型",
+      "quickStats": [
+        "2020 成立",
+        "A 轮 · 累计约 9300 万",
+        "2025 营收 4.97 亿",
+        "覆盖 50–80 国 · 北美为主"
+      ],
+      "kpis": [
+        {
+          "label": "成立",
+          "value": "2020.12",
+          "source": 1
+        },
+        {
+          "label": "最新融资",
+          "value": "A 轮（2024.08）",
+          "sub": "启明创投 / 元禾原点 / 科宇盛达；累计披露约 9300 万",
+          "source": 7
+        },
+        {
+          "label": "团队规模",
+          "value": "480 人",
+          "sub": "2026.12 公司口径；2025 年报社保 310 人",
+          "source": 1
+        },
+        {
+          "label": "年营收",
+          "value": "4.97 亿元",
+          "sub": "2025 工商年报（母公司报表口径），公司称已盈利",
+          "source": 1
+        }
+      ],
+      "business": {
+        "main": "以力量训练为核心的智能家庭健身设备公司：Gym Monster 2/3/3S/Ultra、便携引擎 Gym Nano（获《时代》2026 最佳发明特别提及）、智能单车 VeloNix、无屏穿戴 Strap 与商用「宗师」系列；「硬件+内容+AI私教+社群」模式，App 终身免费、Wellness 订阅加值，产品覆盖北美、欧洲等 50–80 个国家。",
+        "model": "硬件销售为主力（主力机型 3399–4899 美元/欧元级客单价），叠加可选订阅 Wellness Plus（249.99 美元/年）、商用 B 端项目制（健身房 / 高校 / 政府）与配件延保；深圳研发总部 + 惠州生产场地 + 东莞代工三地分工，双电机直驱与 200 余项全球专利为自研口径。",
+        "position": "做「Tonal 的能力、约三分之一价格、可折叠免安装」的数字力量路线，并叠加多数硬件公司没有的自研 AI：速境智能实验室（SIL）有 Oryn 垂域基座与 Arvipace 工作流 Agent、Oryn-Vigor 视觉动作理解等子模型；2026.09 德国科隆法院对竞品 AEKE 维持临时禁售令，外观设计护城河在欧洲市场得到司法确认。",
+        "bossIntro": "创始人 / CEO 刘韬：FITURE、极米产品经理出身，持股 36.11%（最终受益 42.64%）；联合创始人 / COO 俞健为华为、阿里、百度背景，持股 8.74%；CTO 黄九铭。"
+      },
+      "funding": {
+        "note": "各轮金额与投资方为投资机构库与 36氪报道口径，A 轮金额未披露。",
+        "rounds": [
+          {
+            "date": "2021.05",
+            "round": "天使轮",
+            "amount": "数千万",
+            "investors": "创想未来资本、星辰大海投资",
+            "source": 2
+          },
+          {
+            "date": "2022.03",
+            "round": "Pre-A",
+            "amount": "超千万",
+            "investors": "峰瑞资本（领投）、惟一资本",
+            "source": 2
+          },
+          {
+            "date": "2023.07",
+            "round": "Pre-A+",
+            "amount": "5000 万",
+            "investors": "元禾原点、海益投资领投；峰瑞资本、融大 CVC 跟投",
+            "source": 3
+          },
+          {
+            "date": "2024.08",
+            "round": "A 轮",
+            "amount": "未披露",
+            "investors": "启明创投、元禾原点、科宇盛达",
+            "source": 7
+          }
+        ]
+      },
+      "chart": null,
+      "recognition": [
+        {
+          "title": "奖项",
+          "detail": "Gym Nano 获《时代》2026 最佳发明特别提及；IFA 2026 获 TechRadar 与 Tom's Guide 双料 Best in Show。",
+          "source": 4
+        },
+        {
+          "title": "资质",
+          "detail": "国家级高新技术企业（2024）、广东省专精特新中小企业、2025 年 A 级纳税人；全球专利 200 余项。",
+          "source": 1
+        },
+        {
+          "title": "品牌",
+          "detail": "ATHX 官方智能健身设备合作伙伴（覆盖欧洲 57 场赛事至 2027.12）；与 Smartech 合作入驻伦敦 Selfridges、柏林 KaDeWe 等高端百货。",
+          "source": 4
+        }
+      ],
+      "outlook": {
+        "opportunities": [
+          "自研 Oryn 垂域模型 + 设备回传数据（电机电流 / 组数 / 行程 / 力竭点）构成数据闭环，AI 私教是订阅渗透与客单增值的核心杠杆",
+          "海外 DTC + 商用 B 端双引擎，4.97 亿营收对 9300 万累计融资，增长主要靠经营而非输血"
+        ],
+        "risks": [
+          "AI 属支撑位（与 Java 组同一负责人），排期受硬件节奏牵引；只到 A 轮，扩产与扩团队仍可能引入融资动作",
+          "关税与跨境合规、125kg 整机的售后物流是硬成本；欧洲已出现贴身抄袭者（AEKE），价格战风险在场"
+        ]
+      },
+      "competitors": {
+        "landscape": "全球智能健身设备 2026 年约 140 亿美元、2032 年预计 270 亿（年复合 11.6%）；力量训练正从「另外买一台」变成「和原来那台一起练」。速境的位置：把 Tonal 的能力做到约 1/3 价格、1/4 占地、零安装成本，再加商用同源硬件——这个位置目前没有第二个玩家站住。",
+        "players": [
+          {
+            "name": "Tonal",
+            "mark": "T",
+            "tone": "blue",
+            "kind": "直接竞品",
+            "vendor": "Tonal Inc.",
+            "position": "挂墙式数字阻力 + AI 动作纠正",
+            "scale": "北美高端 · 约 4295 美元",
+            "vs": "速境以折叠免安装、更大阻力区间、约 1/3 价格应对。",
+            "url": "https://www.tonal.com",
+            "source": 4
+          },
+          {
+            "name": "Peloton",
+            "mark": "P",
+            "tone": "purple",
+            "kind": "相邻赛道",
+            "vendor": "Peloton Interactive",
+            "position": "有氧起家的「订阅 + 硬件」",
+            "scale": "2026 财年营收 24.46 亿美元、首次全年净利",
+            "vs": "证明订阅+硬件能活，也证明纯有氧增长见顶——力量才是增量。",
+            "url": "https://www.onepeloton.com",
+            "source": 4
+          },
+          {
+            "name": "FITURE",
+            "mark": "F",
+            "tone": "orange",
+            "kind": "错位竞品",
+            "vendor": "成都拟合未来科技有限公司",
+            "position": "国内智能健身镜，已明显收缩",
+            "vs": "速境创始人出身 FITURE，产品路线恰是镜子的反面：不要屏、要器械。",
+            "url": "",
+            "source": 2
+          }
+        ]
+      },
+      "dataConfidence": {
+        "level": "B",
+        "summary": "工商登记、股权、融资轮次与 2025 年报营收可查证；SIL / Oryn 与海外覆盖为公司口径，销售额口径（去年约 7 亿、今年约 12 亿）无公开出处。",
+        "verified": [
+          "2020-12-29 工商成立、刘韬任法定代表人、注册资本 187.0025 万元",
+          "2025 年报营收 4.97 亿元 / 员工 310 人（社保口径）",
+          "四轮融资历程（天使 / Pre-A / Pre-A+ / A 轮）"
+        ],
+        "unverified": [
+          "覆盖 50–80 个国家（公司口径，不同年份不同）",
+          "累计融资约 9300 万（各轮披露金额合计）",
+          "480 人与销售额口径约 12 亿（2026.12 公司口述）"
+        ],
+        "conflicts": [
+          "2025 营收 4.97 亿（报表口径）与「去年销售额 7 亿」并存：前者为母公司确认收入，后者为终端 / 合并流水口径"
+        ]
+      },
+      "sources": [
+        {
+          "n": 1,
+          "name": "爱企查 · 深圳速境生活科技有限公司（工商 / 股权 / 年报口径）",
+          "url": "https://aiqicha.baidu.com/company_detail_94093905129021"
+        },
+        {
+          "n": 2,
+          "name": "36氪首发（网易号转载）· SPEEDIANCE 速境获千万级 Pre-A 轮融资",
+          "url": "https://www.163.com/dy/article/H1JRTDNL05118DFD.html"
+        },
+        {
+          "n": 3,
+          "name": "36氪首发 · 速境连获两轮融资，用数字化器械让健身更轻松",
+          "url": "https://baijiahao.baidu.com/s?id=1771627915675108493"
+        },
+        {
+          "n": 4,
+          "name": "SPEEDIANCE 速境官网（产品 / 订阅 / 新闻）",
+          "url": "https://www.speediance.top/"
+        },
+        {
+          "n": 5,
+          "name": "速境智能实验室 SIL 官网与技术博客",
+          "url": "https://sil.speediance.com/zh/blog"
+        },
+        {
+          "n": 6,
+          "name": "BOSS直聘 · 速境生活公司主页（公司简介口径）",
+          "url": "https://www.zhipin.com/companys/6ac812c92ee4e24f1HZ809-5GVY~.html"
+        },
+        {
+          "n": 7,
+          "name": "天眼查 · 深圳速境生活科技有限公司（融资阶段）",
+          "url": "https://m.tianyancha.com/company/4148260808"
+        }
+      ]
     }
   }
 };

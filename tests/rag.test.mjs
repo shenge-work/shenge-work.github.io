@@ -57,8 +57,10 @@ test('retrieve：依据里不允许出现 0 分块', () => {
 
 test('retrieve：相关问题的 top1 落在预期档案段', () => {
   const cases = [
-    ['Agent 架构经验', ['skills-01', 'me-01', 'me-02', 'proj-p02-01']],
-    ['他在进门财经做了什么', ['proj-p01-01', 'proj-p01-02', 'proj-p01-03', 'exp-01-01']],
+    /* 2026.12 新增速境条目后，exp-01-01（速境 AI 私教 Agent 架构迁移）成为合法 top1 */
+    ['Agent 架构经验', ['exp-01-01', 'skills-01', 'me-01', 'me-02', 'proj-p02-01']],
+    /* 速境置顶后位置 id 顺移：进门财经 = experience[1] → exp-02-01 */
+    ['他在进门财经做了什么', ['proj-p01-01', 'proj-p01-02', 'proj-p01-03', 'exp-02-01']],
   ];
   for (const [q, allowed] of cases) {
     const r = _internal.retrieve(q);

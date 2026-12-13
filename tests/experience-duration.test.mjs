@@ -26,7 +26,10 @@ test('工作经历时间后带按月份差计算的时长', () => {
   }
   assert.ok(read('variants/agent-2026.html').includes('2024.03 — 2025.11（1年8个月）'), '变体同样带时长');
   const data = JSON.parse(read('data/site-data.json'));
-  assert.equal(data.experience[0].time, '2026.01 — 2026.07', '数据源只保留纯起止时间');
+  /* 2026.12 起新增速境（在职）置顶；「至今」也是纯起止时间的合法形态 */
+  assert.equal(data.experience[0].time, '2026.12 — 至今', '数据源只保留纯起止时间（在职条目）');
+  assert.equal(data.experience[1].time, '2026.01 — 2026.07', '进门财经仍是纯起止时间');
+  for (const e of data.experience) assert.ok(!/[（(]/.test(e.time), `time 里不应带括号注解：${e.time}`);
 });
 
 test('首页两条渲染线与简历渲染都调用统一时长函数', () => {
