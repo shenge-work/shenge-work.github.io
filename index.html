@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="/css/noto-sans-sc.css" />
 <!-- 等宽英文字体本地自托管，不依赖境外 CDN -->
 <link rel="stylesheet" href="css/fonts.css?v=20261111a">
-<link rel="stylesheet" href="css/style.css?v=20261214a">
+<link rel="stylesheet" href="css/style.css?v=20261216a">
 <link rel="stylesheet" href="css/ai-skins.css?v=20261214a">
 <link rel="stylesheet" href="css/ai-voice.css?v=20261118b">
 <!-- 面板窗口层：放大 / 还原 / 一步关闭，样式放最后以便覆盖基础面板规则 -->
@@ -143,7 +143,7 @@
         <span class="brand-mark" id="brandMark">PS<span class="brand-dot">.</span></span>
         <span class="brand-sub" id="brandSub"></span>
       </a>
-      <span class="status-pill" id="statusPill"><i class="lamp lamp-green"></i>开放新机会</span>
+      <span class="status-pill" id="statusPill" data-cs-status hidden><i class="lamp lamp-green"></i>开放新机会</span>
     </div>
     <nav class="nav" id="nav">
       <a href="#about" data-sec="about"><span class="nav-no">01</span>关于我</a>
@@ -152,9 +152,9 @@
       <a href="#skills" data-sec="skills"><span class="nav-no">04</span>专业技能</a>
       <a href="#education" data-sec="education"><span class="nav-no">05</span>教育经历</a>
       <a href="#awards" data-sec="awards"><span class="nav-no">06</span>获奖证书</a>
-      <a href="#objective" data-sec="objective"><span class="nav-no">07</span>求职意向</a>
-      <a href="#contact" data-sec="contact"><span class="nav-no">08</span>联系方式</a>
-      <a href="#wall" data-sec="wall"><span class="nav-no">09</span>留言墙</a>
+      <a href="#objective" data-sec="objective" hidden><span class="nav-no">07</span>求职意向</a>
+      <a href="#contact" data-sec="contact"><span class="nav-no">07</span>联系方式</a>
+      <a href="#wall" data-sec="wall"><span class="nav-no">08</span>留言墙</a>
     </nav>
     <div class="topbar-right">
       <button class="share-btn" id="shareBtn" title="分享作品集" aria-label="分享作品集" hidden>分享 ⤴</button>
@@ -191,7 +191,7 @@
       <p class="hero-role" id="heroRole"></p>
       <p class="hero-bio" id="heroBio"></p>
       <div class="hero-cta" id="heroCta"></div>
-      <p class="hero-meta">
+      <p class="hero-meta" data-cs-status hidden>
         <i class="lamp lamp-green"></i>
         <span id="heroStatus"></span>
       </p>
@@ -211,10 +211,10 @@
             <div class="idcard-head-info">
               <p class="idcard-title" id="idcardTitle"></p>
               <p class="idcard-no" id="idcardNo"></p>
-              <p class="idcard-status"><i class="lamp lamp-green"></i><span id="idcardStatus"></span></p>
+              <p class="idcard-status" data-cs-status hidden><i class="lamp lamp-green"></i><span id="idcardStatus"></span></p>
             </div>
           </div>
-          <dl class="idcard-fields" id="idcardFields"></dl>
+          <dl class="idcard-fields is-status-off" id="idcardFields"></dl>
           <div class="idcard-foot">
             <div class="barcode" aria-hidden="true"></div>
             <span class="idcard-foot-code" id="idcardFootCode"></span>
@@ -334,8 +334,8 @@
   <ol class="award-list" id="awardList"></ol>
 </section>
 
-<!-- ══════════════ SEC.07 求职意向 ══════════════ -->
-<section class="section section-tint" id="objective">
+<!-- ══════════════ SEC.07 求职意向（默认隐藏，后台 /api/objective 开启） ══════════════ -->
+<section class="section section-tint" id="objective" hidden>
   <div class="section-head">
     <span class="section-no">SEC.07</span>
     <h2 class="section-title">求职意向 <span class="title-en">TARGET</span></h2>
@@ -348,7 +348,7 @@
 <!-- ══════════════ SEC.08 联系方式 + 简历下载 ══════════════ -->
 <section class="section section-contact" id="contact">
   <div class="section-head">
-    <span class="section-no">SEC.08</span>
+    <span class="section-no">SEC.07</span>
     <h2 class="section-title">联系方式 <span class="title-en">CONTACT</span></h2>
     <span class="section-line" aria-hidden="true"></span>
     <span class="section-coord" aria-hidden="true">SIGNAL//SEND-MESSAGE</span>
@@ -363,7 +363,7 @@
 <!-- ══════════════ SEC.09 留言墙 / GUEST WALL ══════════════ -->
 <section class="section section-tint" id="wall">
   <div class="section-head">
-    <span class="section-no">SEC.09</span>
+    <span class="section-no">SEC.08</span>
     <h2 class="section-title">留言墙 <span class="title-en">GUEST WALL</span></h2>
     <span class="section-line" aria-hidden="true"></span>
     <span class="section-coord" aria-hidden="true">SIGNAL//PRIVATE-NOTE</span>
@@ -519,7 +519,8 @@
 </aside>
 
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
-<script src="js/main.js?v=20261213i"></script>
+<script src="js/main.js?v=20261216a"></script>
+<script src="js/objective-switch.js?v=20261216a"></script>
 <script src="js/phone-reveal.js?v=20261202a"></script>
 <script src="js/jd-match.js?v=20261125g"></script>
 <script src="js/ai-skins.js?v=20261206a"></script>

@@ -586,6 +586,13 @@ body.bar-tight .nav.open a { font-size: 17px; padding: 12px 10px; border-bottom:
 }
 .idcard-fields .field:nth-child(2n) { border-right: none; }
 .idcard-fields .field:nth-last-child(-n+2) { border-bottom: none; }
+/* 求职意向关闭时状态字段隐藏（默认 8 项 → 7 项）：
+   最后一项「方向」独占整行，避免两列栅格右下留空、右边框悬空 */
+.idcard-fields.is-status-off .field:nth-last-child(2) {
+  grid-column: 1 / -1;
+  border-right: none;
+  border-bottom: none;
+}
 .field dt {
   font-family: var(--font-mono);
   font-size: 10.5px;
@@ -2043,6 +2050,7 @@ a.cap-ref:hover, a.cap-ref:focus-visible {
   .idcard-fields { grid-template-columns: 1fr; }
   .idcard-fields .field { border-right: none; }
   .idcard-fields .field:nth-last-child(2) { border-bottom: 2px solid var(--ink); }
+  .idcard-fields.is-status-off .field:nth-last-child(2) { grid-column: auto; border-bottom: none; }
   .idcard-photo { width: 92px; height: 92px; }
   .idcard-title { font-size: 18px; }
   .field dd { font-size: 13px; }

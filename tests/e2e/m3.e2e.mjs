@@ -34,8 +34,8 @@ try {
     certs: document.querySelectorAll('.cert-card').length,
     people: document.querySelectorAll('.fp-card').length,
     seo: !!document.querySelector('script[type="application/ld+json"]'),
-    navNos: Array.from(document.querySelectorAll('#nav .nav-no')).map(e => e.textContent),
-    navSecs: Array.from(document.querySelectorAll('#nav a[data-sec]')).map(a => a.dataset.sec),
+    navNos: Array.from(document.querySelectorAll('#nav a[data-sec]')).filter(a => !a.hidden).map(e => e.querySelector('.nav-no').textContent),
+    navSecs: Array.from(document.querySelectorAll('#nav a[data-sec]')).filter(a => !a.hidden).map(a => a.dataset.sec),
     bodySecs: Array.from(document.querySelectorAll('section[id]')).map(s => s.id)
       .filter(id => ['skills', 'experience', 'education'].includes(id)),
   }));
@@ -47,11 +47,16 @@ try {
   // 名单当前仅 1 人（杨胜）；旧版 main.js 快照渲染同样 1 卡 —— 断新旧一致而非固定 >=3
   check('推荐的人（名单现 1 人，新旧一致）', st.people === 1);
   check('JSON-LD 直出', st.seo);
-  // syncSectionLayout 只对「有对应导航项的可见板块」重排序号：about…wall 为 01–09；
-  // hero / footerPeople 不占序号（T32）；个人作品已并入项目作品，导航 9 项。
-  check('导航编号连续不撞号', st.navNos.join('') === '010203040506070809');
-  check('导航顺序：工作经历后是专业技能',
-    st.navSecs.join(',') === 'about,projects,experience,skills,education,awards,objective,contact,wall');
+  // 求职意向默认隐藏（后台 /api/objective 开关）：其余可见板块为 about…wall 共 8 项 01–08；
+  // hero / footerPeople 不占序号（T32）；个人作品已并入项目作品。
+  check('导航编号连续不撞号', st.navNos.join('') === '0102030405060708');
+  check('导航顺序：工作经历后是专业技能，隐藏求职意向',
+    st.navSecs.join(',') === 'about,projects,experience,skills,education,awards,contact,wall');
+  check('求职意向与状态默认隐藏', await page.evaluate(() =>
+    document.getElementById('objective').hidden &&
+    document.getElementById('statusPill').hidden &&
+    document.getElementById('idcardStatus').hidden &&
+    document.querySelector('.hero-meta').hidden));
   check('DOM 板块顺序：experience → skills → education', st.bodySecs.join(',') === 'experience,skills,education');
   check('公司档案徽章桥接', await page.evaluate(() => document.querySelectorAll('.exp-badge').length === 4));
   check('教育档案链接', await page.evaluate(() => !!document.querySelector('.edu-school-link')));

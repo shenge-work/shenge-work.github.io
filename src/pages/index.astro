@@ -11,9 +11,12 @@ import { SITE } from '../features/index/data';
 import AiShell from '../features/ai/AiShell';
 import { sectionRules, peopleVisible } from '../lib/section-visibility';
 
-/* 板块可见性 & 编号：共用判定（src/lib/section-visibility.ts，fork 空数据一律收起） */
+/* 板块可见性 & 编号：共用判定（src/lib/section-visibility.ts，fork 空数据一律收起）。
+   求职意向默认关闭（隐藏）：构建期一律按隐藏输出，运行时由 main.js + /api/objective
+   按后台配置切换；其余板块继续按数据是否为空自适应。 */
 const d = SITE;
-const RULES: Record<string, boolean> = sectionRules(d);
+const DATA_RULES: Record<string, boolean> = sectionRules(d);
+const RULES: Record<string, boolean> = { ...DATA_RULES, objective: false };
 const ORDER = ['about', 'projects', 'experience', 'skills', 'education', 'awards', 'objective', 'contact', 'wall'];
 const LABELS: Record<string, string> = {
   about: '关于我', experience: '工作经历', projects: '项目作品',
@@ -22,7 +25,11 @@ const LABELS: Record<string, string> = {
 };
 let seq = 0;
 const NOS: Record<string, string> = {};
-for (const id of ORDER) if (RULES[id] !== false) { seq++; NOS[id] = (seq < 10 ? '0' : '') + seq; }
+for (const id of ORDER) {
+  if (RULES[id] !== false) { seq++; NOS[id] = (seq < 10 ? '0' : '') + seq; }
+  /* 隐藏的求职意向仍保留一个候选编号（不占当前序号），运行时开启后由 main.js 重排 */
+  else if (id === 'objective') { const n = seq + 1; NOS[id] = (n < 10 ? '0' : '') + n; }
+}
 const secNo = (id: string) => 'SEC.' + NOS[id];
 
 const h = d.hero || {};
@@ -91,7 +98,7 @@ const showPeople = peopleVisible(people);
 <link rel="stylesheet" href="/css/noto-sans-sc.css" />
   <!-- 等宽英文字体本地自托管，不依赖境外 CDN -->
   <link rel="stylesheet" href="css/fonts.css?v=20261111a" />
-  <link rel="stylesheet" href="css/style.css?v=20261214a" />
+  <link rel="stylesheet" href="css/style.css?v=20261216a" />
   <link rel="stylesheet" href="css/ai-skins.css?v=20261214a" />
   <link rel="stylesheet" href="css/ai-voice.css?v=20261118b" />
   <!-- 面板窗口层：放大 / 还原 / 一步关闭，样式放最后以便覆盖基础面板规则 -->
@@ -160,11 +167,11 @@ const showPeople = peopleVisible(people);
         <span class="brand-mark" id="brandMark">{d.meta?.brandMark}<span class="brand-dot">.</span></span>
         <span class="brand-sub" id="brandSub" set:html={d.meta?.brandSub || ''} />
       </a>
-      <span class="status-pill" id="statusPill"><i class="lamp lamp-green"></i>{d.meta?.statusPill}</span>
+      <span class="status-pill" id="statusPill" data-cs-status hidden><i class="lamp lamp-green"></i>{d.meta?.statusPill}</span>
     </div>
     <nav class="nav" id="nav">
-      {ORDER.map((id) => RULES[id] !== false && (
-        <a href={`#${id}`} data-sec={id}><span class="nav-no">{NOS[id]}</span>{LABELS[id]}</a>
+      {ORDER.map((id) => (id === 'objective' || RULES[id] !== false) && (
+        <a href={`#${id}`} data-sec={id} hidden={RULES[id] === false}><span class="nav-no">{NOS[id]}</span>{LABELS[id]}</a>
       ))}
     </nav>
     <div class="topbar-right">
@@ -208,7 +215,7 @@ const showPeople = peopleVisible(people);
         <a class="btn btn-ghost" href="jd.html">{h.ctaJd || 'JD 匹配'} <span class="btn-arrow" aria-hidden="true">▶</span></a>
         <a class="btn btn-ghost" href={h.resumeFile || 'resume.html'}>{h.ctaResume || '简历'} <span class="btn-arrow" aria-hidden="true">▶</span></a>
       </div>
-      <p class="hero-meta">
+      <p class="hero-meta" data-cs-status hidden>
         <i class="lamp lamp-green"></i>
         <span id="heroStatus">{h.statusMeta}</span>
       </p>
@@ -228,13 +235,18 @@ const showPeople = peopleVisible(people);
             <div class="idcard-head-info">
               <p class="idcard-title" id="idcardTitle">{ic.titleCn}<br /><span set:html={nbsp(ic.titleEn)} /></p>
               <p class="idcard-no" id="idcardNo">{ic.no}</p>
-              <p class="idcard-status"><i class="lamp lamp-green"></i><span id="idcardStatus">{ic.status}</span></p>
+              <p class="idcard-status" data-cs-status hidden><i class="lamp lamp-green"></i><span id="idcardStatus">{ic.status}</span></p>
             </div>
           </div>
-          <dl class="idcard-fields" id="idcardFields">
-            {(ic.fields || []).map((f) => (
-              <div class={`field ${f.cls || ''}`}><dt>{f.dt}</dt><dd>{f.dd}</dd></div>
-            ))}
+          <dl class="idcard-fields is-status-off" id="idcardFields">
+            {(ic.fields || []).map((f) => {
+              const isStatus = /状态|STATUS/i.test(f.dt || '');
+              return (
+                <div class={`field ${f.cls || ''}${isStatus ? ' field-status' : ''}`} data-cs-status={isStatus ? '1' : undefined} hidden={isStatus}>
+                  <dt>{f.dt}</dt><dd>{f.dd}</dd>
+                </div>
+              );
+            })}
           </dl>
           <div class="idcard-foot">
             <div class="barcode" aria-hidden="true"></div>
@@ -564,8 +576,8 @@ const showPeople = peopleVisible(people);
   </ol>
 </section>
 
-<!-- ══════════════ SEC.07 求职意向 ══════════════ -->
-<section class="section section-tint" id="objective" hidden={RULES.objective === false}>
+<!-- ══════════════ SEC.07 求职意向（默认隐藏，后台 /api/objective 开启） ══════════════ -->
+<section class="section section-tint" id="objective" hidden>
   <div class="section-head">
     <span class="section-no">{secNo('objective')}</span>
     <h2 class="section-title">求职意向 <span class="title-en">TARGET</span></h2>
@@ -785,7 +797,8 @@ const showPeople = peopleVisible(people);
 <script is:inline src="js/asset-cdn.js"></script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 <script is:inline>window.CP_AI_REACT = 1; /* M3-B：main.js 第 11 节短路，面板由 React 岛接管 */</script>
-<script is:inline src="js/main.js?v=20261213i"></script>
+<script is:inline src="js/main.js?v=20261216a"></script>
+<script is:inline src="js/objective-switch.js?v=20261216a"></script>
 <script is:inline src="js/phone-reveal.js?v=20261202a"></script>
 <script is:inline src="js/ai-skins.js?v=20261206a"></script>
 <script is:inline src="js/gender-switch.js?v=20261125b"></script>

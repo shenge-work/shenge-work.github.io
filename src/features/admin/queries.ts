@@ -8,7 +8,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   adminApi, adminGet,
   statsSchema, devicesSchema, messagesSchema, qaSchema, qaTrendSchema, qaTopicsSchema, leadsSchema,
-  configSchema, themeSchema, genderSchema, voiceSchema, greetingSchema,
+  configSchema, themeSchema, genderSchema, objectiveSchema, voiceSchema, greetingSchema,
   contentListSchema, contentOneSchema, kbSchema, variantSchema,
   type MessagesRes, type VariantRes,
 } from '../../lib/api/admin';
@@ -24,6 +24,7 @@ export const qk = {
   config: ['admin', 'config'] as const,
   theme: ['admin', 'theme'] as const,
   gender: ['admin', 'gender'] as const,
+  objective: ['admin', 'objective'] as const,
   voice: ['admin', 'voice'] as const,
   greeting: ['admin', 'greeting'] as const,
   contentList: ['admin', 'contentList'] as const,
@@ -145,6 +146,14 @@ export function useSetGender() {
   return useMutation({
     mutationFn: (v: { gender: string }) => adminApi('/api/admin/gender', { method: 'POST', body: JSON.stringify(v) }),
     onSuccess: () => qc.invalidateQueries({ queryKey: qk.gender }),
+  });
+}
+export function useObjective() { return useQuery({ queryKey: qk.objective, queryFn: () => adminGet('/api/admin/objective', objectiveSchema) }); }
+export function useSetObjective() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { visible: boolean }) => adminApi('/api/admin/objective', { method: 'POST', body: JSON.stringify(v) }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: qk.objective }),
   });
 }
 

@@ -507,7 +507,32 @@
       .catch(function (err) { toast(err.message || '设置失败', true); });
   });
 
-  $('configReload').addEventListener('click', function () { loadConfig(); loadTheme(); loadGender(); toast('已重新读取'); });
+  /* ── 公开站求职意向板块开关（默认关闭 / 隐藏）── */
+  function loadObjective() {
+    return api('/api/admin/objective').then(function (d) {
+      var on = d.visible === true;
+      $('objectiveCur').textContent = on ? '显示中' : '已隐藏（默认）';
+      $('objectiveChips').innerHTML =
+        '<button class="theme-chip' + (on ? ' is-on' : '') + '" type="button" data-objective="1">' +
+          '<strong>开启显示</strong><small>显示求职意向板块与求职状态标签</small></button>' +
+        '<button class="theme-chip' + (!on ? ' is-on' : '') + '" type="button" data-objective="0">' +
+          '<strong>关闭隐藏</strong><small>默认；同步隐藏状态并重排导航 / SEC 编号</small></button>';
+    });
+  }
+
+  $('objectiveChips').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-objective]');
+    if (!b) return;
+    var visible = b.getAttribute('data-objective') === '1';
+    api('/api/admin/objective', { method: 'POST', body: JSON.stringify({ visible: visible }) })
+      .then(function () {
+        toast(visible ? '求职意向板块已开启显示' : '求职意向板块已隐藏');
+        loadObjective();
+      })
+      .catch(function (err) { toast(err.message || '设置失败', true); });
+  });
+
+  $('configReload').addEventListener('click', function () { loadConfig(); loadTheme(); loadGender(); loadObjective(); toast('已重新读取'); });
 
   /* ── 站点数据：云端真相源（仓库 JSON 只是脱敏占位副本）─────────
      GET /api/admin/site-content 列表 / ?key= 正文；POST 保存；DELETE 恢复默认。
@@ -878,7 +903,7 @@
     if (name === 'devices') loadDevices();
     else if (name === 'messages') loadMessages();
     else if (name === 'qa') loadQa();
-    else if (name === 'config') { loadTheme(); loadGender(); loadConfig(); }
+    else if (name === 'config') { loadTheme(); loadGender(); loadObjective(); loadConfig(); }
     else if (name === 'voice') { loadVoice(); loadGreeting(); }
     else if (name === 'content') loadContentList();
     else if (name === 'anim' && window.AnimConsole) window.AnimConsole.init();
@@ -1006,7 +1031,7 @@
     if (state.tab === 'devices') loadDevices();
     else if (state.tab === 'messages') loadMessages();
     else if (state.tab === 'qa') loadQa();
-    else if (state.tab === 'config') { loadTheme(); loadGender(); loadConfig(); }
+    else if (state.tab === 'config') { loadTheme(); loadGender(); loadObjective(); loadConfig(); }
     else if (state.tab === 'voice') { loadVoice(); loadGreeting(); }
     else if (state.tab === 'content') loadContentList();
   }

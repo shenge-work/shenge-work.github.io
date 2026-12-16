@@ -241,8 +241,12 @@
     $('idcardTitle').innerHTML = esc(ic.titleCn || '') + '<br><span>' + esc(ic.titleEn || '').replace(/ /g, '&nbsp;') + '</span>';
     $('idcardNo').textContent = ic.no || '';
     $('idcardStatus').textContent = ic.status || '';
+    /* 状态字段（如「状态 STATUS / 开放新机会」）跟随求职意向开关显隐：
+       默认隐藏，状态值由 syncSectionLayout 按后台配置统一控制。 */
     $('idcardFields').innerHTML = (ic.fields || []).map(function (f) {
-      return '<div class="field ' + (f.cls || '') + '"><dt>' + esc(f.dt) + '</dt><dd>' + esc(f.dd) + '</dd></div>';
+      var isStatus = /状态|STATUS/i.test(f.dt || '');
+      return '<div class="field ' + (f.cls || '') + (isStatus ? ' field-status' : '') + '"' +
+        (isStatus ? ' data-cs-status hidden' : '') + '><dt>' + esc(f.dt) + '</dt><dd>' + esc(f.dd) + '</dd></div>';
     }).join('');
     $('idcardFootCode').textContent = ic.footCode || '';
 
@@ -714,8 +718,36 @@
   /* ══════════════ 板块可见性 & 索引自适应 ══════════════
      数据为空就不摆空架子：整节隐藏、导航同步收起，剩下板块的
      SEC.xx 与导航编号按 DOM 顺序重排，避免出现 SEC.01/03/05 的断档。 */
+
+  /* 求职意向板块开关：后台 /api/objective 下发，默认隐藏（关闭）。
+     关闭时同步隐藏所有 [data-cs-status]（顶部导航状态、首屏状态、
+     人才档案终端状态与状态字段），并重排导航 / SEC 编号。 */
+  var objectiveEnabled = false;
+  var lastSectionData = null;
+  function objectiveHasData(d) {
+    return hasRows(d && d.objective && d.objective.cards, 'role') ||
+      hasRows(d && d.objective && d.objective.cards, 'roleSm') ||
+      hasRows(d && d.objective && d.objective.cards, 'desc');
+  }
+  function setStatusVisible(visible) {
+    var nodes = document.querySelectorAll('[data-cs-status]');
+    for (var i = 0; i < nodes.length; i++) nodes[i].hidden = !visible;
+    var fields = $('idcardFields');
+    if (fields) fields.classList.toggle('is-status-off', !visible);
+  }
+  function setObjectiveVisible(visible) {
+    objectiveEnabled = visible === true;
+    if (!lastSectionData) return;
+    syncSectionLayout(lastSectionData);
+    syncResponsiveGuard();
+    try { window.dispatchEvent(new Event('cp:objective-change')); } catch (e) {}
+  }
+  window.setObjectiveVisible = setObjectiveVisible;
+
   function syncSectionLayout(d) {
-    /* 数据与 src/lib/section-visibility.ts 的 sectionRules 同口径：空对象数组也收起 */
+    lastSectionData = d;
+    /* 数据与 src/lib/section-visibility.ts 的 sectionRules 同口径：空对象数组也收起；
+       objective 额外受后台开关控制，默认关闭（false），且无数据时即使开启也不展示 */
     var RULES = {
       about: true,
       experience: hasRows(d.experience, 'company') || hasRows(d.experience, 'role'),
@@ -725,8 +757,7 @@
       skills: hasRows(d.skills && d.skills.rows, 'name') || hasRows(d.skills && d.skills.bars, 'label'),
       education: !!(d.education && d.education.main && filled(d.education.main.school)),
       awards: hasRows(d.awards && d.awards.certs, 'title') || hasRows(d.awards && d.awards.list, 'name'),
-      objective: hasRows(d.objective && d.objective.cards, 'role') ||
-        hasRows(d.objective && d.objective.cards, 'roleSm') || hasRows(d.objective && d.objective.cards, 'desc'),
+      objective: objectiveHasData(d) && objectiveEnabled === true,
       contact: hasRows(d.contact && d.contact.cards, 'value'),
       wall: true,
     };
@@ -759,6 +790,7 @@
         if (navNo) navNo.textContent = no;
       }
     });
+    setStatusVisible(RULES.objective === true);
   }
 
   /* ══════════════ 项目作品横向轨道：自动左移 + 鼠标拖拽 + 键盘 ══════════════
@@ -1045,7 +1077,8 @@
     window.addEventListener('resize', function () { if (window.innerWidth > 1280) closeMenu(); });
 
     /* ── 2. 导航当前区高亮 ── */
-    /* 顺序必须与 DOM 一致：高亮取「最后一个 offsetTop 已过的板块」，数组乱序会高亮错项 */
+    /* 顺序必须与 DOM 一致：高亮取「最后一个 offsetTop 已过的板块」，数组乱序会高亮错项。
+       被隐藏的板块（无数据 / 求职意向关闭）不参与判定，否则它的 offsetTop=0 会长期抢高亮。 */
     var sections = ['about', 'projects', 'experience', 'skills', 'education', 'awards', 'objective', 'contact', 'wall']
       .map(function (id) { return document.getElementById(id); })
       .filter(Boolean);
@@ -1053,10 +1086,15 @@
     function highlightNav() {
       var pos = window.scrollY + window.innerHeight * 0.32;
       var currentId = '';
-      sections.forEach(function (sec) { if (sec.offsetTop <= pos) currentId = sec.id; });
-      navLinks.forEach(function (link) { link.classList.toggle('active', link.dataset.sec === currentId); });
+      sections.forEach(function (sec) {
+        if (!sec.hidden && sec.offsetParent !== null && sec.offsetTop <= pos) currentId = sec.id;
+      });
+      navLinks.forEach(function (link) {
+        link.classList.toggle('active', !link.hidden && link.dataset.sec === currentId);
+      });
     }
     window.addEventListener('scroll', highlightNav, { passive: true });
+    window.addEventListener('cp:objective-change', highlightNav);
     highlightNav();
 
     /* ── 3. 滚动进场动画 ── */
@@ -2629,7 +2667,10 @@
     if (!bar) return;
     var nav = document.getElementById('nav');
     var rightArea = document.querySelector('.topbar-right');
-    var items = nav ? Array.prototype.slice.call(nav.querySelectorAll('a')) : [];
+    /* 隐藏的导航项（无数据板块 / 求职意向关闭）不参与宽度裁决，避免占位或误加裁剪类 */
+    var items = nav
+      ? Array.prototype.slice.call(nav.querySelectorAll('a')).filter(function (a) { return !a.hidden; })
+      : [];
     if (!items.length) return;
 
     /* 复位：全部显示，按真实布局重新裁决 */
