@@ -109,6 +109,21 @@ test('分页契约：每页 6 张、页码与 URL 状态同步、边界钳制', 
   assert.match(css, /\.archive-grid \.proj-card/, '网格里覆写轨道卡片的旋转');
 });
 
+test('规划中作品上锁：档案库引入锁核心库与适配层，预告卡挂 upcoming 锁', () => {
+  assert.match(archiveHtml, /href="css\/crypto-lock\.css\?v=/);
+  assert.match(archiveHtml, /src="js\/crypto-lock\.js\?v=/);
+  assert.match(archiveHtml, /src="js\/skills-lock\.js\?v=/);
+  /* 核心库先于适配层加载（适配层依赖 window.CryptoLock） */
+  assert.ok(
+    archiveHtml.indexOf('js/crypto-lock.js') < archiveHtml.indexOf('js/skills-lock.js'),
+    'crypto-lock 核心库必须先于 skills-lock 适配层加载',
+  );
+
+  const skillsLock = read('js/skills-lock.js');
+  assert.match(skillsLock, /id:\s*'upcoming'/, '适配层应声明 upcoming 规划中作品锁');
+  assert.match(skillsLock, /querySelectorAll\('\.work-upcoming'\)/, 'upcoming 锁挂载所有预告卡');
+});
+
 test('站点地图收录档案库页；构建脚本无需白名单', () => {
   assert.match(read('sitemap.xml'), /<loc>https:\/\/chenpeisheng\.cn\/projects\.html<\/loc>/);
   const build = read('scripts/pages-build.sh');

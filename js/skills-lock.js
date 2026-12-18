@@ -50,6 +50,18 @@
         /* 最新一条 = experience 数组第一条，即 #expList 里第一个 .exp-card */
         return list ? list.querySelector('.exp-card') : null;
       }
+    },
+    {
+      /* 规划中（预告）的个人作品：档案库里所有 .work-upcoming 卡片共用这把锁 */
+      id: 'upcoming',
+      title: '规划中的作品已上锁',
+      lead: '这些筹划中的项目暂未公开，输入暗号口令解锁查看。',
+      localKeys: [
+        '101a178bd832e7b6d0368a752b33f294d004d9797f437a9bc33451acee1fb1dc' // 最近在筹划什么新项目
+      ],
+      findBox: function () {
+        return document.querySelectorAll('.work-upcoming');
+      }
     }
   ];
 

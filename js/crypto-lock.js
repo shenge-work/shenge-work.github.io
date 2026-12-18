@@ -151,42 +151,52 @@
     panel.classList.add('is-shake');
   }
 
+  /* findBox 可返回单个元素、元素数组或 NodeList；同一把锁可盖住多个容器 */
+  function toBoxList(raw) {
+    if (!raw) return [];
+    if (typeof raw.length === 'number') return Array.prototype.slice.call(raw);
+    return [raw];
+  }
+
   /* ══════════════ 单个锁实例 ══════════════ */
   function LockInstance(lockDef) {
     this.lockDef = lockDef;
-    this.panelEl = null;
-    this.box = null;
+    this.panels = [];            /* { box, el } 每个被盖住的容器一份面板 */
   }
 
   LockInstance.prototype.apply = function () {
-    var box = this.lockDef.findBox();
-    if (!box) return false;                       /* 内容还没渲染，稍后重试 */
-    if (box.dataset.clk === 'active') return true; /* 已挂锁 */
-    box.dataset.clk = 'active';
-    this.box = box;
-    this.panelEl = buildPanel(this.lockDef);
-    box.appendChild(this.panelEl);
     var self = this;
-    this.panelEl.querySelector('.clk-form').addEventListener('submit', function (e) {
-      self._onSubmit(e);
+    var boxes = toBoxList(this.lockDef.findBox()).filter(function (b) {
+      return b && b.dataset.clk !== 'active';
+    });
+    if (!boxes.length) return this.panels.length > 0;  /* 内容未就绪或已挂锁 */
+    boxes.forEach(function (box) {
+      box.dataset.clk = 'active';
+      var panel = buildPanel(self.lockDef);
+      box.appendChild(panel);
+      panel.querySelector('.clk-form').addEventListener('submit', function (e) {
+        self._onSubmit(e, panel);
+      });
+      self.panels.push({ box: box, el: panel });
     });
     emit('lock', this.lockDef.id);
     return true;
   };
 
   LockInstance.prototype.remove = function () {
-    if (this.panelEl && this.panelEl.parentNode) this.panelEl.parentNode.removeChild(this.panelEl);
-    this.panelEl = null;
-    if (this.box && this.box.dataset.clk) delete this.box.dataset.clk;
-    this.box = null;
+    this.panels.forEach(function (p) {
+      if (p.el && p.el.parentNode) p.el.parentNode.removeChild(p.el);
+      if (p.box && p.box.dataset.clk) delete p.box.dataset.clk;
+    });
+    this.panels = [];
   };
 
-  LockInstance.prototype._onSubmit = function (e) {
+  LockInstance.prototype._onSubmit = function (e, panel) {
     e.preventDefault();
     var self = this;
-    var input = this.panelEl.querySelector('.clk-input');
-    var err = this.panelEl.querySelector('.clk-err');
-    var btn = this.panelEl.querySelector('.clk-btn');
+    var input = panel.querySelector('.clk-input');
+    var err = panel.querySelector('.clk-err');
+    var btn = panel.querySelector('.clk-btn');
     var val = input.value || '';
     btn.disabled = true;
     sha256Hex(val).then(function (hash) {
@@ -199,7 +209,7 @@
         }
       } else {
         err.hidden = false;
-        shake(self.panelEl.querySelector('.clk-panel'));
+        shake(panel.querySelector('.clk-panel'));
         input.value = '';
         input.focus();
         btn.disabled = false;
