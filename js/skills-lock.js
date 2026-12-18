@@ -62,6 +62,19 @@
       findBox: function () {
         return document.querySelectorAll('.work-upcoming');
       }
+    },
+    {
+      /* 页脚「推荐的人」整块上锁：名单数据运行时填充，MutationObserver 会等
+         内容渲染后自动挂锁；解锁后展示推荐名单。 */
+      id: 'people',
+      title: '推荐的人已上锁',
+      lead: '这份推荐名单当前未公开，输入暗号口令解锁查看。',
+      localKeys: [
+        '6eb0298588819583783d493487de5cbeb306cd8f26fdedfe46693feea7027a7d' // 聊聊你推荐的人
+      ],
+      findBox: function () {
+        return document.getElementById('peopleGrid');
+      }
     }
   ];
 
