@@ -943,7 +943,7 @@
       "tagline": "事件日志是事实源，Checkpoint 只是缓存",
       "role": "独立完成 · 领域建模 / 运行时内核 / 安全与评测",
       "period": "2026.11 — 至今",
-      "status": "开发中 · 可运行实现",
+      "status": "已完成 · 可运行实现",
       "liveLabel": "源码",
       "links": {
         "repo": "https://github.com/shenge-work/aegisloop-runtime"
@@ -1426,7 +1426,7 @@
         "quote": "长任务 Agent 的可信度，不来自模型多聪明，而来自崩溃之后还能说清发生了什么。"
       },
       "seo": {
-        "title": "作品案例 · AegisLoop Agent Runtime（开发中）| 陈培胜",
+        "title": "作品案例 · AegisLoop Agent Runtime | 陈培胜",
         "description": "事件溯源的 Agent Runtime：Task / Attempt / Step 三层状态机、只追加事件日志、60/20/45 租约与 fencing、幂等工具网关、MCP / Skill / Memory 治理，以及 30 分钟 3050 任务 0 失败的长稳证据。",
         "ogDescription": "事件日志是事实源，Checkpoint 只是缓存：把长任务 Agent 的恢复、授权与副作用收进控制平面。"
       }

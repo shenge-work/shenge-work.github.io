@@ -1,0 +1,190 @@
+/* ════════════════════════════════════════════════════════════════════
+   css/skills-lock.css · 「藏私锁」样式（专业技能 / 最新工作经历通用）
+   ────────────────────────────────────────────────────────────────────
+   复用站点主题变量（--ink / --card / --ink-soft / --orange），
+   视觉语言对齐粗野主义档案纸：硬边框 + 实心阴影 + 等宽 kicker。
+   未解锁时内容被高斯模糊 + 加密噪点条纹盖住，中央是锁芯面板。
+   ════════════════════════════════════════════════════════════════════ */
+
+/* 上锁时的内容区：为遮罩提供定位上下文，并钳制住可能溢出的内容 */
+[data-sklock="active"] {
+  position: relative;
+}
+
+/* 上锁时冻结卡片自身的交互：工作经历卡带 data-cp 整卡点击会开公司档案抽屉，
+   加锁后必须挡住，否则点卡片会绕过锁泄漏公司信息。锁芯面板单独恢复可交互。 */
+.exp-card[data-sklock="active"] {
+  cursor: default;
+}
+.exp-card[data-sklock="active"] > *:not(.sklock) {
+  pointer-events: none;
+}
+@media (hover: hover) {
+  .exp-card[data-sklock="active"]:hover {
+    transform: none;
+    box-shadow: var(--shadow-lg);
+    border-color: var(--ink);
+  }
+}
+
+/* 锁芯包裹层：自身不占位、不干扰 grid 布局，仅作绝对定位子元素的容器 */
+.sklock {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: block;
+  pointer-events: none;
+}
+.sklock .sklock-panel { pointer-events: auto; }
+
+/* 高斯模糊 + 加密噪点盖层：盖住真实技能卡 / 工具箱 */
+.sklock-cover {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  backdrop-filter: blur(12px) saturate(0.85);
+  -webkit-backdrop-filter: blur(12px) saturate(0.85);
+  background:
+    /* 加密条纹：仿证件防伪的斜向半透明条纹 */
+    repeating-linear-gradient(
+      -45deg,
+      rgba(20, 19, 17, 0.05) 0,
+      rgba(20, 19, 17, 0.05) 3px,
+      rgba(20, 19, 17, 0.0) 3px,
+      rgba(20, 19, 17, 0.0) 12px
+    ),
+    /* 细密噪点 */
+    repeating-linear-gradient(
+      45deg,
+      rgba(20, 19, 17, 0.04) 0 1px,
+      rgba(255, 252, 244, 0.04) 1px 2px
+    ),
+    rgba(255, 252, 244, 0.55);
+}
+
+/* 锁芯面板：绝对定位，垂直水平居中 */
+.sklock-panel {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 20;
+  width: min(440px, calc(100% - 48px));
+  max-width: 440px;
+  padding: 26px 26px 20px;
+  background: var(--card, #FFFCF4);
+  color: var(--ink, #141311);
+  border: 2px solid var(--ink, #141311);
+  box-shadow: 8px 8px 0 var(--ink, #141311);
+  text-align: center;
+}
+
+/* 单张工作经历卡（较矮容器）用紧凑版：更窄、字号更小、阴影收敛 */
+.exp-card[data-sklock="active"] .sklock-panel {
+  width: min(360px, calc(100% - 32px));
+  padding: 18px 20px 14px;
+  box-shadow: 6px 6px 0 var(--ink, #141311);
+}
+.exp-card[data-sklock="active"] .sklock-title { font-size: 17px; margin: 8px 0 6px; }
+.exp-card[data-sklock="active"] .sklock-lead { font-size: 12px; margin: 0 0 14px; }
+.exp-card[data-sklock="active"] .sklock-input { padding: 9px 10px; font-size: 13px; }
+.exp-card[data-sklock="active"] .sklock-btn { padding: 9px 16px; font-size: 13px; }
+.exp-card[data-sklock="active"] .sklock-foot { margin: 12px 0 0; }
+
+.sklock-kicker {
+  font: 700 10px/1.5 ui-monospace, Menlo, Consolas, monospace;
+  letter-spacing: .18em;
+  color: var(--orange, #FF5A1E);
+}
+.sklock-title {
+  font-size: 20px;
+  font-weight: 900;
+  margin: 10px 0 8px;
+  letter-spacing: .02em;
+}
+.sklock-lead {
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--ink-soft, #4A463F);
+  margin: 0 0 18px;
+}
+.sklock-form {
+  display: flex;
+  gap: 8px;
+}
+.sklock-input {
+  flex: 1;
+  min-width: 0;
+  font: 600 14px/1.4 inherit;
+  padding: 11px 12px;
+  border: 2px solid var(--ink, #141311);
+  background: #fff;
+  color: var(--ink, #141311);
+}
+.sklock-input:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--orange, #FF5A1E);
+}
+.sklock-btn {
+  flex: none;
+  font: 700 14px/1.4 inherit;
+  padding: 11px 20px;
+  cursor: pointer;
+  border: 2px solid var(--ink, #141311);
+  background: var(--ink, #141311);
+  color: var(--card, #FFFCF4);
+  transition: transform .14s ease, box-shadow .14s ease;
+}
+.sklock-btn:hover:not(:disabled) {
+  transform: translate(-2px, -2px);
+  box-shadow: 3px 3px 0 var(--orange, #FF5A1E);
+}
+.sklock-btn:disabled { opacity: .5; cursor: not-allowed; }
+.sklock-err {
+  font: 700 12px/1.5 inherit;
+  color: #C4112C;
+  margin: 12px 0 0;
+}
+.sklock-foot {
+  font: 600 11px/1.6 ui-monospace, Menlo, Consolas, monospace;
+  letter-spacing: .04em;
+  color: var(--ink-soft, #4A463F);
+  margin: 16px 0 0;
+  opacity: .75;
+}
+
+/* 口令错误时的抖动反馈 */
+.sklock-panel.is-shake {
+  animation: sklock-shake .4s ease;
+}
+@keyframes sklock-shake {
+  0%, 100% { transform: translate(-50%, -50%) translateX(0); }
+  20% { transform: translate(-50%, -50%) translateX(-8px); }
+  40% { transform: translate(-50%, -50%) translateX(8px); }
+  60% { transform: translate(-50%, -50%) translateX(-5px); }
+  80% { transform: translate(-50%, -50%) translateX(5px); }
+}
+
+/* 不支持 backdrop-filter 的环境：退化为纯条纹 + 更高不透明盖层 */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .sklock-cover {
+    background:
+      repeating-linear-gradient(-45deg,
+        rgba(20, 19, 17, 0.10) 0, rgba(20, 19, 17, 0.10) 3px,
+        rgba(20, 19, 17, 0.0) 3px, rgba(20, 19, 17, 0.0) 12px),
+      rgba(255, 252, 244, 0.88);
+  }
+}
+
+/* 打印时不上锁遮罩（导出 PDF 的是简历页，主页技能无需遮） */
+@media print {
+  .sklock-cover, .sklock-panel { display: none !important; }
+}
+
+@media (max-width: 640px) {
+  .sklock-panel { padding: 20px 18px 16px; }
+  .sklock-title { font-size: 18px; }
+  .sklock-form { flex-direction: column; }
+  .sklock-btn { width: 100%; }
+}

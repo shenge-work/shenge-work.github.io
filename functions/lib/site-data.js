@@ -660,8 +660,7 @@ export default {
         "Skills",
         "MIT"
       ],
-      "github": "https://github.com/shenge-work/aegisloop-runtime",
-      "status": "in-progress"
+      "github": "https://github.com/shenge-work/aegisloop-runtime"
     },
     {
       "no": "W-05",
