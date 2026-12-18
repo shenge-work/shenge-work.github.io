@@ -129,6 +129,8 @@ for f in index.html resume.html jd.html company.html school.html 404.html \
          css/phone-reveal.css js/phone-reveal.js \
          css/secure-access.css js/secure-access.js functions/api/secure-asset.js \
          functions/lib/secure-access.js functions/lib/secure-assets.js \
+         css/crypto-lock.css js/crypto-lock.js js/skills-lock.js css/material-lock.css js/material-lock.js \
+         functions/api/crypto-unlock.js functions/lib/crypto-keys.js \
          css/noto-sans-sc.css fonts/noto-sans-sc-subset.woff2 \
                  'functions/data/[file].js' data/fallback/site-data.js data/fallback/people.js \
          functions/_middleware.js robots.txt manifest.json work/portfolio.html; do

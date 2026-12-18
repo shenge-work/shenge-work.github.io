@@ -1,0 +1,69 @@
+/* ════════════════════════════════════════════════════════════════════
+   css/material-lock.css · 隐私材料暗号解锁后的真实材料渲染样式
+   ────────────────────────────────────────────────────────────────────
+   配合 js/material-lock.js 使用：暗号解锁后，材料（离职证明等）以
+   卡片网格渲染。复用站点主题变量，风格与 crypto-lock / secure-access
+   保持一致（档案纸 + 硬边框）。
+   ════════════════════════════════════════════════════════════════════ */
+
+.mat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+  margin: 12px 0;
+}
+
+.mat-card {
+  margin: 0;
+  border: 2px solid var(--ink, #141311);
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+}
+
+.mat-img {
+  width: 100%;
+  max-height: 300px;
+  object-fit: contain;
+  background: #f7f5f0;
+  cursor: zoom-in;
+  display: block;
+}
+
+.mat-card figcaption {
+  padding: 8px 10px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 11.5px;
+  color: var(--ink-soft, #4A463F);
+}
+.mat-card figcaption b {
+  font-size: 12.5px;
+  color: var(--ink, #141311);
+}
+
+.mat-loading {
+  padding: 18px 16px;
+  font-size: 13px;
+  color: var(--ink-soft, #4A463F);
+  text-align: center;
+  border: 2px dashed var(--ink, #141311);
+}
+
+.mat-error {
+  padding: 14px 16px;
+  font-size: 13px;
+  color: #C4112C;
+  border-left: 3px solid #C4112C;
+  background: var(--card, #FFFCF4);
+}
+
+.mat-empty {
+  font-size: 12.5px;
+  color: var(--ink-soft, #4A463F);
+}
+
+@media (max-width: 640px) {
+  .mat-grid { grid-template-columns: minmax(0, 1fr); }
+}
