@@ -723,11 +723,16 @@
      关闭时同步隐藏所有 [data-cs-status]（顶部导航状态、首屏状态、
      人才档案终端状态与状态字段），并重排导航 / SEC 编号。 */
   var objectiveEnabled = false;
+  var awardsEnabled = false;
   var lastSectionData = null;
   function objectiveHasData(d) {
     return hasRows(d && d.objective && d.objective.cards, 'role') ||
       hasRows(d && d.objective && d.objective.cards, 'roleSm') ||
       hasRows(d && d.objective && d.objective.cards, 'desc');
+  }
+  function awardsHasData(d) {
+    return hasRows(d && d.awards && d.awards.certs, 'title') ||
+      hasRows(d && d.awards && d.awards.list, 'name');
   }
   function setStatusVisible(visible) {
     var nodes = document.querySelectorAll('[data-cs-status]');
@@ -744,6 +749,16 @@
   }
   window.setObjectiveVisible = setObjectiveVisible;
 
+  /* 获奖证书板块开关：后台 /api/awards 下发，默认隐藏（关闭）。 */
+  function setAwardsVisible(visible) {
+    awardsEnabled = visible === true;
+    if (!lastSectionData) return;
+    syncSectionLayout(lastSectionData);
+    syncResponsiveGuard();
+    try { window.dispatchEvent(new Event('cp:awards-change')); } catch (e) {}
+  }
+  window.setAwardsVisible = setAwardsVisible;
+
   function syncSectionLayout(d) {
     lastSectionData = d;
     /* 数据与 src/lib/section-visibility.ts 的 sectionRules 同口径：空对象数组也收起；
@@ -756,7 +771,7 @@
         worksVisible(d),
       skills: hasRows(d.skills && d.skills.rows, 'name') || hasRows(d.skills && d.skills.bars, 'label'),
       education: !!(d.education && d.education.main && filled(d.education.main.school)),
-      awards: hasRows(d.awards && d.awards.certs, 'title') || hasRows(d.awards && d.awards.list, 'name'),
+      awards: awardsHasData(d) && awardsEnabled === true,
       objective: objectiveHasData(d) && objectiveEnabled === true,
       contact: hasRows(d.contact && d.contact.cards, 'value'),
       wall: true,

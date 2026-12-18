@@ -103,6 +103,7 @@ for f in index.html resume.html jd.html company.html school.html 404.html \
          data/school-profiles.js data/snake.svg data/snake-dark.svg data/asset-map.js \
          functions/api/wall.js functions/api/objective.js functions/api/admin/objective.js \
          js/objective-switch.js \
+         functions/api/awards.js functions/api/admin/awards.js js/awards-switch.js \
          assets/print-preview/manifest.json assets/print-preview/color-1.png \
          assets/print-preview/bw-1.png assets/print-preview/color-2.png \
          assets/print-preview/bw-2.png          assets/resume/chen-peisheng-resume-2026.pdf \

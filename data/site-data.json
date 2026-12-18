@@ -60,6 +60,10 @@
           "dd": "广东 · 深圳 N22.54°"
         },
         {
+          "dt": "籍贯 HOMETOWN",
+          "dd": "广东 · 茂名"
+        },
+        {
           "dt": "学历 EDU",
           "dd": "本科 · 中山大学新华学院"
         },
@@ -998,6 +1002,10 @@
             "text": "chenpeisheng.cn",
             "href": "https://chenpeisheng.cn",
             "external": true
+          },
+          {
+            "label": "籍贯",
+            "value": "广东茂名"
           }
         ]
       ]

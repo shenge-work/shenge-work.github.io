@@ -152,7 +152,7 @@
       <a href="#experience" data-sec="experience"><span class="nav-no">03</span>工作经历</a>
       <a href="#skills" data-sec="skills"><span class="nav-no">04</span>专业技能</a>
       <a href="#education" data-sec="education"><span class="nav-no">05</span>教育经历</a>
-      <a href="#awards" data-sec="awards"><span class="nav-no">06</span>获奖证书</a>
+      <a href="#awards" data-sec="awards" hidden><span class="nav-no">06</span>获奖证书</a>
       <a href="#objective" data-sec="objective" hidden><span class="nav-no">07</span>求职意向</a>
       <a href="#contact" data-sec="contact"><span class="nav-no">07</span>联系方式</a>
       <a href="#wall" data-sec="wall"><span class="nav-no">08</span>留言墙</a>
@@ -323,8 +323,8 @@
   <div class="edu-grid" id="eduGrid"></div>
 </section>
 
-<!-- ══════════════ SEC.06 获奖证书 ══════════════ -->
-<section class="section section-tint" id="awards">
+<!-- ══════════════ SEC.06 获奖证书（默认隐藏，后台 /api/awards 开启） ══════════════ -->
+<section class="section section-tint" id="awards" hidden>
   <div class="section-head">
     <span class="section-no">SEC.06</span>
     <h2 class="section-title">获奖证书 <span class="title-en">AWARDS</span></h2>
@@ -520,10 +520,11 @@
 </aside>
 
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
-<script src="js/main.js?v=20261216a"></script>
+<script src="js/main.js?v=20261219a"></script>
 <script src="js/crypto-lock.js?v=20261218b"></script>
 <script src="js/skills-lock.js?v=20261218b"></script>
 <script src="js/objective-switch.js?v=20261216a"></script>
+<script src="js/awards-switch.js?v=20261219a"></script>
 <script src="js/phone-reveal.js?v=20261202a"></script>
 <script src="js/jd-match.js?v=20261125g"></script>
 <script src="js/ai-skins.js?v=20261206a"></script>

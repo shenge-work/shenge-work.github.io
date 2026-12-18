@@ -16,7 +16,9 @@ import { sectionRules, peopleVisible } from '../lib/section-visibility';
    按后台配置切换；其余板块继续按数据是否为空自适应。 */
 const d = SITE;
 const DATA_RULES: Record<string, boolean> = sectionRules(d);
-const RULES: Record<string, boolean> = { ...DATA_RULES, objective: false };
+/* 求职意向与获奖证书默认关闭（隐藏）：构建期一律按隐藏输出，运行时由
+   main.js + /api/objective、/api/awards 按后台配置切换；其余板块按数据是否为空自适应。 */
+const RULES: Record<string, boolean> = { ...DATA_RULES, objective: false, awards: false };
 const ORDER = ['about', 'projects', 'experience', 'skills', 'education', 'awards', 'objective', 'contact', 'wall'];
 const LABELS: Record<string, string> = {
   about: '关于我', experience: '工作经历', projects: '项目作品',
@@ -27,8 +29,8 @@ let seq = 0;
 const NOS: Record<string, string> = {};
 for (const id of ORDER) {
   if (RULES[id] !== false) { seq++; NOS[id] = (seq < 10 ? '0' : '') + seq; }
-  /* 隐藏的求职意向仍保留一个候选编号（不占当前序号），运行时开启后由 main.js 重排 */
-  else if (id === 'objective') { const n = seq + 1; NOS[id] = (n < 10 ? '0' : '') + n; }
+  /* 隐藏的求职意向 / 获奖证书仍保留候选编号（不占当前序号），运行时开启后由 main.js 重排 */
+  else if (id === 'objective' || id === 'awards') { const n = seq + 1; NOS[id] = (n < 10 ? '0' : '') + n; }
 }
 const secNo = (id: string) => 'SEC.' + NOS[id];
 
@@ -171,7 +173,7 @@ const showPeople = peopleVisible(people);
       <span class="status-pill" id="statusPill" data-cs-status hidden><i class="lamp lamp-green"></i>{d.meta?.statusPill}</span>
     </div>
     <nav class="nav" id="nav">
-      {ORDER.map((id) => (id === 'objective' || RULES[id] !== false) && (
+      {ORDER.map((id) => (id === 'objective' || id === 'awards' || RULES[id] !== false) && (
         <a href={`#${id}`} data-sec={id} hidden={RULES[id] === false}><span class="nav-no">{NOS[id]}</span>{LABELS[id]}</a>
       ))}
     </nav>
@@ -798,10 +800,11 @@ const showPeople = peopleVisible(people);
 <script is:inline src="js/asset-cdn.js"></script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 <script is:inline>window.CP_AI_REACT = 1; /* M3-B：main.js 第 11 节短路，面板由 React 岛接管 */</script>
-<script is:inline src="js/main.js?v=20261216a"></script>
+<script is:inline src="js/main.js?v=20261219a"></script>
 <script is:inline src="js/crypto-lock.js?v=20261218b"></script>
 <script is:inline src="js/skills-lock.js?v=20261218b"></script>
 <script is:inline src="js/objective-switch.js?v=20261216a"></script>
+<script is:inline src="js/awards-switch.js?v=20261219a"></script>
 <script is:inline src="js/phone-reveal.js?v=20261202a"></script>
 <script is:inline src="js/ai-skins.js?v=20261206a"></script>
 <script is:inline src="js/gender-switch.js?v=20261125b"></script>
