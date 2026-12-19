@@ -7,7 +7,8 @@
 
    本页两把锁（都吃全局暗号，也可按人分局部暗号）：
    - exp-latest      最新一条工作经历（与主页藏私锁同一段经历）
-   - resume-actions  保存/导出 PDF · 生成长图 · 自动投递（三合一操作区）
+   - resume-deliver  自动投递按钮（导出 PDF / 生成长图默认公开，不进锁）
+     · 全站总开关见 js/lock-config.js：openAll=true 时只保留本锁与材料锁
 
    改暗号步骤见 js/skills-lock.js 顶部注释（SHA-256 哈希）。
    ════════════════════════════════════════════════════════════════════ */
@@ -47,24 +48,24 @@
       }
     },
     {
-      id: 'resume-actions',
+      id: 'resume-deliver',
       kicker: 'FILE // SEALED',
       bandKicker: 'SEALED',
       file: 'RSM.08 / 01',
-      title: '简历操作 · 已封存',
-      bandTitle: '简历操作',
-      lead: '导出、长图和投递这几个动作先收在卷里。暗号由我另行告知，想用可从站点联系方式找我要；持通册暗号揭封，本页其余封条也会一并开启。',
-      bandLead: '导出、长图、投递待揭封；暗号由我另行告知',
+      title: '自动投递 · 已封存',
+      bandTitle: '自动投递',
+      lead: '投递会带着简历 PDF 和材料直接发到对方邮箱，所以先收在卷里。暗号由我另行告知，想用可从站点联系方式找我要；持通册暗号揭封，本页其余封条也会一并开启。',
+      bandLead: '邮件投递待揭封；暗号由我另行告知',
       placeholder: '填入暗号',
       bandPlaceholder: '暗号',
-      statusName: '简历操作',
+      statusName: '自动投递',
       stubText: '同上暗号 · 已封存',
       foot: '本次浏览内保持揭封，关掉页面会重新封好',
       localKeys: [
         '101a178bd832e7b6d0368a752b33f294d004d9797f437a9bc33451acee1fb1dc' // 最近在筹划什么新项目
       ],
       findBox: function () {
-        return document.getElementById('resumeActions');
+        return document.getElementById('resumeDeliver');
       }
     }
   ];

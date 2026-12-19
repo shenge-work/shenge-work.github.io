@@ -12,6 +12,8 @@
    - URL ?key= 直达解锁（命中后自动清除 key，防二次转发）
    - 声明式挂载 [data-crypto-lock] + 编程式 API
    - 内容异步渲染时自动等待（MutationObserver）
+   - 全站免密开关（js/lock-config.js：openAll / keepLocked / openIds，
+     只跳过封条渲染、不写解锁标记，关回开关刷新即恢复上锁）
 
    两种用法：
    ── 声明式 ─────────────────────────────────────────────
@@ -72,6 +74,34 @@
   var GLOBAL_KEYS = [];               // 全局暗号哈希（开所有锁）
   var registry = {};                  // id -> LockDef
   var instances = {};                 // id -> LockInstance
+
+  /* ── 全站免密开关（js/lock-config.js → window.LOCK_CONFIG）───────
+     只作用于「要不要盖封条」这一层：命中免密的锁不挂面板、不写解锁标记，
+     把开关关回去刷新页面即恢复上锁。keepLocked 优先级最高（隐私内容永远走暗号）。 */
+  function lockConfig() {
+    var c = window.LOCK_CONFIG;
+    return (c && typeof c === 'object') ? c : {};
+  }
+
+  function matchId(id, list) {
+    if (!list || typeof list.length !== 'number') return false;
+    for (var i = 0; i < list.length; i++) {
+      var p = String(list[i] || '');
+      if (!p) continue;
+      if (p === id) return true;
+      /* 'material:' 这类以冒号结尾的项按前缀匹配，覆盖一组注册 id */
+      if (p.charAt(p.length - 1) === ':' && id.indexOf(p) === 0) return true;
+    }
+    return false;
+  }
+
+  /* 该锁是否由配置直接放开（不校验暗号） */
+  function openByConfig(id) {
+    var c = lockConfig();
+    if (matchId(id, c.keepLocked)) return false;
+    if (c.openAll) return true;
+    return matchId(id, c.openIds);
+  }
 
   /* ── 解锁态读写（可按锁指定 storage）────────────────────── */
   function storeKey(id) { return NS + id; }
@@ -260,6 +290,25 @@
     return wrap;
   }
 
+  /* 封条盖住期间让被盖内容退出 Tab 序与可访问树：
+     pointer-events 只挡鼠标，挡不住键盘 Tab + Enter 直接触发按钮。
+     只标记本库自己设置过的子节点（data-clk-inert），业务原有的 inert 不动。 */
+  function setInert(box, on) {
+    var children = box.children || [];
+    for (var i = 0; i < children.length; i++) {
+      var c = children[i];
+      if (!c.classList || c.classList.contains('clk')) continue;
+      if (on) {
+        if (c.hasAttribute('inert')) continue;
+        c.setAttribute('inert', '');
+        c.dataset.clkInert = '1';
+      } else if (c.dataset && c.dataset.clkInert) {
+        c.removeAttribute('inert');
+        delete c.dataset.clkInert;
+      }
+    }
+  }
+
   /* ── 尺寸分级：宽 W × 高 H 双轴，取 box 的 content-box ── */
   function classify(w, h) {
     if (w >= 640 && h >= 280) return 'lg';
@@ -323,6 +372,7 @@
   function restoreFocus(panel) {
     var box = panel.parentNode;
     if (!box) return;
+    setInert(box, false);          /* 已核验通过：先解冻内容，下面的聚焦才落得下去 */
     var scope = (box.closest && box.closest('section')) || box;
     var target = null;
     var heads = scope.querySelectorAll('h2, h3, .section-head, .fp-head');
@@ -402,6 +452,7 @@
       box.dataset.clk = 'active';
       var panel = buildPanel(self.lockDef, box, index);
       box.appendChild(panel);
+      setInert(box, true);                              /* 键盘 / 读屏也进不去 */
       var ro = watchSize(panel, box, self.lockDef);
       var form = panel.querySelector('.clk-form');
       if (form) {
@@ -425,6 +476,7 @@
       if (p.ro) { try { p.ro.disconnect(); } catch (e) {} }
       return false;
     });
+    setInert(box, false);
     if (box.dataset.clk) delete box.dataset.clk;
   };
 
@@ -432,6 +484,7 @@
     this.panels.forEach(function (p) {
       if (p.ro) { try { p.ro.disconnect(); } catch (e) {} }
       if (p.el && p.el.parentNode) p.el.parentNode.removeChild(p.el);
+      setInert(p.box, false);                          /* 揭封 / 免密后恢复可交互 */
       if (p.box && p.box.dataset.clk) delete p.box.dataset.clk;
     });
     this.panels = [];
@@ -616,6 +669,12 @@
   /* ══════════════ 启动 / 重扫 ══════════════ */
   function ensureAllLocked() {
     Object.keys(registry).forEach(function (id) {
+      /* 免密开关命中：撤掉已经盖上的封条（幂等），且不写解锁标记 */
+      if (openByConfig(id)) {
+        var openInst = instances[id];
+        if (openInst) openInst.remove();
+        return;
+      }
       if (isUnlocked(id)) return;                 /* 已解锁，跳过 */
       var inst = instances[id] || (instances[id] = new LockInstance(registry[id]));
       inst.apply();                               /* 内容未就绪时返回 false，等下次 */
@@ -731,6 +790,25 @@
 
     /* 编程式解锁某把锁（需先 register） */
     unlock: unlockById,
+
+    /* 运行期切换全站免密开关（控制台调试用）：
+       CryptoLock.setOpenAll(false) 立即恢复上锁，无需改文件 / 刷新 */
+    setOpenAll: function (on) {
+      var c = (window.LOCK_CONFIG && typeof window.LOCK_CONFIG === 'object')
+        ? window.LOCK_CONFIG : (window.LOCK_CONFIG = {});
+      c.openAll = !!on;
+      ensureAllLocked();
+      return c.openAll;
+    },
+
+    /* 改了 window.LOCK_CONFIG 之后手动重扫一次（keepLocked / openIds 变更用） */
+    refresh: function () {
+      ensureAllLocked();
+      return window.CryptoLock;
+    },
+
+    /* 查询某把锁当前是否被配置直接放开（不校验暗号） */
+    isOpenByConfig: openByConfig,
 
     /* 编程式重新上锁 */
     lock: function (id) {

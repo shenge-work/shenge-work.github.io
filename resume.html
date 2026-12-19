@@ -249,15 +249,21 @@ body {
   gap: 14px;
   flex-wrap: wrap;
   justify-content: center;
+  align-items: center;
 }
-/* 三项简历操作的可锁容器：作为 .actions 的子项，内部横排三个按钮；
-   上锁时（data-clk=active）由 crypto-lock.css 补 position:relative 并盖锁芯面板 */
+/* 简历操作区：导出 / 长图公开，自动投递单独包一层可锁容器；
+   上锁时（data-clk=active）由 crypto-lock.css 补 position:relative 并盖锁芯面板，
+   下方 [data-clk="active"] 规则给封条留出横向空间，解锁后回到按钮自然宽度 */
 .actions-secure {
   display: flex;
   gap: 14px;
   flex-wrap: wrap;
   justify-content: center;
 }
+.actions-slot { display: flex; }
+.actions-slot[data-clk="active"] { min-width: min(320px, 100%); min-height: 96px; }
+/* 单按钮封条把 SEALED 装饰让给暗号输入框，避免 320px 宽下输入区被挤窄 */
+.actions-slot[data-clk="active"] .clk-kicker { display: none; }
 .btn {
   display: inline-flex;
   align-items: center;
@@ -905,10 +911,12 @@ body.pv-open { overflow: hidden; }
 </div>
 
 <div class="actions">
-  <!-- 三项简历操作上锁：js/resume-lock.js 盖锁，解锁后恢复可用 -->
-  <div class="actions-secure" id="resumeActions" data-lock-actions>
+  <!-- 简历操作：导出 / 长图默认公开；自动投递单独上锁（js/resume-lock.js 盖锁） -->
+  <div class="actions-secure">
     <button class="btn btn-solid" onclick="openPrintPreview()">保存/打印为 PDF ⎙</button>
     <button class="btn btn-blue" id="btnLongImage" onclick="exportLongImage(this)">生成长图 ▤</button>
+  </div>
+  <div class="actions-slot" id="resumeDeliver" data-lock-deliver>
     <button class="btn btn-green" id="btnDeliver" data-analytics="resume_deliver_open" onclick="openDeliver()">自动投递 ✉</button>
   </div>
   <a class="btn btn-black" href="index.html">← 返回作品集主页</a>
@@ -1806,8 +1814,9 @@ function exportLongImage(btn) {
 }
 </script>
 
-<script src="js/crypto-lock.js?v=20261219c"></script>
-<script src="js/resume-lock.js?v=20261219c"></script>
+<script src="js/lock-config.js?v=20261219d"></script>
+<script src="js/crypto-lock.js?v=20261219d"></script>
+<script src="js/resume-lock.js?v=20261219d"></script>
 <script src="js/print-preview.js?v=20261202a" defer></script>
 <script src="js/analytics.js?v=20261205b" defer></script>
 <!-- 公司档案数据快照 + 抽屉组件（resume.html 与 index.html 共用） -->

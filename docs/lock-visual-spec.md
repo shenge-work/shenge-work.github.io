@@ -14,7 +14,7 @@
 |---|---|---|
 | 1 | 像系统弹窗，压在内容中央，与站点纸面档案气质断裂 | `.clk-panel[role="dialog"]` + `translate(-50%,-50%)` + `text-align:center` + 440px 固定宽；站点本身是左对齐的 SEC.xx / MATRIX//… 档案语言 |
 | 2 | 遮罩脏、廉价、彩色块隐约透出 | `blur(12px) saturate(.85)` + 12px 周期斜条纹 + 1px 噪点 + 仅 `rgba(255,252,244,.55)` 半透明底色；三层高频纹理叠加产生摩尔纹 |
-| 3 | 小容器面板被裁切、阴影被裁、布局失稳 | `top/left:50%` + `translate(-50%,-50%)` 在面板高于容器时上下溢出；`8px 8px 0` 阴影在右下被切；`#resumeActions` 是 3 个按钮横排（高约 55–70px），却要塞 ~200px 高的面板 |
+| 3 | 小容器面板被裁切、阴影被裁、布局失稳 | `top/left:50%` + `translate(-50%,-50%)` 在面板高于容器时上下溢出；`8px 8px 0` 阴影在右下被切；`#resumeDeliver`（自动投递单按钮）只有按钮大小，却要塞下完整面板 |
 | 4 | 多把锁同屏重复弹窗 | `apply()` 对 `findBox()` 返回的每个 box 都调一次 `buildPanel()`，`.work-upcoming` 多卡片 + 主/简历页共 6 把锁 → 一模一样的居中弹窗反复出现 |
 | 5 | 只有一种静态视觉 | 仅 `.is-shake`；无 verifying / rejected / unsealed；`btn.disabled` 只有 `opacity:.5` |
 | 6 | ★ 深色主题 / 反色区块失效 | `css/crypto-lock.css` 把 `rgba(20,19,17,x)` 与 `rgba(255,252,244,.55)` 写死。`noir` 主题 `--ink:#ECE7FF` / `--card:#1A1729`，深色纸 + 深色条纹 = 看不见，米白半透明膜 = 刺眼白雾 |
@@ -39,7 +39,7 @@
 - **盖章而非按钮**：左上角一枚方形橙章 + `FILE // SEALED` 等宽 kicker + 卷宗编号（`SEC.04 / 01` 之类，由 `lockDef.id` 派生），提供「藏私 / 暗号 / 邀请制」的仪式感，也顺手解决「多把锁同屏一模一样」——每把锁有唯一编号与不同密度。
 - **口令栏是「揭封栏」**：表单与封条同处一张纸，不是弹窗里的控件组；输入聚焦时橙章由描边转实心，像盖章落定。
 - **遮罩是「封套纸」而非「毛玻璃」**：不透明纸盖层 + 与 `.work-cover` 同族的 15–16px 网格纹，彻底盖住内容；防伪斜纹只在封条顶边一条 4px 高的**骑缝带**上出现，从「满屏噪点」降为「一处细节」。
-- **宽扁容器用「横向封条」**：`#peopleGrid`、`#resumeActions`、`.work-upcoming` 这类容器不塞卡片，改用一条 ≤72px 高的横条（印记 + 标题 + 内联输入 + 按钮），像贴在卷宗边上的封条带。
+- **宽扁容器用「横向封条」**：`#peopleGrid`、`#resumeDeliver`、`.work-upcoming` 这类容器不塞卡片，改用一条 ≤72px 高的横条（印记 + 标题 + 内联输入 + 按钮），像贴在卷宗边上的封条带。
 
 ### 设计原则（5 条，落地时逐条对照）
 1. **纸面优先，不做浮层**：禁止 `position:fixed`、禁止整页遮罩、禁止 `role="dialog"`；一切变化发生在 `[data-clk="active"]` 容器内。
@@ -174,7 +174,7 @@
 |---|---|---|---|
 | `lg` | `W ≥ 640` **且** `H ≥ 280` | `--card` 卡片封条 | `.skills-grid`（大容器） |
 | `md` | `W ≥ 420` **且** `H ≥ 200` | `--card` 紧凑封条 | `.exp-card`（中容器，宽但约 200px 高，边界档） |
-| `sm` | `W ≥ 260` **且** `H ≥ 96` | `--band` 横向封条 | `#peopleGrid`（宽扁）、`.work-upcoming` 卡片、`#resumeActions` |
+| `sm` | `W ≥ 260` **且** `H ≥ 96` | `--band` 横向封条 | `#peopleGrid`（宽扁）、`.work-upcoming` 卡片、`#resumeDeliver`（`.actions-slot` 上锁时撑到 320×96） |
 | `xs` | 其余（含 `H < 96` 或 `W < 260`） | `--band` 极简封条 | 窄屏单列卡片、极矮操作区 |
 
 `--band` 形态的目标高度 **≤72px**（`xs` ≤56px），整行排布：`印章 | kicker+标题 | input | 按钮`，`clk-err` 以 `position:absolute` 贴在 band 下沿或用 `title`/`aria-live` 呈现，不撑高封条。
@@ -364,7 +364,7 @@
 
 ## 9. 前端落地验收清单
 
-- [ ] 四主题 × 四类容器（`.skills-grid` / `.exp-card` / `#peopleGrid` / `#resumeActions`）逐格截图，无溢出、无阴影裁切、无脏条纹。
+- [ ] 四主题 × 四类容器（`.skills-grid` / `.exp-card` / `#peopleGrid` / `#resumeDeliver`）逐格截图，无溢出、无阴影裁切、无脏条纹。
 - [ ] `noir` 主题下遮罩不出现白雾；`.footer` 内封条与 `.fp-card` 同极性。
 - [ ] 四个尺寸档都能触达（可用 DevTools 手动给 `.clk` 写 `data-clk-size` 验证）；`xs` 高度 ≤56px。
 - [ ] `.clk-form` 在 `sm/xs` 不换行；`@media (max-width:640px)` 只影响 card 形态。

@@ -574,7 +574,7 @@
   }
 }
 /* 注：不使用 container-type: inline-size —— 它会建立 inline-size containment，
-   使作为 flex 子项的容器（如 #resumeActions）宽度塌缩为 0。主分级由 JS
+   使作为 flex 子项的容器（如 .actions-slot）宽度塌缩为 0。主分级由 JS
    ResizeObserver 完成，无需容器查询。 */
 
 /* 打印：遮罩与封条消失，但绝不隐藏被锁内容（内容可见性由站点既有打印规则决定） */
