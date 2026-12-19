@@ -2,19 +2,23 @@
    css/crypto-lock.css · 底层通用「暗号加密锁」样式（业务无关）
    ────────────────────────────────────────────────────────────────────
    配合 js/crypto-lock.js 使用。任何容器挂了 data-clk="active" 即进入
-   锁定态：内容被高斯模糊 + 加密噪点条纹盖住，中央是锁芯面板。
+   锁定态：内容被一张不透明「封套纸」盖住，纸上贴一张档案封条
+   （印章 + 卷宗编号 + 揭封栏），持暗号者揭封。不是模态框。
 
-   复用站点主题变量（--ink / --card / --ink-soft / --orange），
-   视觉语言对齐粗野主义档案纸：硬边框 + 实心阴影 + 等宽 kicker。
+   视觉语言对齐粗野主义档案纸：硬边框 + 实心阴影 + 等宽 kicker +
+   16px 网格纹（与 .work-cover 同族）。所有颜色由站点主题变量派生，
+   archive / blueprint / newsprint / noir + .footer 反色面同时成立。
+
+   规范来源：docs/lock-visual-spec.md（Phase 1 定稿）
    ════════════════════════════════════════════════════════════════════ */
 
-/* 上锁时的内容区：为遮罩提供定位上下文，并钳制住可能溢出的内容 */
+/* 上锁时的内容区：为封套纸提供定位上下文 */
 [data-clk="active"] {
   position: relative;
 }
 
 /* 上锁时冻结容器自身的交互（如整卡点击 / 链接），防止绕过锁泄漏内容。
-   锁芯面板单独恢复可交互。 */
+   封条面板单独恢复可交互。此规则是验收红线，勿改。 */
 [data-clk="active"] {
   cursor: default;
 }
@@ -29,164 +33,592 @@
   }
 }
 
-/* 锁芯包裹层：自身不占位、不干扰 grid / flex 布局，仅作绝对定位子元素容器 */
+/* ══════════════ 色板 / 几何 / 动效变量（定义在 .clk 上）══════════════ */
 .clk {
+  /* 极性 / 材质 —— 全部由主题变量派生，不写死色值 */
+  --clk-surface: var(--card, #FFFCF4);
+  --clk-fg: var(--ink, #141311);
+  --clk-muted: var(--ink-soft, #4A463F);
+  --clk-veil: var(--card, #FFFCF4);
+  --clk-blur: 0px;                 /* 纸已不透明，默认不做模糊 */
+
+  /* 功能色 —— 主题化降级在下方 @supports 分支 */
+  --clk-accent: var(--orange, #FF5A1E);
+  --clk-accent-text: var(--accent-text, #ffffff);
+
+  /* 几何 */
+  --clk-border-w: 2px;
+  --clk-safe: 12px;
+  --clk-shadow-x: 4px;
+  --clk-shadow-y: 4px;
+  --clk-shadow: var(--clk-shadow-x) var(--clk-shadow-y) 0 var(--clk-fg);
+  --clk-seam-h: 4px;
+  --clk-stripe-period: 18px;      /* 对齐 .work-cover-upcoming */
+  --clk-grid-period: 16px;        /* 对齐 .work-cover */
+  --clk-max-w: 400px;
+
+  /* 动效 */
+  --clk-dur: 180ms;
+  --clk-dur-fast: 140ms;
+
   position: absolute;
   inset: 0;
-  z-index: 30;
-  display: block;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  /* flex 定位保证 shadow + safe 全程落在容器内，阴影不被裁、面板不溢出 */
+  padding: var(--clk-safe)
+           calc(var(--clk-safe) + var(--clk-shadow-x))
+           calc(var(--clk-safe) + var(--clk-shadow-y))
+           var(--clk-safe);
   pointer-events: none;
 }
 .clk .clk-panel { pointer-events: auto; }
 
-/* 高斯模糊 + 加密噪点盖层：盖住真实内容 */
+/* 有 color-mix 时：由 --clk-fg 派生柔和纹理与强调文字色（noir 下自动翻极性） */
+@supports (color: color-mix(in srgb, red, blue)) {
+  .clk {
+    --clk-grid-line: color-mix(in srgb, var(--clk-fg) 5.5%, transparent);
+    --clk-hair:      color-mix(in srgb, var(--clk-fg) 18%, transparent);
+    --clk-faint:     color-mix(in srgb, var(--clk-fg) 4%, transparent);
+    --clk-accent-ink: color-mix(in srgb, var(--orange, #FF5A1E) 55%, var(--clk-fg));
+    --clk-danger:     color-mix(in srgb, var(--orange, #FF5A1E) 45%, var(--clk-fg));
+    --clk-ok:         color-mix(in srgb, var(--green, #1FA658) 45%, var(--clk-fg));
+  }
+}
+/* 无 color-mix：用主题化 RGB 降级，功能色不混色（与 secure-access.css 既有做法一致） */
+@supports not (color: color-mix(in srgb, red, blue)) {
+  .clk {
+    --clk-grid-line:  rgba(var(--ink-rgb, 20, 19, 17), .055);
+    --clk-hair:       rgba(var(--ink-rgb, 20, 19, 17), .18);
+    --clk-faint:      rgba(var(--ink-rgb, 20, 19, 17), .04);
+    --clk-accent-ink: var(--ink, #141311);
+    --clk-danger:     var(--orange, #FF5A1E);
+    --clk-ok:         var(--green, #1FA658);
+  }
+}
+
+/* 页脚反色面极性翻转：.footer 底是 var(--ink)，.fp-card 是 var(--paper)+var(--ink) 边。
+   封套纸与页脚同色看不出边界，封条与卡片同为纸色。noir 下 --ink 是浅色、
+   --paper 是深色，正好反差。CSS 作用域覆盖优先，JS 无需写 data-clk-invert。 */
+.footer [data-clk="active"] .clk {
+  --clk-veil: var(--ink);
+  --clk-surface: var(--paper);
+  --clk-fg: var(--ink);
+}
+
+/* ══════════════ 封套纸（盖住真实内容）══════════════ */
 .clk-cover {
   position: absolute;
   inset: 0;
-  z-index: 10;
+  z-index: 1;
   pointer-events: none;
-  backdrop-filter: blur(12px) saturate(0.85);
-  -webkit-backdrop-filter: blur(12px) saturate(0.85);
-  background:
-    /* 加密条纹：仿证件防伪的斜向半透明条纹 */
-    repeating-linear-gradient(
-      -45deg,
-      rgba(20, 19, 17, 0.05) 0,
-      rgba(20, 19, 17, 0.05) 3px,
-      rgba(20, 19, 17, 0.0) 3px,
-      rgba(20, 19, 17, 0.0) 12px
-    ),
-    /* 细密噪点 */
-    repeating-linear-gradient(
-      45deg,
-      rgba(20, 19, 17, 0.04) 0 1px,
-      rgba(255, 252, 244, 0.04) 1px 2px
-    ),
-    rgba(255, 252, 244, 0.55);
+  background-color: var(--clk-veil);
+  background-image:
+    repeating-linear-gradient(0deg, transparent 0 15px,
+      var(--clk-grid-line) 15px 16px),
+    repeating-linear-gradient(90deg, transparent 0 15px,
+      var(--clk-grid-line) 15px 16px);
+  -webkit-backdrop-filter: blur(var(--clk-blur));
+  backdrop-filter: blur(var(--clk-blur));
 }
 
-/* 锁芯面板：绝对定位，垂直水平居中 */
+/* ══════════════ 封条面板 ══════════════ */
 .clk-panel {
+  position: relative;
+  z-index: 2;
+  max-width: 100%;
+  max-height: 100%;
+  min-height: 0;
+  background: var(--clk-surface);
+  color: var(--clk-fg);
+  border: var(--clk-border-w) solid var(--clk-fg);
+  box-shadow: var(--clk-shadow);
+  text-align: left;                /* 全封条左对齐，去掉系统弹窗感 */
+  overflow: visible;               /* 骑缝带 / band 的 err 需要外溢可见 */
+}
+/* card 形态在大容器内视觉居中（贴在卷宗上），band 形态占满整行 */
+.clk[data-clk-shape="card"] .clk-panel { margin-inline: auto; }
+.clk[data-clk-shape="band"] .clk-panel,
+.clk[data-clk-shape="stub"] .clk-panel { width: 100%; }
+
+/* 首帧入场（仅 sealed，位移动效 ≤240ms，不做 scale 放大） */
+.clk-panel[data-clk-state="sealed"] {
+  animation: clk-in var(--clk-dur) ease-out both;
+}
+@keyframes clk-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* 4px 骑缝带：防伪斜纹只在这一条上出现（不再满屏噪点/斜纹） */
+.clk-seam {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 20;
-  width: min(440px, calc(100% - 48px));
-  max-width: 440px;
-  padding: 26px 26px 20px;
-  background: var(--card, #FFFCF4);
-  color: var(--ink, #141311);
-  border: 2px solid var(--ink, #141311);
-  box-shadow: 8px 8px 0 var(--ink, #141311);
-  text-align: center;
+  top: 0; left: 0; right: 0;
+  height: var(--clk-seam-h);
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--clk-accent) 0 9px,
+    transparent 9px var(--clk-stripe-period));
+  pointer-events: none;
 }
 
-/* 紧凑容器（单张卡片、窄区块）用紧凑版：更窄、字号更小、阴影收敛 */
-.clk--compact .clk-panel {
-  width: min(360px, calc(100% - 32px));
-  padding: 18px 20px 14px;
-  box-shadow: 6px 6px 0 var(--ink, #141311);
+/* ── 封头：印章 + kicker（左）+ 卷宗编号（右）── */
+.clk-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
 }
-.clk--compact .clk-title { font-size: 17px; margin: 8px 0 6px; }
-.clk--compact .clk-lead { font-size: 12px; margin: 0 0 14px; }
-.clk--compact .clk-input { padding: 9px 10px; font-size: 13px; }
-.clk--compact .clk-btn { padding: 9px 16px; font-size: 13px; }
-.clk--compact .clk-foot { margin: 12px 0 0; }
-
-.clk-kicker {
-  font: 700 10px/1.5 ui-monospace, Menlo, Consolas, monospace;
-  letter-spacing: .18em;
-  color: var(--orange, #FF5A1E);
-}
-.clk-title {
+.clk-stamp {
+  flex: 0 0 auto;
+  width: 34px; height: 34px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--clk-accent);
+  color: var(--clk-accent-ink);
+  font-family: var(--font-display);
   font-size: 20px;
   font-weight: 900;
-  margin: 10px 0 8px;
-  letter-spacing: .02em;
+  line-height: 1;
+  transition: background var(--clk-dur-fast) ease,
+              color var(--clk-dur-fast) ease,
+              border-color var(--clk-dur-fast) ease;
+}
+.clk-kicker {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .16em;           /* 纯 ASCII kicker 才可用宽字距 */
+  line-height: 1.4;
+  color: var(--clk-accent-ink);
+  margin-right: auto;              /* 编号推向右侧 */
+}
+.clk-file {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  line-height: 1.4;
+  color: var(--clk-muted);
+  white-space: nowrap;
+}
+
+/* ── 标题 / 引导：card 长版 + band 短版同存 DOM，按档切换 ── */
+.clk-title {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: .01em;
+  line-height: 1.35;               /* 中文标题行高 1.35 */
+  color: var(--clk-fg);
+  margin: 0 0 8px;
 }
 .clk-lead {
+  font-family: var(--font-cn);
   font-size: 13px;
-  line-height: 1.7;
-  color: var(--ink-soft, #4A463F);
+  font-weight: 400;
+  line-height: 1.75;               /* 中文正文行高 ≥1.7 */
+  letter-spacing: 0;
+  color: var(--clk-muted);
   margin: 0 0 18px;
 }
+.clk-title-band, .clk-band-lead { display: none; }  /* card 档显长版 */
+/* kicker 长短版切换：card 显 FILE // SEALED，band 显 SEALED */
+.clk-kicker-band { display: none; }
+.clk[data-clk-size="sm"] .clk-kicker-card,
+.clk[data-clk-size="xs"] .clk-kicker-card { display: none; }
+.clk[data-clk-size="sm"] .clk-kicker-band { display: inline; }
+
+/* ── 揭封栏 ── */
 .clk-form {
   display: flex;
   gap: 8px;
 }
 .clk-input {
-  flex: 1;
+  flex: 1 1 auto;
   min-width: 0;
-  font: 600 14px/1.4 inherit;
+  font-family: var(--font-cn);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: .01em;
+  line-height: 1.4;
   padding: 11px 12px;
-  border: 2px solid var(--ink, #141311);
-  background: #fff;
-  color: var(--ink, #141311);
+  border: 2px solid var(--clk-fg);
+  background: var(--clk-faint);    /* 主题派生底纹，不是写死 #fff */
+  color: var(--clk-fg);
 }
-.clk-input:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 2px var(--orange, #FF5A1E);
-}
+.clk-input::placeholder { color: var(--clk-muted); opacity: .8; }
+.clk-input[aria-invalid="true"] { border-left: 3px solid var(--clk-danger); }
 .clk-btn {
-  flex: none;
-  font: 700 14px/1.4 inherit;
-  padding: 11px 20px;
+  position: relative;
+  flex: 0 0 auto;
+  font-family: var(--font-cn);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  line-height: 1.4;
+  padding: 11px 18px;
   cursor: pointer;
-  border: 2px solid var(--ink, #141311);
-  background: var(--ink, #141311);
-  color: var(--card, #FFFCF4);
-  transition: transform .14s ease, box-shadow .14s ease;
+  border: 2px solid var(--clk-fg);
+  background: var(--clk-fg);
+  color: var(--clk-surface);
+  transition: transform var(--clk-dur-fast) ease,
+              box-shadow var(--clk-dur-fast) ease,
+              background var(--clk-dur-fast) ease,
+              color var(--clk-dur-fast) ease;
 }
 .clk-btn:hover:not(:disabled) {
   transform: translate(-2px, -2px);
-  box-shadow: 3px 3px 0 var(--orange, #FF5A1E);
+  box-shadow: 3px 3px 0 var(--clk-accent);
 }
-.clk-btn:disabled { opacity: .5; cursor: not-allowed; }
+.clk-btn:disabled { opacity: 1; cursor: progress; }  /* 禁用不降对比度 */
+
+/* ── 错误 / 脚注 ── */
 .clk-err {
-  font: 700 12px/1.5 inherit;
-  color: #C4112C;
-  margin: 12px 0 0;
+  font-family: var(--font-cn);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: .01em;
+  line-height: 1.6;
+  color: var(--clk-danger);
+  margin: 10px 0 0;
 }
 .clk-foot {
-  font: 600 11px/1.6 ui-monospace, Menlo, Consolas, monospace;
-  letter-spacing: .04em;
-  color: var(--ink-soft, #4A463F);
-  margin: 16px 0 0;
-  opacity: .75;
+  font-family: var(--font-cn);     /* 中文脚注不用等宽（会忽宽忽窄） */
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: .02em;
+  line-height: 1.6;
+  color: var(--clk-muted);
+  margin: 14px 0 0;
+  opacity: .8;
 }
 
-/* 口令错误时的抖动反馈 */
-.clk-panel.is-shake {
-  animation: clk-shake .4s ease;
+/* ── 焦点：2px 环（forced-colors 用 outline 兜底）── */
+.clk-input:focus-visible,
+.clk-btn:focus-visible {
+  outline: 2px solid transparent;
+  outline-offset: 0;
+  box-shadow: 0 0 0 2px var(--clk-accent);
+}
+/* 揭封栏聚焦时橙章由描边转实心，像盖章落定 */
+.clk-panel[data-clk-state="sealed"]:focus-within .clk-stamp {
+  background: var(--clk-accent);
+  border-color: var(--clk-accent);
+  color: var(--clk-accent-text);   /* 仅用于 ≥19px/900 印章字 */
+}
+
+/* ══════════════ 状态机样式（data-clk-state 驱动）══════════════ */
+/* verifying：按钮底边 2px 橙线 indeterminate 扫动，封条不位移 */
+.clk-panel[data-clk-state="verifying"] .clk-btn {
+  overflow: hidden;
+  cursor: progress;
+}
+.clk-panel[data-clk-state="verifying"] .clk-btn::after {
+  content: '';
+  position: absolute;
+  left: 0; bottom: 0;
+  width: 100%; height: 2px;
+  background: var(--clk-accent);
+  animation: clk-sweep 900ms linear infinite;
+}
+@keyframes clk-sweep {
+  from { transform: translateX(-100%); }
+  to   { transform: translateX(100%); }
+}
+/* rejected：边框 / 章 / 输入左边线变 danger 色，抖动一次（±4px，无 translate 耦合） */
+.clk-panel[data-clk-state="rejected"] {
+  border-color: var(--clk-danger);
+  animation: clk-shake 240ms ease-out;
+}
+.clk-panel[data-clk-state="rejected"] .clk-stamp {
+  border-color: var(--clk-danger);
+  color: var(--clk-danger);
+}
+.clk-panel[data-clk-state="rejected"] .clk-input {
+  border-left: 3px solid var(--clk-danger);
 }
 @keyframes clk-shake {
-  0%, 100% { transform: translate(-50%, -50%) translateX(0); }
-  20% { transform: translate(-50%, -50%) translateX(-8px); }
-  40% { transform: translate(-50%, -50%) translateX(8px); }
-  60% { transform: translate(-50%, -50%) translateX(-5px); }
-  80% { transform: translate(-50%, -50%) translateX(5px); }
+  0%, 100% { transform: translateX(0); }
+  20%      { transform: translateX(-4px); }
+  40%      { transform: translateX(4px); }
+  60%      { transform: translateX(-3px); }
+  80%      { transform: translateX(3px); }
+}
+/* unsealed：边框 / 印章切 ok 色，封套淡出、封条上移淡出，180ms 后由 JS remove。
+   data-clk-state 在 .clk-panel 上；封面在兄弟节点，故由 JS 在 .clk 上写
+   data-clk-unsealing 属性（属性不是 class，符合「不叠 class」约束）。 */
+.clk[data-clk-unsealing] .clk-cover { opacity: 0; transition: opacity var(--clk-dur) ease; }
+.clk-panel[data-clk-state="unsealed"] {
+  border-color: var(--clk-ok);
+  animation: clk-unseal var(--clk-dur) ease-out forwards;
+}
+.clk-panel[data-clk-state="unsealed"] .clk-stamp {
+  border-color: var(--clk-ok);
+  color: var(--clk-ok);
+}
+@keyframes clk-unseal {
+  from { opacity: 1; transform: translateY(0); }
+  to   { opacity: 0; transform: translateY(-6px); }
 }
 
-/* 不支持 backdrop-filter 的环境：退化为纯条纹 + 更高不透明盖层 */
+/* ══════════════ stub 副封条（upcoming 第 2..n 张卡）══════════════ */
+.clk-stub-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 2px;
+  font-family: var(--font-cn);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--clk-fg);
+  background: none;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+}
+.clk-panel--stub .clk-head { margin-bottom: 0; }
+.clk-panel--stub .clk-stub-btn:hover .clk-stamp {
+  background: var(--clk-accent);
+  border-color: var(--clk-accent);
+  color: var(--clk-accent-text);
+}
+
+/* ══════════════ 尺寸分级：宽 × 高 双轴（lg / md / sm / xs）══════════════ */
+/* lg：W≥640 且 H≥280 —— 完整卡片封条 */
+.clk[data-clk-size="lg"] {
+  --clk-safe: 12px; --clk-shadow-x: 6px; --clk-shadow-y: 6px; --clk-max-w: 400px;
+}
+.clk[data-clk-size="lg"] .clk-panel {
+  width: min(400px, 100%);
+  padding: 24px 26px;
+  max-height: calc(100% - 2 * var(--clk-safe) - var(--clk-shadow-y));
+  overflow-y: auto;
+}
+/* md：W≥420 且 H≥200 —— 紧凑卡片，去掉编号 / foot 的视觉占位 */
+.clk[data-clk-size="md"] {
+  --clk-safe: 12px; --clk-shadow-x: 4px; --clk-shadow-y: 4px; --clk-max-w: 360px;
+}
+.clk[data-clk-size="md"] .clk-panel {
+  width: min(360px, 100%);
+  padding: 18px 20px;
+  max-height: calc(100% - 2 * var(--clk-safe) - var(--clk-shadow-y));
+  overflow-y: auto;
+}
+.clk[data-clk-size="md"] .clk-title { font-size: 17px; }
+.clk[data-clk-size="md"] .clk-title-card { font-size: 17px; }
+.clk[data-clk-size="md"] .clk-lead { font-size: 12.5px; margin-bottom: 14px; }
+.clk[data-clk-size="md"] .clk-input { font-size: 13.5px; padding: 9px 10px; }
+.clk[data-clk-size="md"] .clk-btn { font-size: 13px; padding: 9px 14px; }
+.clk[data-clk-size="md"] .clk-stamp { width: 30px; height: 30px; font-size: 18px; }
+/* md 隐藏编号 / foot 的视觉（sr-only 保留在 a11y 树，见下方 clip 规则） */
+
+/* sm：W≥260 且 H≥96 —— 横向封条 ≤72px，单行不换行 */
+.clk[data-clk-size="sm"] {
+  --clk-safe: 8px; --clk-shadow-x: 3px; --clk-shadow-y: 3px; --clk-max-w: 720px;
+}
+.clk[data-clk-size="sm"] .clk-panel {
+  width: min(720px, 100%);
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: nowrap;
+}
+.clk[data-clk-size="sm"] .clk-head {
+  margin: 0; gap: 8px; flex: 0 0 auto;
+}
+.clk[data-clk-size="sm"] .clk-stamp { width: 28px; height: 28px; font-size: 16px; }
+.clk[data-clk-size="sm"] .clk-title {
+  flex: 0 0 auto;                  /* 卷名不被输入框挤压，完整显示（UX §7.2 不依赖省略号） */
+  font-size: 13.5px; margin: 0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.clk[data-clk-size="sm"] .clk-form { flex: 1 1 auto; min-width: 0; gap: 8px; }
+.clk[data-clk-size="sm"] .clk-input { font-size: 13px; padding: 8px 10px; }
+.clk[data-clk-size="sm"] .clk-btn { font-size: 12.5px; padding: 8px 14px; }
+/* band 下 err 绝对定位贴下沿，不进入 flex 流、不撑高封条 */
+.clk[data-clk-size="sm"] .clk-err {
+  position: absolute;
+  top: 100%; left: 0; right: 0;
+  margin: 2px 0 0;
+  padding: 2px 6px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  background: var(--clk-surface);
+  border: 1px solid var(--clk-danger);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* xs：其余 —— 极简封条 ≤56px，仅印章 + input + 按钮 */
+.clk[data-clk-size="xs"] {
+  --clk-safe: 6px; --clk-shadow-x: 0px; --clk-shadow-y: 0px;
+}
+.clk[data-clk-size="xs"] .clk-panel {
+  width: 100%;
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+  box-shadow: none;
+}
+.clk[data-clk-size="xs"] .clk-head { margin: 0; gap: 6px; flex: 0 0 auto; }
+.clk[data-clk-size="xs"] .clk-stamp { width: 26px; height: 26px; font-size: 15px; }
+.clk[data-clk-size="xs"] .clk-form { flex: 1 1 auto; min-width: 0; gap: 6px; }
+.clk[data-clk-size="xs"] .clk-input { font-size: 13px; padding: 6px 8px; }
+.clk[data-clk-size="xs"] .clk-btn { font-size: 12.5px; padding: 6px 10px; }
+.clk[data-clk-size="xs"] .clk-err {
+  position: absolute;
+  top: 100%; left: 0; right: 0;
+  margin: 2px 0 0;
+  padding: 2px 6px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  background: var(--clk-surface);
+  border: 1px solid var(--clk-danger);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* band / xs 文案切换：短版可见、长版隐藏；两套文本始终在 DOM 中（H8） */
+.clk[data-clk-size="sm"] .clk-title-card,
+.clk[data-clk-size="xs"] .clk-title-card,
+.clk[data-clk-size="sm"] .clk-lead-card,
+.clk[data-clk-size="xs"] .clk-lead-card { display: none; }
+.clk[data-clk-size="sm"] .clk-title-band,
+.clk[data-clk-size="xs"] .clk-title-band,
+.clk[data-clk-size="sm"] .clk-band-lead,
+.clk[data-clk-size="xs"] .clk-band-lead { display: inline; }
+/* xs 标题走 sr-only，不用 display:none：
+   实际由下方 sr-only clip 规则处理（.clk-title 在 xs 档 clip 隐藏） */
+
+/* ══════════════ sr-only clip（被 aria 引用的元素只用 clip 隐藏）══════════════ */
+.clk-label,
+.clk-status,
+.clk-btn-sr,
+.clk-sr {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+/* md 隐藏编号 / foot 的视觉，但保留在 a11y 树 */
+.clk[data-clk-size="md"] .clk-file,
+.clk[data-clk-size="md"] .clk-foot {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+/* sm：标题（bandTitle 短版）与 kicker（SEALED）可见；lead / 编号 / foot 走 sr-only clip */
+.clk[data-clk-size="sm"] .clk-lead,
+.clk[data-clk-size="sm"] .clk-file,
+.clk[data-clk-size="sm"] .clk-foot,
+/* xs：标题 / lead / 编号 / kicker / foot 全部 sr-only clip，仅留印章 + input + 按钮 */
+.clk[data-clk-size="xs"] .clk-title,
+.clk[data-clk-size="xs"] .clk-lead,
+.clk[data-clk-size="xs"] .clk-file,
+.clk[data-clk-size="xs"] .clk-foot,
+.clk[data-clk-size="xs"] .clk-kicker {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ══════════════ 可见联动提示 .clk-note（适配层插入）══════════════ */
+.clk-note {
+  max-width: var(--wrap, 1200px);
+  margin: 12px auto 0;
+  padding: 8px 12px;
+  font-family: var(--font-cn);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.6;
+  color: var(--ink-soft, #4A463F);
+  background: var(--card, #FFFCF4);
+  border: 1px dashed var(--ink-soft, #4A463F);
+  opacity: 0;
+  transition: opacity var(--clk-dur, 180ms) ease;
+}
+.clk-note.is-in  { opacity: 1; }
+.clk-note.is-out { opacity: 0; }
+
+/* ══════════════ 降级 / 兼容分支 ══════════════ */
+/* 不支持 backdrop-filter：默认就不依赖模糊，只需保证不透明 --clk-veil 生效 */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .clk-cover {
-    background:
-      repeating-linear-gradient(-45deg,
-        rgba(20, 19, 17, 0.10) 0, rgba(20, 19, 17, 0.10) 3px,
-        rgba(20, 19, 17, 0.0) 3px, rgba(20, 19, 17, 0.0) 12px),
-      rgba(255, 252, 244, 0.88);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }
+/* 注：不使用 container-type: inline-size —— 它会建立 inline-size containment，
+   使作为 flex 子项的容器（如 .actions-slot）宽度塌缩为 0。主分级由 JS
+   ResizeObserver 完成，无需容器查询。 */
 
-/* 打印时不上锁遮罩 */
+/* 打印：遮罩与封条消失，但绝不隐藏被锁内容（内容可见性由站点既有打印规则决定） */
 @media print {
-  .clk-cover, .clk-panel { display: none !important; }
+  .clk, .clk-cover, .clk-panel { display: none !important; }
 }
 
+/* 手机端（≤640px）：card 的揭封栏可换行；band 禁止换行；全档触控 ≥44px */
 @media (max-width: 640px) {
-  .clk-panel { padding: 20px 18px 16px; }
-  .clk-title { font-size: 18px; }
-  .clk-form { flex-direction: column; }
-  .clk-btn { width: 100%; }
+  .clk[data-clk-size="lg"] .clk-form,
+  .clk[data-clk-size="md"] .clk-form { flex-direction: column; }
+  .clk[data-clk-size="lg"] .clk-btn,
+  .clk[data-clk-size="md"] .clk-btn { width: 100%; }
+  /* band 单行不换行，输入 / 按钮 ≥44px 触控目标 */
+  .clk[data-clk-size="sm"] .clk-input,
+  .clk[data-clk-size="sm"] .clk-btn,
+  .clk[data-clk-size="xs"] .clk-input,
+  .clk[data-clk-size="xs"] .clk-btn { min-height: 44px; }
+  /* 手机端 sm 隐藏装饰性 kicker（印章已承载封存语义），把宽度让给
+     bandTitle 完整显示，避免依赖 ellipsis 传达卷名（UX §7.2）。 */
+  .clk[data-clk-size="sm"] .clk-kicker { display: none; }
+  /* H1 降级 2：仍为 xs 时收 padding、隐骑缝带，输入保 44px */
+  .clk[data-clk-size="xs"] .clk-panel { padding: 4px 6px; }
+  .clk[data-clk-size="xs"] .clk-seam { display: none; }
+  .clk[data-clk-size="xs"] .clk-input { padding: 4px 8px; }
+  .clk[data-clk-size="xs"] .clk-btn { padding: 4px 10px; }
+}
+
+/* reduced-motion：全部动画 / 过渡取消，仅保留颜色 / 边框 / 文字状态变化 */
+@media (prefers-reduced-motion: reduce) {
+  .clk, .clk *, .clk *::before, .clk *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .clk-panel[data-clk-state="sealed"],
+  .clk-panel[data-clk-state="unsealed"] { opacity: 1; transform: none; }
+}
+
+/* forced-colors：状态差异不得只靠颜色，边框是主信号 */
+@media (forced-colors: active) {
+  .clk-panel { border: 2px solid CanvasText; }
+  .clk-panel[data-clk-state="rejected"] { outline: 2px dashed; }
+  .clk-panel[data-clk-state="verifying"] { outline-style: dotted; }
+  .clk-input:focus-visible,
+  .clk-btn:focus-visible { outline: 2px solid Highlight; box-shadow: none; }
+  .clk-stamp { border-color: CanvasText; color: CanvasText; }
 }
