@@ -353,6 +353,16 @@
     return [raw];
   }
 
+  /* box 是否直接挂着一个 .clk（等价于 ':scope > .clk'，但兼容性更好）。
+     只认直接子节点：容器内的业务卡片即使含 .clk 字样也不会误判为「已挂锁」。 */
+  function hasDirectClk(box) {
+    var children = box.children || [];
+    for (var i = 0; i < children.length; i++) {
+      if (children[i].classList && children[i].classList.contains('clk')) return true;
+    }
+    return false;
+  }
+
   /* ══════════════ 单个锁实例 ══════════════ */
   function LockInstance(lockDef) {
     this.lockDef = lockDef;
@@ -361,11 +371,34 @@
 
   LockInstance.prototype.apply = function () {
     var self = this;
-    var boxes = toBoxList(this.lockDef.findBox()).filter(function (b) {
-      return b && b.dataset.clk !== 'active';
+    /* 自愈：适配层可能用 innerHTML 重写容器（如 #peopleGrid 的名单渲染），
+       把已 appendChild 的 .clk 冲掉，但 dataset.clk='active' 残留。此类容器
+       「有 active 标记、无直接 .clk 子节点」= 封条失效，必须重挂。 */
+    var boxes = [];
+    toBoxList(this.lockDef.findBox()).forEach(function (b, index) {
+      if (!b) return;
+      if (b.dataset.clk !== 'active') { boxes.push({ box: b, index: index }); return; }
+      if (hasDirectClk(b)) return;                        /* 已挂且封条完好 → 跳过 */
+      /* active 但封条被冲掉：判定为失效，重挂前清理残留状态 */
+      self._purgeBox(b);
+      boxes.push({ box: b, index: index });
     });
     if (!boxes.length) return this.panels.length > 0;  /* 内容未就绪或已挂锁 */
-    boxes.forEach(function (box, index) {
+    /* 空 / hidden 容器（如名单为空时的 #peopleGrid）跳过挂锁：既避免在无尺寸的
+       容器上渲染封条，也避免「挂锁→observer→重挂」在内容反复重写时形成循环。
+       内容就绪后 MutationObserver 会再次触发 apply 完成挂锁。 */
+    boxes = boxes.filter(function (entry) {
+      var visible = entry.box.getClientRects && entry.box.getClientRects().length > 0;
+      if (!visible) {
+        if (entry.box.dataset.clk) delete entry.box.dataset.clk;
+        self._purgeBox(entry.box);
+      }
+      return visible;
+    });
+    if (!boxes.length) return this.panels.length > 0;
+    boxes.forEach(function (entry) {
+      var box = entry.box;
+      var index = entry.index;                          /* 保留原始 index，stub 判定不受影响 */
       box.dataset.clk = 'active';
       var panel = buildPanel(self.lockDef, box, index);
       box.appendChild(panel);
@@ -382,6 +415,17 @@
     });
     emit('lock', this.lockDef.id);
     return true;
+  };
+
+  /* 清理某 box 的旧 panel 条目（封条被 innerHTML 冲掉后 el 已游离）：断开 ro、
+     从 panels 移除，防止 remove()/_onStub 误用游离节点；并清掉 active 标记。 */
+  LockInstance.prototype._purgeBox = function (box) {
+    this.panels = this.panels.filter(function (p) {
+      if (p.box !== box) return true;
+      if (p.ro) { try { p.ro.disconnect(); } catch (e) {} }
+      return false;
+    });
+    if (box.dataset.clk) delete box.dataset.clk;
   };
 
   LockInstance.prototype.remove = function () {

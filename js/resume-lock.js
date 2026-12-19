@@ -111,12 +111,15 @@
     if (!hash || GLOBAL_KEYS.indexOf(hash) < 0) return;
     if (seenHashes.indexOf(hash) >= 0) return;
     seenHashes.push(hash);
-    var n = 0;
+    /* N 只统计本次联动实际移除的封条面板数：部分锁当前页面可能无任何容器，
+       unlock 后并没有可见封条被揭开，不应计入「其余 N 处」。
+       unlockById 内 remove() 是同步的，故用 DOM 面板数差值即可精确计数。 */
+    var panelsBefore = document.querySelectorAll('.clk-panel').length;
     LOCKS.forEach(function (L) {
       if (L.id === id || window.CryptoLock.isUnlocked(L.id)) return;
       window.CryptoLock.unlock(L.id);              /* 不传 hash → detail.hash === '' → 不递归 */
-      n++;
     });
+    var n = panelsBefore - document.querySelectorAll('.clk-panel').length;
     if (n > 0) {
       insertNote(noteHost(id), (D.noteLinked || '已一并揭开本页其余 {n} 处封条').replace('{n}', n));
     }
