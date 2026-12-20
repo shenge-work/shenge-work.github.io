@@ -353,7 +353,7 @@ window.SITE_DATA = {
       "company": "周生生（中国）商业有限公司",
       "shortName": "周生生",
       "products": "黄金饰品 / 钻石镶嵌 / 钟表",
-      "companyNote": "珠宝品牌自营数字化",
+      "companyNote": "品牌自营数字化",
       "role": "Java 工程师 · 获评「高级程序员」职称",
       "time": "2021.09 — 2023.06",
       "points": [

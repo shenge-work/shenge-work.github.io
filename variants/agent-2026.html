@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="css/company-profile.css?v=20261201b">
 <link rel="stylesheet" href="css/secure-access.css?v=20261201a">
 <link rel="stylesheet" href="css/phone-reveal.css?v=20261201b">
+<link rel="stylesheet" href="css/crypto-lock.css?v=20261219c">
 <meta name="description" content="陈培胜的网页版简历：5 年 Java 后端 + 2 年 AI Agent 工程，Agent 开发 / AI 工程化方向，支持打印导出 PDF。">
 <meta name="theme-color" content="#F3EEE2">
 <link rel="canonical" href="https://chenpeisheng.cn/resume.html">
@@ -248,7 +249,21 @@ body {
   gap: 14px;
   flex-wrap: wrap;
   justify-content: center;
+  align-items: center;
 }
+/* 简历操作区：导出 / 长图公开，自动投递单独包一层可锁容器；
+   上锁时（data-clk=active）由 crypto-lock.css 补 position:relative 并盖锁芯面板，
+   下方 [data-clk="active"] 规则给封条留出横向空间，解锁后回到按钮自然宽度 */
+.actions-secure {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.actions-slot { display: flex; }
+.actions-slot[data-clk="active"] { min-width: min(320px, 100%); min-height: 96px; }
+/* 单按钮封条把 SEALED 装饰让给暗号输入框，避免 320px 宽下输入区被挤窄 */
+.actions-slot[data-clk="active"] .clk-kicker { display: none; }
 .btn {
   display: inline-flex;
   align-items: center;
@@ -756,7 +771,7 @@ body.pv-open { overflow: hidden; }
         <p class="head-role">AI Agent 工程师 / AI 应用开发工程师</p>
       </div>
       <div class="head-meta">
-        <p><svg class="meta-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg> / <svg class="meta-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8.691 2.188C3.891 2.188 0 5.476 0 9.53c0 2.212 1.17 4.203 3.002 5.55a.59.59 0 0 1 .213.665l-.39 1.48c-.019.07-.048.141-.048.213 0 .163.13.295.29.295a.326.326 0 0 0 .167-.054l1.903-1.114a.864.864 0 0 1 .717-.098 10.16 10.16 0 0 0 2.837.403c.276 0 .543-.027.811-.05-.857-2.578.157-4.972 1.932-6.446 1.703-1.415 3.882-1.98 5.853-1.838-.576-3.583-4.196-6.348-8.596-6.348zM5.785 5.991c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 0 1-1.162 1.178A1.17 1.17 0 0 1 4.623 7.17c0-.651.52-1.18 1.162-1.18zm5.813 0c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 0 1-1.162 1.178 1.17 1.17 0 0 1-1.162-1.178c0-.651.52-1.18 1.162-1.18zm5.34 2.867c-1.797-.052-3.746.512-5.28 1.786-1.72 1.428-2.687 3.72-1.78 6.22.942 2.453 3.666 4.229 6.884 4.229.826 0 1.622-.12 2.361-.336a.722.722 0 0 1 .598.082l1.584.926a.272.272 0 0 0 .14.047c.134 0 .24-.111.24-.247 0-.06-.023-.12-.038-.177l-.327-1.233a.582.582 0 0 1-.023-.156.49.49 0 0 1 .201-.398C23.024 18.48 24 16.82 24 14.98c0-3.21-2.931-5.837-6.656-6.088V8.89c-.135-.01-.27-.027-.407-.03zm-2.53 3.274c.535 0 .969.44.969.982a.976.976 0 0 1-.969.983.976.976 0 0 1-.969-.983c0-.542.434-.982.97-.982zm4.844 0c.535 0 .969.44.969.982a.976.976 0 0 1-.969.983.976.976 0 0 1-.969-.983c0-.542.434-.982.969-.982z"/></svg> 138 0000 0000　<svg class="meta-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M1.25 2.5A1.25 1.25 0 0 0 0 3.75v8.5A1.25 1.25 0 0 0 1.25 13.5h13.5A1.25 1.25 0 0 0 16 12.25v-8.5a1.25 1.25 0 0 0-1.25-1.25H1.25zM1.5 5.06l5.9 4.03a1 1 0 0 0 1.2 0l5.9-4.03v7.19a.25.25 0 0 1-.25.25H1.75a.25.25 0 0 1-.25-.25V5.06zm.4-1.06h12.2L8 7.88 1.9 4z"/></svg> <a class="link" href="mailto:hi@chenpeisheng.cn">hi@chenpeisheng.cn</a>　<svg class="meta-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM5.78 8.75a9.64 9.64 0 0 0 1.363 4.177c.255.426.542.832.857 1.215.245-.296.551-.705.857-1.215A9.64 9.64 0 0 0 10.22 8.75Zm4.44-1.5a9.64 9.64 0 0 0-1.363-4.177c-.307-.51-.612-.919-.857-1.215a9.927 9.927 0 0 0-.857 1.215A9.64 9.64 0 0 0 5.78 7.25Zm-5.944 1.5H1.543a6.507 6.507 0 0 0 4.666 5.5c-.123-.181-.24-.365-.352-.552-.715-1.192-1.437-2.874-1.581-4.948Zm-2.733-1.5h2.733c.144-2.074.866-3.756 1.58-4.948.12-.197.237-.381.353-.552a6.507 6.507 0 0 0-4.666 5.5Zm10.181 1.5c-.144 2.074-.866 3.756-1.58 4.948-.12.197-.237.381-.353.552a6.507 6.507 0 0 0 4.666-5.5Zm2.733-1.5a6.507 6.507 0 0 0-4.666-5.5c.123.181.24.365.353.552.714 1.192 1.436 2.874 1.58 4.948Z"/></svg> <a class="link" href="https://chenpeisheng.cn" target="_blank" rel="noopener noreferrer">chenpeisheng.cn</a></p>
+        <p><svg class="meta-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg> / <svg class="meta-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8.691 2.188C3.891 2.188 0 5.476 0 9.53c0 2.212 1.17 4.203 3.002 5.55a.59.59 0 0 1 .213.665l-.39 1.48c-.019.07-.048.141-.048.213 0 .163.13.295.29.295a.326.326 0 0 0 .167-.054l1.903-1.114a.864.864 0 0 1 .717-.098 10.16 10.16 0 0 0 2.837.403c.276 0 .543-.027.811-.05-.857-2.578.157-4.972 1.932-6.446 1.703-1.415 3.882-1.98 5.853-1.838-.576-3.583-4.196-6.348-8.596-6.348zM5.785 5.991c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 0 1-1.162 1.178A1.17 1.17 0 0 1 4.623 7.17c0-.651.52-1.18 1.162-1.18zm5.813 0c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 0 1-1.162 1.178 1.17 1.17 0 0 1-1.162-1.178c0-.651.52-1.18 1.162-1.18zm5.34 2.867c-1.797-.052-3.746.512-5.28 1.786-1.72 1.428-2.687 3.72-1.78 6.22.942 2.453 3.666 4.229 6.884 4.229.826 0 1.622-.12 2.361-.336a.722.722 0 0 1 .598.082l1.584.926a.272.272 0 0 0 .14.047c.134 0 .24-.111.24-.247 0-.06-.023-.12-.038-.177l-.327-1.233a.582.582 0 0 1-.023-.156.49.49 0 0 1 .201-.398C23.024 18.48 24 16.82 24 14.98c0-3.21-2.931-5.837-6.656-6.088V8.89c-.135-.01-.27-.027-.407-.03zm-2.53 3.274c.535 0 .969.44.969.982a.976.976 0 0 1-.969.983.976.976 0 0 1-.969-.983c0-.542.434-.982.97-.982zm4.844 0c.535 0 .969.44.969.982a.976.976 0 0 1-.969.983.976.976 0 0 1-.969-.983c0-.542.434-.982.969-.982z"/></svg> 138 0000 0000　<svg class="meta-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M1.25 2.5A1.25 1.25 0 0 0 0 3.75v8.5A1.25 1.25 0 0 0 1.25 13.5h13.5A1.25 1.25 0 0 0 16 12.25v-8.5a1.25 1.25 0 0 0-1.25-1.25H1.25zM1.5 5.06l5.9 4.03a1 1 0 0 0 1.2 0l5.9-4.03v7.19a.25.25 0 0 1-.25.25H1.75a.25.25 0 0 1-.25-.25V5.06zm.4-1.06h12.2L8 7.88 1.9 4z"/></svg> <a class="link" href="mailto:hi@chenpeisheng.cn">hi@chenpeisheng.cn</a>　<svg class="meta-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM5.78 8.75a9.64 9.64 0 0 0 1.363 4.177c.255.426.542.832.857 1.215.245-.296.551-.705.857-1.215A9.64 9.64 0 0 0 10.22 8.75Zm4.44-1.5a9.64 9.64 0 0 0-1.363-4.177c-.307-.51-.612-.919-.857-1.215a9.927 9.927 0 0 0-.857 1.215A9.64 9.64 0 0 0 5.78 7.25Zm-5.944 1.5H1.543a6.507 6.507 0 0 0 4.666 5.5c-.123-.181-.24-.365-.352-.552-.715-1.192-1.437-2.874-1.581-4.948Zm-2.733-1.5h2.733c.144-2.074.866-3.756 1.58-4.948.12-.197.237-.381.353-.552a6.507 6.507 0 0 0-4.666 5.5Zm10.181 1.5c-.144 2.074-.866 3.756-1.58 4.948-.12.197-.237.381-.353.552a6.507 6.507 0 0 0 4.666-5.5Zm2.733-1.5a6.507 6.507 0 0 0-4.666-5.5c.123.181.24.365.353.552.714 1.192 1.436 2.874 1.58 4.948Z"/></svg> <a class="link" href="https://chenpeisheng.cn" target="_blank" rel="noopener noreferrer">chenpeisheng.cn</a>　<b>籍贯</b> 广东茂名</p>
       </div>
     </div>
   </header>
@@ -770,7 +785,7 @@ body.pv-open { overflow: hidden; }
   <!-- 工作经历 -->
   <section class="sec">
     <div class="sec-title"><span class="sec-no">02</span><h2>工作经历</h2><span class="sec-line"></span></div>
-    <div class="item">
+    <div class="item" data-lock-exp>
       <div class="item-head">
         <p class="item-title"><a class="cp-name-link" data-cp="sujing" href="https://chenpeisheng.cn/company.html?c=sujing" title="公司档案：背景 / 业务 / 融资 / 前景">深圳速境生活科技有限公司</a><span> 智能健身 · AI 私教</span><span>AI Agent 工程师（AI 私教）</span></p>
         <span class="item-time">2026.12 — 至今</span>
@@ -814,7 +829,7 @@ body.pv-open { overflow: hidden; }
     </div>
     <div class="item">
       <div class="item-head">
-        <p class="item-title"><a class="cp-name-link" data-cp="chowsang" href="https://chenpeisheng.cn/company.html?c=chowsang" title="公司档案：背景 / 业务 / 融资 / 前景">周生生（中国）商业有限公司</a><span> 珠宝品牌自营数字化</span><span>Java 开发</span></p>
+        <p class="item-title"><a class="cp-name-link" data-cp="chowsang" href="https://chenpeisheng.cn/company.html?c=chowsang" title="公司档案：背景 / 业务 / 融资 / 前景">周生生（中国）商业有限公司</a><span> 品牌自营数字化</span><span>Java 开发</span></p>
         <span class="item-time">2021.09 — 2023.06（1年9个月）</span>
       </div>
         <p class="cp-quick" data-cp-quick="chowsang"></p>
@@ -883,9 +898,14 @@ body.pv-open { overflow: hidden; }
 </div>
 
 <div class="actions">
-  <button class="btn btn-solid" onclick="openPrintPreview()">保存/打印为 PDF ⎙</button>
-  <button class="btn btn-blue" id="btnLongImage" onclick="exportLongImage(this)">生成长图 ▤</button>
-  <button class="btn btn-green" id="btnDeliver" data-analytics="resume_deliver_open" onclick="openDeliver()">自动投递 ✉</button>
+  <!-- 简历操作：导出 / 长图默认公开；自动投递单独上锁（js/resume-lock.js 盖锁） -->
+  <div class="actions-secure">
+    <button class="btn btn-solid" onclick="openPrintPreview()">保存/打印为 PDF ⎙</button>
+    <button class="btn btn-blue" id="btnLongImage" onclick="exportLongImage(this)">生成长图 ▤</button>
+  </div>
+  <div class="actions-slot" id="resumeDeliver" data-lock-deliver>
+    <button class="btn btn-green" id="btnDeliver" data-analytics="resume_deliver_open" onclick="openDeliver()">自动投递 ✉</button>
+  </div>
   <a class="btn btn-black" href="index.html">← 返回作品集主页</a>
 </div>
 
@@ -1781,6 +1801,9 @@ function exportLongImage(btn) {
 }
 </script>
 
+<script src="js/lock-config.js?v=20261219d"></script>
+<script src="js/crypto-lock.js?v=20261219d"></script>
+<script src="js/resume-lock.js?v=20261219d"></script>
 <script src="js/print-preview.js?v=20261202a" defer></script>
 <script src="js/analytics.js?v=20261205b" defer></script>
 <!-- 公司档案数据快照 + 抽屉组件（resume.html 与 index.html 共用） -->
