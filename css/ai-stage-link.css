@@ -11,17 +11,16 @@
    ════════════════════════════════════════════════════════════ */
 
 /* ── 1) 说话音波：语音真的出声时才出现 ─────────────────────── */
-/* 头顶只有一条「状态槽」：hint(74px) 是常驻入口提示，
-   思考点/音波统一放 86px，且三者显式互斥 —— 不靠"面板打开顺手压掉"这种间接关系。 */
+/* 与入口、思考点共用按姿势定位的状态槽。 */
 .ai-stage-talk {
-  position: absolute; left: 50%; top: 86px; z-index: 3;
+  position: absolute; left: 50%; bottom: var(--status-bottom); z-index: 3;
   display: flex; align-items: center; gap: 4px;
   padding: 6px 9px 7px; background: var(--ink);
   border: 2px solid var(--card); border-radius: 999px;
   box-shadow: 0 2px 8px rgba(var(--ink-rgb), .28);
   transform: translate(-50%, 4px);
   opacity: 0; pointer-events: none;
-  transition: opacity .2s ease, transform .2s ease;
+  transition: opacity .2s ease, transform .2s ease, bottom .45s ease;
 }
 .ai-stage-talk::after {
   content: ''; position: absolute; left: 50%; bottom: -5px;
@@ -44,7 +43,6 @@
 .ai-stage.is-speaking .ai-stage-talk { opacity: .97; transform: translate(-50%, 0); }
 /* 说话和"正在算"互斥：同一位置不能叠两层标签 */
 .ai-stage.is-speaking .ai-stage-think { opacity: 0; transform: translate(-50%, 4px); }
-.ai-stage.is-thinking .ai-stage-talk { opacity: 0; }
 /* 状态槽与常驻提示互斥：一旦进入 thinking / speaking，或被递了票，入口标签先退场。
    原来只靠 body.ai-panel-open 顺手压掉 hint，语音在面板外播放时就会两层叠一起。 */
 .ai-stage.is-speaking .ai-stage-hint,
@@ -132,6 +130,7 @@
   .ai-locate-ticket { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .ai-stage-talk { transition: none; }
   .ai-stage-talk i { animation: none; }
   .ai-locate-ticket, .cp-spot-frame { animation: none; transition: opacity .2s ease; }
 }

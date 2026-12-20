@@ -5,7 +5,7 @@
    1) 不碰 js/main.js 的问答逻辑 —— 单击角色等价于点原有 #aiFab，
       状态联动靠 MutationObserver 观察面板与打字气泡。
    2) 皮肤统一契约 create(host) -> { setState(s), destroy() }，
-      状态 s ∈ idle | thinking | answer | greet | click。
+      状态 s ∈ idle | thinking | answer | greet。
    3) 3D 皮肤用本地 GLB + 按需加载的 model-viewer；2D 皮肤全部内联 SVG，
       无外部依赖、随站点主题变量换色，离线可跑。
    ════════════════════════════════════════════════════════════ */
@@ -174,8 +174,10 @@
   }
 
   function fallback3D(hostEl, msg) {
-    hostEl.innerHTML = SVG_CPBOT + '<div class="ai-mv-hud">3D 降级 // ' + msg + '</div>';
+    hostEl.innerHTML = SVG_CPBOT;
+    hostEl.setAttribute('data-fallback', msg);
     signalReady(hostEl);
+    armHint();
   }
 
   /* 整块就绪信号：舞台在真正有东西可画之前一律隐藏（is-booting），
@@ -190,274 +192,184 @@
 
   function create3D(cfg) {
     return function (host) {
-      var disposed = false, mv = null, state = 'idle', restoreTimer = null;
-      host.setAttribute('data-skin-3d', '1');   /* activate 据此判断要等 load 才放行 */
-      host.innerHTML =
-        '<div class="ai-mv-loading">' +
-          '<svg class="ai-sk-svg" viewBox="0 0 120 150" style="max-width:110px;max-height:130px">' +
-            '<ellipse cx="60" cy="141" rx="30" ry="5" style="fill:rgba(var(--ink-rgb),.18)"/>' +
-            '<rect x="34" y="46" width="52" height="46" rx="8" class="sk-card sk-line"/>' +
-            '<rect x="42" y="56" width="36" height="24" rx="3" class="sk-blue"/>' +
-            '<text x="60" y="112" text-anchor="middle" style="font:700 9px monospace;fill:var(--ink-soft)">LOADING 3D…</text>' +
-          '</svg></div>' +
-        (cfg.hud ? '<div class="ai-mv-frame"></div><div class="ai-mv-scan"></div><div class="ai-mv-hud">LIVE 3D // HYBRID</div>' : '');
+      var disposed = false, booted = false, mv = null;
+      var motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      var wide = window.matchMedia('(min-width: 900px)');
+      var state = 'idle', pose = 'boot', interrupted = false;
+      var sitTimer = null, greetGuard = null;
+      host.setAttribute('data-skin-3d', '1');
+      host.innerHTML = '<div class="ai-mv-loading">' + SVG_CPBOT + '</div>';
 
-      /* 首屏优先：model-viewer(≈979KB) + GLB(≈872KB) 合计近 1.8MB，
-         等页面 load 后浏览器空闲再拉，期间先显示 SVG 占位；点角色会立即触发加载。 */
-      var booted = false;
-      var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      function hasAnim(name) {
+        return !!(name && mv && mv.availableAnimations.indexOf(name) >= 0);
+      }
+
+      function clearTimers() {
+        clearTimeout(sitTimer);
+        clearTimeout(greetGuard);
+      }
+
+      /* 仅兜底丢失的 finished；卡顿时剪辑还在向前播放就按剩余时长再等。 */
+      function watchGreeting() {
+        clearTimeout(greetGuard);
+        if (pose !== 'greet' || mv.paused || !mv.duration) return;
+        var start = mv.currentTime;
+        greetGuard = setTimeout(function () {
+          if (disposed || !mv || pose !== 'greet') return;
+          if (!mv.paused && mv.currentTime > start && mv.currentTime < mv.duration) watchGreeting();
+          else showPose('idle');
+        }, (mv.duration - start) * 1000 + 1000);
+      }
+
+      /* opacity:0 不会停止 WebGL。面板遮住角色时暂停，恢复时接着播当前动作。 */
+      function syncPlayback(restart) {
+        if (disposed || !mv || !mv.loaded) return;
+        var covered = !aiPanel.hidden && (!wide.matches || aiPanel.classList.contains('is-max'));
+        if (motion.matches || document.hidden || covered) {
+          clearTimeout(greetGuard);
+          mv.pause();
+        } else if (mv.paused || restart === true) {
+          mv.play(pose === 'greet' ? { repetitions: 1 } : {});
+          if (pose === 'greet') watchGreeting();
+        }
+      }
+
+      /* 只在待机时计时；切动作、换肤、减少动态都会取消旧计时。 */
+      function showPose(next) {
+        if (motion.matches) next = 'idle';
+        if (next === 'greet' && pose === 'greet') { syncPlayback(); return; }
+        clearTimers();
+        var clip = cfg.clips[next];
+        if (!hasAnim(clip)) clip = cfg.clips.idle;
+        if (next === 'idle' && !motion.matches && hasAnim(cfg.clips.sit)) {
+          sitTimer = setTimeout(function () { showPose('sit'); }, 10000);
+        }
+        if (next === 'greet') {
+          /* 暂停后切片会重置被打断的动作。不能直接拖 currentTime：它会倒带
+             整个混合器，快速重开时连正在淡出的坐姿都会被重新叠到站姿上。 */
+          if (interrupted) mv.pause();
+        } else if (pose === 'greet') {
+          interrupted = !mv.paused;
+        }
+        pose = next;
+        stage.setAttribute('data-pose', pose);
+        mv.animationName = clip;
+        /* animationName 的异步更新会恢复默认无限循环。等它提交后再指定只播一遍，
+           由 finished 回位，不用固定 2.6s 截断 Wave (3.2s) / Greeting (5.13s)。 */
+        mv.updateComplete.then(function () {
+          if (disposed || !mv || pose !== next) return;
+          syncPlayback(next === 'greet');
+        });
+      }
+
+      function apply(s) {
+        state = s;
+        var thinking = s === 'thinking';
+        stage.classList.toggle('is-thinking', thinking);
+        stage.classList.toggle('is-think-anim', thinking && hasAnim(cfg.clips.thinking));
+        if (!mv || !mv.loaded) return;
+        if (thinking) showPose('thinking');
+        else if (s === 'greet' && hasAnim(cfg.clips.greet)) showPose('greet');
+        else showPose('idle');
+      }
+
+      function onMotionChange() {
+        if (!mv || !mv.loaded) return;
+        if (motion.matches) {
+          mv.pause();
+          /* 即使已切回 Idle，也要清掉正在淡出的姿势，再停在待机首帧。 */
+          mv.requestUpdate('animationName');
+        }
+        apply(state === 'thinking' ? 'thinking' : 'idle');
+      }
+      motion.addEventListener('change', onMotionChange);
+      wide.addEventListener('change', syncPlayback);
+      document.addEventListener('visibilitychange', syncPlayback);
+      var panelObserver = new MutationObserver(syncPlayback);
+      panelObserver.observe(aiPanel, { attributes: true, attributeFilter: ['class'] });
+
+      function fail(msg) {
+        if (disposed) return;
+        clearTimers();
+        mv = null;
+        stage.classList.remove('is-mv-ready', 'is-think-anim');
+        stage.removeAttribute('data-pose');
+        fallback3D(host, msg);
+      }
 
       function boot() {
         if (booted || disposed) return;
         booted = true;
         ensureModelViewer().then(function () {
-        if (disposed) return;
-        mv = document.createElement('model-viewer');
-        mv.className = 'ai-mv' + (cfg.bob ? ' ai-mv-bob' : '');
-        /* 3D 模型走 CDN 重写器（可一键回退本地）：仅在 AssetURL 就绪时替换 GLB */
-        var modelSrc = (window.AssetURL && window.AssetURL.model)
-          ? window.AssetURL.model(cfg.file)
-          : (BASE + 'models/' + cfg.file);
-        mv.setAttribute('src', modelSrc);
-        mv.setAttribute('alt', cfg.name + ' 3D 模型');
-        if (!reduceMotion) mv.setAttribute('autoplay', '');
-        mv.setAttribute('animation-name', cfg.clips.idle);
-        mv.setAttribute('animation-crossfade-duration', cfg.seq ? '620' : '280');
-        /* 四足动物固定侧面视角更好看，靠骨骼 idle 动画提供活动；人形/机器人可缓慢自转 */
-        if (cfg.rotate) {
-          mv.setAttribute('auto-rotate', '');
-          mv.setAttribute('auto-rotate-delay', '0');
-          mv.setAttribute('rotation-per-second', cfg.rotate);
-        }
-        /* 窄屏舞台只有 116×156，同一取景距离下人物会更小；单独给一档镜头 */
-        var narrow = window.matchMedia && window.matchMedia('(max-width: 560px)').matches;
-        mv.setAttribute('camera-orbit', (narrow && cfg.orbitNarrow) || cfg.orbit || '0deg 80deg 80%');
-        /* 显式视线中心：model-viewer 默认按根节点(脚底)取景，人形会顶掉头；对准人体中心 */
-        mv.setAttribute('camera-target', (narrow && cfg.targetNarrow) || cfg.target || '0m 0.6m 0m');
-        if (cfg.fov) mv.setAttribute('field-of-view', cfg.fov);
-        /* 等比例/头部余量：model-viewer 的 orbit%/target/fov 会被包围球归一化，
-           改用 CSS 变量对画布做整体缩放与平移（css/ai-skins.css 的 skMvBob 消费） */
-        var mvScale = narrow ? (cfg.scaleNarrow != null ? cfg.scaleNarrow : (cfg.scale || 1)) : (cfg.scale || 1);
-        var mvShift = narrow ? (cfg.shiftNarrow != null ? cfg.shiftNarrow : (cfg.shift || 0)) : (cfg.shift || 0);
-        mv.style.setProperty('--mv-scale', String(mvScale));
-        mv.style.setProperty('--mv-shift', mvShift + 'px');
-        /* 接触阴影：原本 shadow-intensity=0，人物完全悬空、和浅色页面对不上焦 */
-        mv.setAttribute('shadow-intensity', '0.55');
-        mv.setAttribute('shadow-softness', '1');
-        mv.setAttribute('interaction-prompt', 'none');
-        mv.setAttribute('touch-action', 'pan-y');
-        mv.setAttribute('loading', 'eager');
-        /* 占位不提前拆：model-viewer 在模型可画之前是透明的，占位垫在下面兜底，
-           弱网时整块淡入也有东西可看；load 之后才拆，避免露出"空场" */
-        host.appendChild(mv);
-        mv.addEventListener('load', function () {
-          var loading = host.querySelector('.ai-mv-loading');
-          if (loading) loading.remove();
-          stage.classList.add('is-mv-ready');
-          signalReady(host);
-          armHint();   /* 12s 兜底已经先放行过的话，这里把入口标签补上 */
-          /* 减少动态偏好：停在待机首帧，不做入场挥手与坐姿序列 */
-          if (reduceMotion) { apply(state, true); try { mv.pause(); } catch (e) {} return; }
-          if (cfg.seq) intro(); else apply(state, true);
-        });
-        /* 一次性动作播完自动回到待机/坐姿（model-viewer 默认不循环） */
-        mv.addEventListener('finished', function () {
-          if (!cfg.seq) return;
-          if (restoreTimer) { clearTimeout(restoreTimer); restoreTimer = null; }
-          if (phase === 'intro' || phase === 'oneshot') settle();
-        });
-        mv.addEventListener('error', function () { fallback3D(host, '模型加载失败'); });
-        }).catch(function () {
           if (disposed) return;
-          fallback3D(host, '需用 http 预览');
-        });
+          var localSrc = BASE + 'models/' + cfg.file;
+          var src = (window.AssetURL && window.AssetURL.model) ? window.AssetURL.model(cfg.file) : localSrc;
+          mv = document.createElement('model-viewer');
+          mv.className = 'ai-mv';
+          mv.setAttribute('src', src);
+          mv.setAttribute('alt', cfg.name + ' 3D 模型');
+          mv.inert = true; /* 交互和无障碍名称由外层按钮提供 */
+          mv.setAttribute('animation-name', cfg.clips.idle);
+          mv.setAttribute('animation-crossfade-duration', '620');
+          /* 两个 GLB 的站姿约高 115 个场景单位，男版绑定姿态还是横躺的。
+             按整段骨骼运动包络取景，不让静态包围球把镜头半径钳回默认值。
+             同一镜头覆盖站立、举手、坐下，窄屏只缩放舞台，不中途推拉镜头。 */
+          mv.setAttribute('camera-target', cfg.target);
+          mv.setAttribute('camera-orbit', '0deg 82deg 300m');
+          mv.setAttribute('min-camera-orbit', 'auto auto 300m');
+          mv.setAttribute('max-camera-orbit', 'auto auto 300m');
+          mv.setAttribute('field-of-view', '30deg');
+          mv.setAttribute('interaction-prompt', 'none');
+          mv.setAttribute('touch-action', 'pan-y');
+          mv.setAttribute('loading', 'eager');
+          mv.addEventListener('load', function () {
+            if (disposed || !mv) return;
+            var loading = host.querySelector('.ai-mv-loading');
+            if (loading) loading.remove();
+            stage.classList.add('is-mv-ready');
+            apply(state === 'thinking' || state === 'answer' ? state : 'greet');
+            signalReady(host);
+            armHint();
+          });
+          mv.addEventListener('pause', function () { clearTimeout(greetGuard); });
+          mv.addEventListener('finished', function () {
+            if (disposed || !mv || motion.matches) return;
+            /* 点击本身也是一次交互，从待机重新计时，避免挥手结束瞬移回坐姿。 */
+            if (pose === 'greet') showPose('idle');
+            /* 淡出的问候也可能在交叉过渡中结束，不让旧事件暂停新动作。 */
+            else syncPlayback();
+          });
+          mv.addEventListener('error', function () {
+            if (disposed || !mv) return;
+            if (src !== localSrc) {
+              src = localSrc;
+              mv.setAttribute('src', localSrc);
+            } else fail('模型加载失败');
+          });
+          host.appendChild(mv);
+        }).catch(function () { fail('3D 组件加载失败'); });
       }
 
-      var bootScheduled = false;
-      /* 整块显示的代价是"没就绪就什么都不露"，所以启动要越早越好：
-         DOM 就绪且主线程空闲就开拉（比等 window.load 早 1~2s），
-         load 与定时器只作兜底（Turnstile / 字体等第三方资源常把 load 拖到十几秒）。 */
+      /* DOM 就绪且主线程空闲就开拉；点角色可插队加载。 */
       function scheduleBoot() {
-        if (bootScheduled) return;
-        bootScheduled = true;
-        var go = function () { setTimeout(boot, 120); };
-        if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 1200 });
-        else setTimeout(go, 300);
+        if (disposed || booted) return;
+        if (window.requestIdleCallback) requestIdleCallback(boot, { timeout: 1200 });
+        else setTimeout(boot, 300);
       }
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scheduleBoot, { once: true });
       else scheduleBoot();
-      window.addEventListener('load', scheduleBoot, { once: true });
-      setTimeout(scheduleBoot, 1800);
 
-      /* ── 骨骼动画序列（cfg.seq）：入场挥手 → 待机呼吸 → 停留后坐下 ── */
-      var seq = cfg.seq || null;
-      var phase = 'boot';        /* boot | intro | idle | sit | oneshot */
-      var sitTimer = null, layTimer = null;
-      var restMode = 'idle';     /* 一次性动作结束后回到 idle 还是 sit */
-
-      /* 与建模型时同一档镜头：窄屏用 orbitNarrow，否则 toIdle/toSit 切回时会把镜头拉远 */
-      var narrowView = !!(window.matchMedia && window.matchMedia('(max-width: 560px)').matches);
-      var baseOrbit = (narrowView && cfg.orbitNarrow) || cfg.orbit || '0deg 80deg 80%';
-      function setView(mode) {
-        if (!mv) return;
-        if (mode === 'lay') {
-          mv.setAttribute('orientation', '0deg 0deg 90deg');
-          mv.setAttribute('camera-orbit', '0deg 78deg 200%');
-        } else {
-          mv.setAttribute('orientation', '0deg 0deg 0deg');
-          mv.setAttribute('camera-orbit', baseOrbit);
-        }
-      }
-      function playClip(name) {
-        if (!name || !mv) return;
-        if (mv.animationName !== name) mv.animationName = name;
-        if (reduceMotion) { try { mv.pause(); } catch (e) {} return; }
-        try { mv.play(); } catch (e) {}
-      }
-      /* GLB 里可能还没有 Think 剪辑（Mixamo 后续补），按实际可用剪辑回退 */
-      function hasAnim(name) {
-        var list = (mv && mv.availableAnimations) || [];
-        return !!name && list.indexOf(name) >= 0;
-      }
-      function pickClip(name, fallback) {
-        if (!name) return fallback;
-        var list = (mv && mv.availableAnimations) || [];
-        if (!list.length || hasAnim(name)) return name;
-        return fallback;
-      }
-      function clearSit() {
-        if (sitTimer) { clearTimeout(sitTimer); sitTimer = null; }
-        if (layTimer) { clearTimeout(layTimer); layTimer = null; }
-      }
-      /* 久坐计时单独抽出：起身答完一轮后要能把"10 秒后盘腿坐"重新接上 */
-      function armSit() {
-        if (!seq || !seq.sit || sitTimer) return;
-        sitTimer = setTimeout(function () { sitTimer = null; toSit(); }, seq.sitAfter || 10000);
-      }
-      function toIdle(restartTimer) {
-        clearSit();
-        phase = 'idle'; restMode = 'idle';
-        if (mv) { mv.classList.remove('ai-mv-sit', 'ai-mv-lay'); if (cfg.bob) mv.classList.add('ai-mv-bob'); }
-        setView('stand');
-        playClip(cfg.clips.idle);
-        if (restartTimer !== false) armSit();
-      }
-      function toSit() {
-        clearSit();
-        phase = 'sit'; restMode = 'sit';
-        if (mv) { mv.classList.add('ai-mv-sit'); mv.classList.remove('ai-mv-bob', 'ai-mv-lay'); }
-        setView('stand');
-        playClip(seq.sit);
-        if (seq.lay) layTimer = setTimeout(function () { toLay(); }, seq.layAfter || 12000);
-      }
-      function toLay() {
-        clearSit();
-        phase = 'lay'; restMode = 'lay';
-        if (mv) { mv.classList.add('ai-mv-lay'); mv.classList.remove('ai-mv-sit', 'ai-mv-bob'); }
-        setView('lay');
-        playClip(seq.lay);
-      }
-      /* 一次性动作/入场结束后落位：期间用户已经提问，就把 thinking/answer 补上 */
-      function settle() {
-        if (state === 'thinking' || state === 'answer') {
-          toIdle(false);
-          apply(state, true);
-          return;
-        }
-        if (restMode === 'lay') toLay();
-        else if (restMode === 'sit') toSit();
-        else toIdle();
-      }
-      function oneShot(name) {
-        if (!name || !mv) return;
-        clearSit();
-        var back = (phase === 'sit' || phase === 'lay') ? phase : 'idle';
-        phase = 'oneshot'; restMode = back;
-        if (mv) { mv.classList.remove('ai-mv-sit', 'ai-mv-lay'); mv.classList.add('ai-mv-bob'); }
-        setView('stand');
-        playClip(name);
-        /* 兜底：万一 finished 事件没来，按时长回位 */
-        restoreTimer = setTimeout(function () {
-          if (phase !== 'oneshot') return;
-          settle();
-        }, cfg.hold || 2600);
-      }
-      function applySeq(s, force) {
-        if (s === 'greet' || s === 'click') {
-          if (phase === 'boot') return;
-          oneShot(cfg.clips[s] || cfg.seq.intro);
-          return;
-        }
-        if (s === 'thinking' || s === 'answer') {
-          if (phase === 'boot' || phase === 'intro' || phase === 'oneshot') return;
-          /* 坐着/躺着被提问时先起身：盘腿坐着一动不动，完全没有"在处理"的肢体信号 */
-          if (phase === 'sit' || phase === 'lay') toIdle(false);
-          else {
-            phase = 'idle';
-            if (mv) mv.classList.remove('ai-mv-sit', 'ai-mv-lay');
-            setView('stand');
-          }
-          /* 思考期间不许坐下（久坐计时会正好在这时候触发）；回答完再把计时接上 */
-          if (s === 'thinking') {
-            clearSit();
-            playClip(pickClip(cfg.clips.thinking, cfg.clips.idle));
-          } else {
-            playClip(cfg.clips.answer);
-            armSit();
-          }
-          return;
-        }
-        /* idle */
-        if (phase === 'boot' || phase === 'intro') return;
-        if (force || phase === 'oneshot') {
-          if (restMode === 'lay') toLay();
-          else if (restMode === 'sit') toSit();
-          else toIdle();
-          return;
-        }
-        if (phase === 'idle') return;
-        toIdle();
-      }
-
-      function intro() {
-        if (!seq) { apply(state, true); return; }
-        phase = 'intro';
-        playClip(seq.intro || cfg.clips.greet);
-        restoreTimer = setTimeout(function () {
-          if (phase !== 'intro') return;
-          /* 入场挥手期间用户就提问了：先把状态补上，否则 thinking/answer 会一直丢到面板关闭 */
-          settle();
-        }, cfg.hold || 2600);
-      }
-      if (false) { /* noop */ }
-
-      function apply(s, force) {
-        state = s;
-        /* 思考态放到舞台上：没有 Think 骨骼时用头顶"正在输入"小点补足反馈；
-           有真实 Think 动画时关掉人工前倾/提速，避免和骨骼动画叠成双重动作 */
-        if (stage) {
-          var thinking = s === 'thinking';
-          if (stage.classList.contains('is-thinking') !== thinking) stage.classList.toggle('is-thinking', thinking);
-          stage.classList.toggle('is-think-anim', thinking && hasAnim(cfg.clips.thinking));
-        }
-        if (!mv) return;
-        if (seq) { applySeq(s, force); return; }
-        var clip = cfg.clips[s] || cfg.clips.idle;
-        var transient = (s === 'answer' || s === 'greet' || s === 'click');
-        if (mv.animationName !== clip || force) mv.animationName = clip;
-        if (restoreTimer) { clearTimeout(restoreTimer); restoreTimer = null; }
-        if (transient) {
-          restoreTimer = setTimeout(function () { apply('idle'); }, cfg.hold || 2200);
-        }
-      }
       return {
-        setState: function (s) { apply(s); },
+        setState: apply,
         boot: boot,
         destroy: function () {
           disposed = true;
-          if (restoreTimer) clearTimeout(restoreTimer);
-          clearSit();
-          if (stage) stage.classList.remove('is-thinking');
+          clearTimers();
+          motion.removeEventListener('change', onMotionChange);
+          wide.removeEventListener('change', syncPlayback);
+          document.removeEventListener('visibilitychange', syncPlayback);
+          panelObserver.disconnect();
+          host.__onSkinReady = null;
           if (mv) mv.remove();
         }
       };
@@ -643,31 +555,19 @@
       note: '混元 3D 直接导出 5 万面模型（自带完整 UV 与贴图），OBJ 上传 Mixamo 自动绑骨（41 根骨骼）一次成功，无需体素水密化与权重回灌：呼吸待机 Idle、双臂举高挥手 Wave、盘腿坐 Sit 三段真实骨骼动画，Draco + WebP 压缩后仅 0.85MB。首访落地先挥手，待机 10 秒盘腿坐；点击会再挥一次手。',
       create: create3D({
         file: 'MaleRigged.glb?v=20261120H', name: '个人形象 3D',
-        /* Wave 挥手时手顶到画布上沿被裁切（实测 clipTop），用 CSS --mv-shift 整体下移留头部余量；
-           orbit%/target/fov 在这两个 GLB 上被 model-viewer 按包围球归一化，调了几乎不动 */
-        orbit: '0deg 77deg 82%', target: '0m 0.75m 0m', orbitNarrow: '0deg 78deg 88%', targetNarrow: '0m 0.75m 0m',
-        scale: 1, shift: 14, shiftNarrow: 10,
-        rotate: null, bob: true,
-        clips: { idle: 'Idle', thinking: 'Think', answer: 'Idle', greet: 'Wave', click: 'Wave' },
-        seq: { intro: 'Wave', sit: 'Sit', sitAfter: 10000 },
-        hold: 2600
+        target: '-3m 59m 0m',
+        clips: { idle: 'Idle', greet: 'Wave', sit: 'Sit' }
       })
     },
     {
       id: 'female3d', key: '2', group: '3D 真模型 · 本地 GLB', name: '温柔形象 3D',
       meta: '混元 3D + Mixamo 骨骼 · 5 万面 / 0.82MB · 斯文问候 / 托腮思考',
-      note: '温柔斯文版：混元 3D 女性模型上传 Mixamo 自动绑骨，四段真实骨骼动画——Standing Greeting 斯文问候、Idle 呼吸待机、Think 手托下巴思考、Sitting 翘腿坐姿。Draco + WebP 压缩后 0.82MB。首访落地先问候，提问时起身托腮思考；点击会再问候一次。镜头与男模型按实测像素等高对齐（女模型本体约高 13%，orbit 相应拉远），Idle 头顶曾贴画布上沿，target 同步下移让位。坐姿是“坐椅子”姿势，舞台没有椅子会悬空穿帮，故不自动落座、保持站姿。',
+      note: '温柔斯文版：混元 3D 女性模型上传 Mixamo 自动绑骨，四段真实骨骼动画——Standing Greeting 斯文问候、Idle 呼吸待机、Think 手托下巴思考、Sitting 翘腿坐姿。Draco + WebP 压缩后 0.82MB。首访落地先问候，提问时起身托腮思考；点击会再问候一次。坐姿是“坐椅子”姿势，舞台没有椅子会悬空穿帮，故不自动落座、保持站姿。',
       create: create3D({
         file: 'FemaleRigged.glb?v=20261121U', name: '温柔形象 3D',
-        /* 与男模型等比例：实测女模型渲染高 +5%(桌面)/+10%(窄屏)，用 CSS --mv-scale 缩到与男模型等高；
-           orbit%/target 被 model-viewer 归一化无效；scale 以 51% 高度（脚部）为原点，脚不跑位 */
-        orbit: '0deg 78deg 88%', target: '0m 0.92m 0m', orbitNarrow: '0deg 79deg 108%', targetNarrow: '0m 0.92m 0m',
-        scale: 0.96, shift: 6, scaleNarrow: 0.9, shiftNarrow: 4,
-        rotate: null, bob: true,
-        clips: { idle: 'Idle', thinking: 'Think', answer: 'Idle', greet: 'Greeting', click: 'Greeting' },
-        /* 翘腿坐姿悬空（无椅子），女模型不自动落座，保持站姿待机 */
-        seq: { intro: 'Greeting' },
-        hold: 2600
+        target: '0m 59m 0m',
+        /* 女版 Sit 需要椅子，不在悬浮舞台自动落座。 */
+        clips: { idle: 'Idle', greet: 'Greeting', thinking: 'Think' }
       })
     }
   ];
@@ -680,6 +580,7 @@
   stage.className = 'ai-stage is-booting';   /* 先藏住，等 activate 里就绪后整块放行 */
   stage.id = 'aiStage';
   stage.setAttribute('role', 'button');
+  stage.setAttribute('aria-controls', 'aiPanel');
   stage.setAttribute('tabindex', '0');
   stage.setAttribute('aria-label', '陈培胜的数字分身，点击开始对话');
   stage.innerHTML =
@@ -751,7 +652,8 @@
     if (bootGuard) { clearTimeout(bootGuard); bootGuard = null; }
     if (!stage.classList.contains('is-booting')) return;
     stage.classList.remove('is-booting');
-    if (pendingPop) { pendingPop = false; stage.classList.add('is-switching'); }
+    if (pendingPop && !wasOpen) stage.classList.add('is-switching');
+    pendingPop = false;
     /* 12s 兜底那次只把块儿放出来（可能还停在占位），标签等真就绪再挂 */
     if (!noHint) armHint();
     /* 供其它模块复用同一节拍（如以后要恢复招呼气泡，见 main.js aiShowTip） */
@@ -760,11 +662,12 @@
 
   function activate(id, silent) {
     var skin = byId(id);
-    if (!skin) return;
+    if (!skin || (silent && current === skin)) return;
     if (instance && instance.destroy) { try { instance.destroy(); } catch (e) {} }
     /* 换皮同样整块替换：新皮肤就绪前先整体隐藏，避免"旧皮消失 → 空场 → 新皮" */
     stage.classList.add('is-booting');
     stage.classList.remove('is-switching', 'is-mv-ready', 'is-thinking', 'is-think-anim');
+    stage.removeAttribute('data-pose');
     pendingPop = !silent;
     if (bootGuard) { clearTimeout(bootGuard); bootGuard = null; }
     bootGuard = setTimeout(function () { revealStage(true); }, 12000);
@@ -777,7 +680,7 @@
     try { instance = skin.create(host) || {}; } catch (e) {
       instance = {};
       host.removeAttribute('data-skin-3d');
-      host.innerHTML = SVG_CPBOT;
+      fallback3D(host, '组件不可用');
     }
     current = skin;
     stage.setAttribute('data-skin', id);
@@ -790,8 +693,7 @@
     try { localStorage.setItem(STORE, id); } catch (e) {}
     /* 2D 皮肤渲染是同步的，创建完就整块放行；3D 等 model-viewer 的 load */
     if (!host.hasAttribute('data-skin-3d')) revealStage();
-    if (!silent) setState('greet');
-    else setState('idle');
+    setState(wasTyping ? 'thinking' : 'idle');
   }
 
   function savedSkin() {
@@ -815,7 +717,7 @@
 
   /* ── 常驻入口提示 ─────────────────────────────────────────────
      角色是把 ai-fab 视觉隐藏后的唯一入口，之前没有任何标识；
-     首屏 2.6s 浮出一次、11s 自动收起，hover / 键盘聚焦再出现，点击即收。 */
+     模型就绪后浮出一次，约 9s 后收起，hover / 键盘聚焦再出现，点击即收。 */
   var hintEl = stage.querySelector('#aiStageHint');
   var hintSettled = false;
   function showHint() { if (hintEl) hintEl.classList.add('is-on'); }
@@ -831,7 +733,7 @@
     }, 260);
     setTimeout(function () {
       hintSettled = true;
-      if (!stage.matches || !stage.matches(':hover')) hideHint();
+      if (!stage.matches(':hover, :focus')) hideHint();
     }, 9260);
   }
   stage.addEventListener('mouseenter', showHint);
@@ -843,17 +745,15 @@
      皮肤菜单由性别切换统一接管（GENDER_SWITCH_ONLY），不再需要双击判定，
      因此去掉原来的 230ms 等待：点击即时响应，移动端也不用再区分长按。 */
   stage.addEventListener('click', function (e) {
-    if (e.target.closest && e.target.closest('.ai-stage-menu-btn')) return;
+    if (!aiPanel.hidden || (e.target.closest && e.target.closest('.ai-stage-menu-btn'))) return;
     if (instance && instance.boot) instance.boot();   /* 点击即插队加载 3D，不等 idle */
     hideHint();
     aiFab.click();
-    setState('click');
   });
   stage.addEventListener('keydown', function (e) {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
-      hideHint();
-      aiFab.click();
+      if (!e.repeat) stage.click();
     }
   });
   if (GENDER_SWITCH_ONLY || SKINS.length < 2) { stage.querySelector('#aiSkinBtn').style.display = 'none'; }
@@ -869,22 +769,25 @@
 
   /* ─────────────── 与问答面板的状态联动（不修改 main.js） ─────── */
 
-  var wasTyping = false;
+  var wasTyping = !aiPanel.hidden && !!(aiBody && aiBody.querySelector('.ai-typing'));
   var wasTip = false;
   var wasOpen = aiPanel.hidden === false;
+  stage.inert = wasOpen;
   document.body.classList.toggle('ai-panel-open', wasOpen);
 
   if (window.MutationObserver) {
     var mo = new MutationObserver(function () {
       var open = !aiPanel.hidden;
+      var typing = open && !!(aiBody && aiBody.querySelector('.ai-typing'));
       if (open !== wasOpen) {
         wasOpen = open;
+        stage.inert = open;
         document.body.classList.toggle('ai-panel-open', open);
-        if (open) setState('greet'); else setState('idle');
+        if (open) { hideHint(); stage.classList.remove('is-switching'); }
+        setState(!open ? 'idle' : typing ? 'thinking' : 'greet');
+      } else if (typing !== wasTyping) {
+        setState(typing ? 'thinking' : 'answer');
       }
-      var typing = !!(aiBody && aiBody.querySelector('.ai-typing'));
-      if (typing && !wasTyping) setState('thinking');
-      if (!typing && wasTyping) setState('answer');
       wasTyping = typing;
     });
     mo.observe(aiPanel, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
@@ -906,21 +809,11 @@
     tipMo.observe(aiFab.parentNode, { childList: true });
   }
 
-  /* ─────────────── 启动 + 空闲预加载 3D 组件 ─────── */
+  /* ─────────────── 启动 ─────────────── */
 
   activate(savedSkin(), true);
   document.body.classList.add('has-ai-skin');
 
-  /* 3D 组件不再和首屏抢带宽：等页面 load 且空闲后再预取，实际建模由 create3D 的 scheduleBoot 触发 */
-  function preload3D() {
-    var go = function () { ensureModelViewer().catch(function () {}); };
-    if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 3000 });
-    else setTimeout(go, 1200);
-  }
-  if (document.readyState === 'complete') preload3D();
-  else window.addEventListener('load', preload3D, { once: true });
-
-  /* 控制台快捷入口，方便调试：window.CPAI_SKINS.list() / .use('fox3d') */
   window.CPAI_SKINS = {
     list: function () { return SKINS.map(function (s) { return s.key + ' ' + s.id + ' — ' + s.name; }); },
     use: activate,
