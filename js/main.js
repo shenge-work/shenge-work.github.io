@@ -343,7 +343,7 @@
     function expRoleText(x) {
       return (x.companyNote ? esc(x.companyNote) + ' · ' : '') + esc(x.role);
     }
-    /* 纸边只露岗位的第一段（「Java 开发工程师 · 获评…」→「Java 开发工程师」），
+    /* 纸边只露岗位的第一段（「Java 工程师 · 获评…」→「Java 工程师」），
        长称号留给读稿纸；否则窄纸边会把词切在中间，只显示「Java 开发工程…」。 */
     function sheetRole(x) {
       var first = String(x.role == null ? '' : x.role).split(/\s*[·・]\s*/)[0].trim();
