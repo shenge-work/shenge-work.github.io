@@ -31,6 +31,8 @@
 - **岗位文案再收口**：`experience[2].role` 去掉「（红杉投资 AI 初创）」→「Agent 工程师（AI 营销）· 创始团队成员」；
   房极客、周生生两条「Java 开发工程师」统一为「Java 工程师」（周生生保留「· 获评「高级程序员」职称」）。
   纸边、读稿纸、平铺卡同源生效；`data/site-data.js`、`functions/lib/site-data.js` 快照已重新生成。
+- **公司全称统一为「出名名 / 产品名 · 公司全称」**：指数引力补产品名（`Lessie / hicreator.ai · 深圳指数引力科技有限公司`），
+  周生生补品牌前缀（`周生生 · 周生生（中国）商业有限公司`），其余三条本就符合；纸边简称、读稿纸小字、平铺卡标题同源。
 - **进门财经岗位括号改为赛道名**：`experience[1].role` 的「Agent 工程师（AI 进宝）」→「Agent 工程师（AI 投研）」，
   纸边 / 读稿纸 / 平铺卡三处同源生效；`data/site-data.js` 与 `functions/lib/site-data.js` 两份快照已重新生成。
   公司档案（`data/company-profiles.*`）里的产品名「AI 进宝」是客观事实，保持不动。
