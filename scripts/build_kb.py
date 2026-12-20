@@ -180,10 +180,24 @@ def build_chunks(data):
     pack_points(chunks, "edu", "education", edu_title, "index.html#education", "", [edu_body])
 
     # 3) 工作经历（时间里的展示注解不进语义索引）
+    #   标题带上公司简称与产品名：页面卡片是「简称 / 全称 / 产品 / 业务·岗位」四行，
+    #   检索时用户只记得住品牌与产品（「进门财经」「Lessie」），全称里未必出现，故一并拼进标题。
     for i, exp in enumerate(data.get("experience", []), 1):
         idx_time = PERIOD_NOTE_RE.sub("", clean(exp.get("time", ""))).strip()
-        title = "%s｜%s（%s）" % (clean(exp.get("company", "")), clean(exp.get("role", "")),
-                                idx_time)
+        names = []
+        short = clean(exp.get("shortName", ""))
+        full = clean(exp.get("company", ""))
+        for n in (short, full):
+            if n and n not in names:
+                names.append(n)
+        products = exp.get("products", "")
+        if isinstance(products, list):
+            products = " / ".join(clean(x) for x in products)
+        products = clean(products)
+        co = " / ".join(names)
+        if products:
+            co = "%s（%s）" % (co, products)
+        title = "%s｜%s（%s）" % (co, clean(exp.get("role", "")), idx_time)
         pack_points(chunks, "exp-%02d" % i, "experience", title, "index.html#experience",
                     "", exp.get("points", []))
 

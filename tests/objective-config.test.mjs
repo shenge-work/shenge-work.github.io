@@ -98,10 +98,16 @@ test('objective-switch.js：默认关闭，读取 /api/objective 后按 visible 
   assert.match(js, /apply\(false\)/, '拿不到配置时回落关闭');
 });
 
-test('样式：状态字段隐藏后档案卡字段栅格收口（桌面独占整行 / 移动端恢复单列）', () => {
+test('样式：状态字段隐藏后档案卡字段栅格收口（桌面末行两格并排 / 移动端单列补回分隔线）', () => {
   const css = read('css/style.css');
-  assert.match(css, /\.idcard-fields\.is-status-off \.field:nth-last-child\(2\)\s*\{[\s\S]*?grid-column: 1 \/ -1;[\s\S]*?border-right: none;/);
-  assert.match(css, /@media \(max-width: 768px\)[\s\S]*?\.idcard-fields\.is-status-off \.field:nth-last-child\(2\)\s*\{[^}]*grid-column: auto/);
+  /* 状态隐藏后是 8 项 = 4 行两列，末行「奖学金 / 方向」并排，不再让方向独占整行留空格子 */
+  assert.match(css, /\.idcard-fields\.is-status-off \.field:nth-last-child\(2\),\s*\n\.idcard-fields\.is-status-off \.field:nth-last-child\(3\)\s*\{[^}]*border-bottom: none;/);
+  assert.match(css, /\.idcard-fields\.is-status-off \.field:nth-last-child\(2\)\s*\{[^}]*border-right: none;/);
+  assert.doesNotMatch(css, /\.idcard-fields\.is-status-off[^{]*\{[^}]*grid-column: 1 \/ -1/);
+  /* 状态可见（9 项，奇数）时状态单独占末行，整行拉通 */
+  assert.match(css, /\.idcard-fields:not\(\.is-status-off\) \.field-status\s*\{[^}]*grid-column: 1 \/ -1;/);
+  /* 单列时只有真正的最后一项收底边，方向的上一项要补回分隔线 */
+  assert.match(css, /@media \(max-width: 768px\)[\s\S]*?\.idcard-fields\.is-status-off \.field:nth-last-child\(3\)\s*\{[^}]*border-bottom: 2px solid/);
 });
 
 test('后台配置入口：旧静态控制台与 React 控制台都提供开关，接口与构建清单已收录', () => {
