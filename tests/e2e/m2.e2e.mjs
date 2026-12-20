@@ -17,7 +17,7 @@
  *   ⑥ 移动档 390/680 快照（截图入 .temp，不比对，崩溃检测）
  */
 import { chromium, devices } from 'playwright';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 
 const BASE = process.env.BASE || 'http://127.0.0.1:8877';
 const SHOT_DIR = '.temp/m2-shots';
@@ -159,9 +159,10 @@ try {
 
     // 列表态（无 ?c=）
     await page.goto(BASE + '/company.html', { waitUntil: 'domcontentloaded' });
-    await sleep(500);
-    const cards = await page.locator('.cp-list-card').count();
-    check('company 列表态渲染 10 家', cards === 10);
+    await page.waitForSelector('.cp-list-card');
+    const profiles = JSON.parse(readFileSync(new URL('../../data/company-profiles.json', import.meta.url), 'utf8'));
+    const ids = await page.locator('.cp-list-card').evaluateAll(links => links.map(a => new URL(a.href).searchParams.get('c')));
+    check('company 列表完整且无重复', ids.length > 0 && ids.sort().join() === Object.keys(profiles.companies).sort().join());
 
     // 深链进入 zhishu
     await page.goto(BASE + '/company.html?c=zhishu', { waitUntil: 'domcontentloaded' });

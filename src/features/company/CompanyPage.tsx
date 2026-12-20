@@ -9,7 +9,7 @@ import { useEffect, useState } from 'react';
 import CompanyProfilePanel from './CompanyProfilePanel';
 import { COMPANY_META, getCompany, listCompanies, type Company } from './data';
 
-export default function CompanyPage() {
+export default function CompanyPage({ workIds }: { workIds: string[] }) {
   const [visit, setVisit] = useState<{ id: string; c: Company | null }>({ id: '', c: null });
 
   useEffect(() => {
@@ -30,12 +30,8 @@ export default function CompanyPage() {
     );
   }
 
-  return <CompanyList unknownId={visit.id} />;
+  return <CompanyList unknownId={visit.id} workIds={workIds} />;
 }
-
-/* 与 resume.html / index.astro 工作经历卡上的 data-cp 一致：这 4 家是本人任职公司，
-   其余 6 家是同赛道友商 / 行业参照档案。列表原样平铺 10 张卡时读者分不清两者。 */
-const WORK_PROFILE_IDS = new Set(['comein', 'zhishu', 'fanggeek', 'chowsang']);
 
 function CompanyGroup({
   title, note, items, kind,
@@ -63,10 +59,10 @@ function CompanyGroup({
   );
 }
 
-function CompanyList({ unknownId }: { unknownId: string }) {
+function CompanyList({ unknownId, workIds }: { unknownId: string; workIds: string[] }) {
   const all = listCompanies();
-  const work = all.filter((x) => WORK_PROFILE_IDS.has(x.id));
-  const peers = all.filter((x) => !WORK_PROFILE_IDS.has(x.id));
+  const work = all.filter(x => workIds.includes(x.id)).sort((a, b) => workIds.indexOf(a.id) - workIds.indexOf(b.id));
+  const peers = all.filter((x) => !workIds.includes(x.id));
   return (
     <>
       <p className="cp-list-note">
@@ -74,7 +70,7 @@ function CompanyList({ unknownId }: { unknownId: string }) {
           ? `没有找到「${unknownId}」的档案，以下是全部档案：`
           : '选择一家公司查看完整档案：'}
       </p>
-      <CompanyGroup title="任职公司" note="我实际工作过的 4 家" items={work} kind="work" />
+      <CompanyGroup title="任职公司" note={`我实际工作过的 ${work.length} 家`} items={work} kind="work" />
       <CompanyGroup title="对比公司" note="同赛道友商 / 行业参照" items={peers} kind="peer" />
     </>
   );

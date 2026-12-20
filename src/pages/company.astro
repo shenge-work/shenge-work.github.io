@@ -9,6 +9,10 @@
 import ThemeGuard from '../components/ThemeGuard.astro';
 import CompanyPage from '../features/company/CompanyPage';
 import { listCompanies } from '../features/company/data';
+import site from '@data/site-data.json';
+
+// 只把任职公司的 ID 传给岛，避免在客户端再下载整份首页数据。
+const workIds = site.experience.map(x => x.profileId).filter(Boolean);
 
 /* 独立页导航（上一家 / 下一家 / 章节目次）与深链骨架都只依赖 id + 短名，
    从档案真相源构建期导出，不额外请求数据；旧版 company.html 用同一份 JS 快照注入。 */
@@ -104,7 +108,7 @@ const profileNav = JSON.stringify(
           } catch { /* 忽略：骨架公司名拿不到时保留默认文案 */ }
         })();
       </script>
-      <CompanyPage client:load />
+      <CompanyPage workIds={workIds} client:load />
     </div>
   </main>
 

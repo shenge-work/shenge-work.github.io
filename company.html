@@ -97,12 +97,12 @@ a { color: inherit; }
 }
 .cp-list-card:hover { transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--orange); }
 .cp-list-name { display: flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 900; }
-.cp-list-ind { font-size: 11.5px; color: var(--ink-soft); margin-top: 3px; }
+.cp-list-ind { display: block; font-size: 11.5px; color: var(--ink-soft); margin-top: 3px; }
 .cp-list-oneline {
-  font-size: 12px; color: var(--ink-soft); margin-top: 7px;
+  display: block; font-size: 12px; color: var(--ink-soft); margin-top: 7px;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.cp-list-go { margin-top: 9px; font-family: var(--font-mono); font-size: 10px; color: var(--orange); }
+.cp-list-go { display: block; margin-top: 9px; font-family: var(--font-mono); font-size: 10px; color: var(--orange); }
 .cp-page-empty { font-size: 13px; color: var(--ink-soft); }
 
 @media (max-width: 640px) {
@@ -145,7 +145,8 @@ a { color: inherit; }
   </div>
 </main>
 
-<script src="data/company-profiles.js?v=20261125g"></script>
+<script src="data/site-data.js?v=20261220f"></script>
+<script src="data/company-profiles.js?v=20261214a"></script>
 <script src="data/asset-map.js"></script>
 <script src="js/asset-cdn.js"></script>
 <script src="js/cp-panorama.js?v=20261125g"></script>
@@ -191,12 +192,13 @@ a { color: inherit; }
 
   /* 没有 / 未知 id：按「任职公司 / 对比公司」分组列出全部档案，让人自己选 */
   var note = id ? '没有找到「' + esc(id) + '」的档案，以下是全部档案：' : '选择一家公司查看完整档案：';
-  var WORK_IDS = ['comein', 'zhishu', 'fanggeek', 'chowsang'];
+  var workIds = ((window.SITE_DATA && window.SITE_DATA.experience) || []).map(function (x) { return x.profileId; }).filter(Boolean);
   function groupHtml(items, kind) {
     if (!items.length) return '';
     var tag = kind === 'work' ? '<span class="cpn-tag is-work">任职</span>' : '<span class="cpn-tag">对比</span>';
     var title = kind === 'work' ? '任职公司' : '对比公司';
-    var sub = kind === 'work' ? '我实际工作过的 4 家' : '同赛道友商 / 行业参照';
+    var sub = kind === 'work' ? '我实际工作过的 ' + items.length + ' 家' : '同赛道友商 / 行业参照';
+    if (!workIds.length) { tag = ''; title = '公司档案'; sub = ''; }
     var cards = items.map(function (x) {
       return '<a class="cp-list-card" href="?c=' + esc(x.id || '') + '">' +
         '<span class="cp-list-name">' + tag + esc(x.name) + '</span>' +
@@ -208,8 +210,9 @@ a { color: inherit; }
       '<span class="cpn-group-note">' + sub + '</span></p>' +
       '<div class="cp-list cpn-list">' + cards + '</div></section>';
   }
-  var work = all.filter(function (x) { return WORK_IDS.indexOf(x.id) >= 0; });
-  var peers = all.filter(function (x) { return WORK_IDS.indexOf(x.id) < 0; });
+  var work = all.filter(function (x) { return workIds.indexOf(x.id) >= 0; });
+  work.sort(function (a, b) { return workIds.indexOf(a.id) - workIds.indexOf(b.id); });
+  var peers = all.filter(function (x) { return workIds.indexOf(x.id) < 0; });
   box.innerHTML = '<p class="cp-list-note">' + note + '</p>' +
     groupHtml(work, 'work') + groupHtml(peers, 'peer');
 })();
