@@ -79,5 +79,5 @@ test('构建混排：skills.html 已进 REACT_MIGRATED_PAGES 清单', () => {
 
 test('sitemap：skills.html 已收录', () => {
   const xml = read('sitemap.xml');
-  assert.match(xml, /<loc>https:\/\/chenpeisheng\.cn\/skills\.html<\/loc>/);
+  assert.match(xml, /<loc>https:\/\/chenpeisheng\.cn\/skills<\/loc>/);
 });

@@ -5,7 +5,7 @@
  * 前置：混排 dist 在 :8879（REACT_MIGRATED_PAGES 含 resume.html）；
  *       旧版仓库根 :8878（双服对照）。
  *
- * 覆盖：单源等价（逐字 diff）、六段 body 直出、主题引导、档案深链、
+ * 覆盖：单源等价（逐字 diff）、四段 body 直出、主题引导、档案深链、
  *       投递全流（challenge PoW → preview iframe → deliver 成功 → mailto 兜底）、
  *       PDF 页数预算（check_resume_pages 对新版产物）。
  */
@@ -75,7 +75,7 @@ try {
   await page.goto(NEW + '/resume.html', { waitUntil: 'load' });
   await page.waitForTimeout(1200);
 
-  /* ── ③ 页面结构与六段 body ── */
+  /* ── ③ 页面结构与四段 body ── */
   const st = await page.evaluate(() => ({
     title: document.title,
     theme: document.documentElement.getAttribute('data-theme') || '(default)',
@@ -93,7 +93,7 @@ try {
     printPreviewLoaded: !!(window.PrintPreview || document.getElementById('ppOverlay')),
   }));
   check('title 等价（数据直出）', st.title.length > 4);
-  check('五段编号 01-05', st.secs === '01,02,03,04,05');
+  check('四段编号 01-04', st.secs === '01,02,03,04');
   check('头部 sheet-head 直出', st.sheetHead);
   check('公司档案深链（cp-name-link）', st.cpLink);
   check('学校档案深链（sp-name-link）', st.spLink);
@@ -122,10 +122,15 @@ try {
   check('未授权时全部禁用，最近一家默认勾选、整理中永久禁用',
     lock.allDisabled && lock.defaultChecked && lock.pendingDisabled);
 
+  check('自动投递入口默认封存', await page.locator('#btnDeliver').evaluate(el => el.inert && !!el.closest('[data-clk="active"]')));
+
   /* ── ④ 主题引导（?theme= 覆盖）── */
   await page.goto(NEW + '/resume.html?theme=noir', { waitUntil: 'load' });
   await page.waitForTimeout(600);
   check('主题引导 ?theme=noir 生效', await page.evaluate(() => document.documentElement.getAttribute('data-theme') === 'noir'));
+  // 单独测试本地投递组件：入口锁与发信 API 均由测试替身提供，不使用真实暗号或材料。
+  if (!['127.0.0.1', 'localhost'].includes(new URL(NEW).hostname)) throw Error('投递组件测试仅限本地');
+  await page.route('**/js/resume-lock.js*', route => route.fulfill({ contentType: 'application/javascript', body: '/* local delivery fixture */' }));
   await page.goto(NEW + '/resume.html', { waitUntil: 'load' });
   await page.waitForTimeout(600);
 
@@ -185,7 +190,7 @@ try {
     secs: Array.from(document.querySelectorAll('.sec-title .sec-no')).map((e) => e.textContent).join(','),
     deliver: typeof window.openDeliver === 'function' || !!document.getElementById('btnDeliver'),
   }));
-  check('旧版 8878 五段对照一致', oldSt.secs === '01,02,03,04,05' && oldSt.deliver);
+  check('旧版 8878 四段对照一致', oldSt.secs === '01,02,03,04' && oldSt.deliver);
 
   console.log(`\nM4 E2E：通过 ${passed} / 失败 ${failed}`);
   if (errs.length) console.log('页面错误：', errs.slice(0, 3).join(' | '));

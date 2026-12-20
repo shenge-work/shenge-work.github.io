@@ -60,7 +60,7 @@ test('精选口径：数据有 featured，运行时与 Astro 同步过滤', () =
 test('档案库页面：结构、脚本、详情弹窗齐全', () => {
   assert.ok(exists('projects.html'), 'projects.html 必须存在');
   assert.match(archiveHtml, /<title>项目档案库[^<]*<\/title>/);
-  assert.match(archiveHtml, /rel="canonical" href="https:\/\/chenpeisheng\.cn\/projects\.html"/);
+  assert.match(archiveHtml, /rel="canonical" href="https:\/\/chenpeisheng\.cn\/projects"/);
   assert.match(archiveHtml, /id="archiveGrid"/, '卡片网格容器');
   assert.match(archiveHtml, /id="archivePager"/, '分页容器');
   assert.match(archiveHtml, /id="archiveFilters"/, '筛选容器');
@@ -125,7 +125,7 @@ test('规划中作品上锁：档案库引入锁核心库与适配层，预告�
 });
 
 test('站点地图收录档案库页；构建脚本无需白名单', () => {
-  assert.match(read('sitemap.xml'), /<loc>https:\/\/chenpeisheng\.cn\/projects\.html<\/loc>/);
+  assert.match(read('sitemap.xml'), /<loc>https:\/\/chenpeisheng\.cn\/projects<\/loc>/);
   const build = read('scripts/pages-build.sh');
   assert.match(build, /for f in \*\.html/, '根目录独立页自动收集');
   assert.ok(!/projects\.html/.test(build), '新页面不该需要改构建白名单');

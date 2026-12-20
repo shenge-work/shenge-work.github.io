@@ -250,7 +250,7 @@
         openModal(p);
       });
       card.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === ' ') {
+        if (e.target === card && (e.key === 'Enter' || e.key === ' ')) {
           e.preventDefault();
           openModal(p);
         }
@@ -262,7 +262,7 @@
       var href = card.getAttribute('data-work-link');
       if (!href) return;
       card.addEventListener('keydown', function (e) {
-        if (e.key !== 'Enter' && e.key !== ' ') return;
+        if (e.target !== card || (e.key !== 'Enter' && e.key !== ' ')) return;
         e.preventDefault();
         location.href = href;
       });

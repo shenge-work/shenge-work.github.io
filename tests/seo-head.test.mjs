@@ -38,8 +38,7 @@ const linkOf = (html, rel) => {
 function sourceOf(loc) {
   const path = loc.replace(ORIGIN, '');
   if (path === '/' || path === '') return 'index.html';
-  if (path.startsWith('/work/')) return 'work/' + path.slice('/work/'.length);
-  return path.replace(/^\//, '');
+  return path.slice(1) + '.html';
 }
 
 const sitemapLocs = () =>
@@ -49,6 +48,8 @@ test('sitemap 里的每个页面都有自指 canonical 与完整 OG/Twitter 卡�
   const locs = sitemapLocs();
   assert.ok(locs.length >= 6, 'sitemap 至少包含首页/简历/JD/案例页');
   for (const loc of locs) {
+    assert.equal(new URL(loc).origin, ORIGIN);
+    assert.ok(!loc.endsWith('.html'), `${loc} 应指向 Cloudflare 无跳转地址`);
     const src = sourceOf(loc);
     assert.ok(existsSync(resolve(ROOT, src)), `sitemap 里的 ${loc} 找不到对应源文件 ${src}`);
     const html = read(src);
@@ -79,7 +80,7 @@ test('noindex 页面不得出现在 sitemap 里', () => {
       /noindex/i,
       `${p} 应保留 noindex（含学历核验/任职佐证等受控内容）`,
     );
-    assert.ok(!locs.includes(`${ORIGIN}/${p}`), `${p} 是 noindex，不该进 sitemap`);
+    assert.ok(!locs.map(sourceOf).includes(p), `${p} 是 noindex，不该进 sitemap`);
   }
 });
 

@@ -23,7 +23,7 @@ const meta = (Array.isArray(siteData.works) ? siteData.works : [])
   .find((w: { detailId?: string }) => w && w.detailId === 'portfolio');
 const hasCase = !!(detail && meta);
 
-const canonical = Astro.site ? new URL('work/portfolio.html', Astro.site).href : 'https://chenpeisheng.cn/work/portfolio.html';
+const canonical = Astro.site ? new URL('work/portfolio', Astro.site).href : 'https://chenpeisheng.cn/work/portfolio';
 ---
 <SiteShell
   title={hasCase ? `${meta!.title} · 作品案例 | 陈培胜` : '作品案例 · 暂无内容'}

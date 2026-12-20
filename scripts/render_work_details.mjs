@@ -312,7 +312,7 @@ function jsonld(w, site, canonical) {
 
 function renderOne(id, w, site) {
   const tpl = readFileSync(TEMPLATE_FILE, 'utf8');
-  const canonical = SITE_ORIGIN + '/work/' + id + '.html';
+  const canonical = SITE_ORIGIN + '/work/' + id;
   const seo = w.seo || {};
   const out = tpl
     .replace(/\{\{WORK_SEO_TITLE\}\}/g, () => esc(seo.title || site.title))
