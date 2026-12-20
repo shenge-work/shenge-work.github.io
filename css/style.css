@@ -586,12 +586,19 @@ body.bar-tight .nav.open a { font-size: 17px; padding: 12px 10px; border-bottom:
 }
 .idcard-fields .field:nth-child(2n) { border-right: none; }
 .idcard-fields .field:nth-last-child(-n+2) { border-bottom: none; }
-/* 求职意向关闭时状态字段隐藏（默认 8 项 → 7 项）：
-   最后一项「方向」独占整行，避免两列栅格右下留空、右边框悬空 */
+/* 求职意向关闭时「状态」隐藏（9 项 → 8 项），末行变成「奖学金 / 方向」并排：
+   把并列这两格的底边去掉，避免栅格底部多出一条悬空线；「方向」在右列，右边框也去掉。
+   求职意向打开（状态可见）时 9 项为奇数，「状态」独占末行，整行拉通免留空格子。 */
+.idcard-fields.is-status-off .field:nth-last-child(2),
+.idcard-fields.is-status-off .field:nth-last-child(3) {
+  border-bottom: none;
+}
 .idcard-fields.is-status-off .field:nth-last-child(2) {
+  border-right: none;
+}
+.idcard-fields:not(.is-status-off) .field-status {
   grid-column: 1 / -1;
   border-right: none;
-  border-bottom: none;
 }
 .field dt {
   font-family: var(--font-mono);
@@ -2374,8 +2381,10 @@ a.cap-ref:hover, a.cap-ref:focus-visible {
   /* ── 档案卡字段：窄屏单列防溢出 ── */
   .idcard-fields { grid-template-columns: 1fr; }
   .idcard-fields .field { border-right: none; }
+  /* 单列时只有「最后一项」收底边，方向的上一项（奖学金）要补回分隔线 */
   .idcard-fields .field:nth-last-child(2) { border-bottom: 2px solid var(--ink); }
-  .idcard-fields.is-status-off .field:nth-last-child(2) { grid-column: auto; border-bottom: none; }
+  .idcard-fields.is-status-off .field:nth-last-child(2) { border-bottom: none; }
+  .idcard-fields.is-status-off .field:nth-last-child(3) { border-bottom: 2px solid var(--ink); }
   .idcard-photo { width: 92px; height: 92px; }
   .idcard-title { font-size: 18px; }
   .field dd { font-size: 13px; }
