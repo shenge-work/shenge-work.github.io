@@ -133,11 +133,14 @@ function withDuration(period) {
 
 function experienceSection(r) {
   const inner = [];
-  r.experience.forEach((e) => {
+  r.experience.forEach((e, idx) => {
     const pb = profileBits(e);
     const companyName = pb.name || esc(e.company);
+    /* 最新一条工作经历与主页「藏私锁」保持一致：加 data-lock-exp 标记，
+       js/resume-lock.js 据此盖锁；其余经历照常展示。 */
+    const lockAttr = idx === 0 ? ' data-lock-exp' : '';
     inner.push(
-      '    <div class="item">',
+      `    <div class="item"${lockAttr}>`,
       '      <div class="item-head">',
       `        <p class="item-title">${companyName}<span> ${esc(e.companyNote)}</span><span>${esc(e.role)}</span></p>`,
       `        <span class="item-time">${esc(withDuration(e.period))}</span>`,

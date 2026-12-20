@@ -51,6 +51,7 @@
 | [ai-avatar-skins.md](ai-avatar-skins.md) | 皮肤系统演进：9 款 → 收敛为 2 套 3D 形象 | 历史（皮肤菜单已隐藏） | 2026-11-25（补现状） | `js/ai-skins.js`、`js/gender-switch.js` |
 | [3d-character-library.md](3d-character-library.md) | three.js 官方人物资产盘点与入库 | 历史（素材池） | 2026-11-20 | `assets/character-views/`（不入库） |
 | [mixamo-auto-rigging-guide.md](mixamo-auto-rigging-guide.md) | Mixamo 绑骨 + 动画导出流程 | 参考资料 | 2026-11-21 | `tools/character-pipeline/` |
+| [experience-stack-view.md](experience-stack-view.md) | 主页工作经历「叠纸错位」视图：叠放几何、简称派生、读稿纸叠层、交互与无障碍、退化与验收 | 现行（2026-12-20 新增） | 2026-12-20 | `css/style.css`、`js/main.js`、`tests/experience-stack-view.test.mjs` |
 
 ### 2.4 复盘与台账
 

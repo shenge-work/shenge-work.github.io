@@ -138,6 +138,31 @@
     return plain + '（' + label + '）';
   }
 
+  /* 只留起止时间，去掉 withDuration 补的「（6个月）」：纸边太窄放不下 */
+  function plainPeriod(period) {
+    return String(period == null ? '' : period).replace(/[（(][^（）()]*[）)]\s*$/, '').trim();
+  }
+
+  /* 公司简称：叠纸只露「速境生活」这种两三个字的主体，不摆全称。
+     规则（按顺序）：取「·」前的品牌主体 → 取括号前的地域补充 → 去掉公司后缀词。
+     数据里始终只存全称，简称是展示层派生，改名不用改两处。
+     个别公司「·」前是英文品牌（Lessie）、中文主体在其后（深圳指数引力科技有限公司），
+     这种就在数据里补一个 shortName 直接指定（「指数引力」），比往派生规则里塞特例干净。 */
+  function shortCompany(name) {
+    var full = String(name == null ? '' : name).trim();
+    if (!full) return '';
+    var s = full.split(/[·・|｜]/)[0].trim();
+    s = s.split(/[（(]/)[0].trim();
+    s = s.replace(/(股份)?有限(责任)?公司$/, '').trim();
+    s = s.replace(/(科技|网络|信息|商业|技术|文化|传媒|集团|电子|实业|控股)$/, '').trim();
+    return s || full;
+  }
+  /* 展示用简称：数据里有 shortName 就用它，否则走派生规则 */
+  function shortName(x) {
+    var custom = String((x && x.shortName) || '').trim();
+    return custom || shortCompany(x && x.company);
+  }
+
   /* 板块可见性：与 src/lib/section-visibility.ts 等价的内联实现（fork 空数据一律收起）。
      数组非空还不够——空对象数组也算无数据；改动请同步 TS 版与其单测。 */
   function filled(v) { return v != null && String(v).trim().length > 0; }
@@ -310,39 +335,119 @@
 
     /* ── 工作经历 ──
        profileId 关联 data/company-profiles.json：徽章与速览行由
-       js/company-profile.js 读取快照填充并接管点击（抽屉）。 */
-    $('expList').innerHTML = (d.experience || []).map(function (x) {
-      /* 公司名即档案入口：href 用线上深链，屏幕点击由 company-profile.js 拦截开抽屉；
-         整卡同时挂 data-cp——公司名点击区域太小，扩大到整张经历卡（键盘用户仍用公司名链接 / 徽章） */
+       js/company-profile.js 读取快照填充并接管点击（抽屉）。
+       同一份数据渲染两套视图：平铺（.exp-list 长卡，保留原样）与
+       叠纸（.exp-deck 纸堆 + .exp-panels 读稿纸，默认），由 initExpView 切换。 */
+    var _exps = d.experience || [];
+    /* 业务标签（companyNote）与网页简历 resume.experience 同源，主页 / 简历两边口径统一 */
+    function expRoleText(x) {
+      return (x.companyNote ? esc(x.companyNote) + ' · ' : '') + esc(x.role);
+    }
+    /* 纸边只露岗位的第一段（「Java 开发工程师 · 获评…」→「Java 开发工程师」），
+       长称号留给读稿纸；否则窄纸边会把词切在中间，只显示「Java 开发工程…」。 */
+    function sheetRole(x) {
+      var first = String(x.role == null ? '' : x.role).split(/\s*[·・]\s*/)[0].trim();
+      return esc(first || x.role || '');
+    }
+    function expName(x) {
+      /* 公司名即档案入口：href 用线上深链，屏幕点击由 company-profile.js 拦截开抽屉 */
+      return x.profileId
+        ? '<a class="cp-name-link" data-cp="' + esc(x.profileId) +
+          '" href="https://chenpeisheng.cn/company.html?c=' + esc(x.profileId) +
+          '" title="公司档案：背景 / 业务 / 融资 / 前景">' + esc(x.company) + '</a>'
+        : esc(x.company);
+    }
+    function expQuick(x) {
+      return x.profileId
+        ? '<p class="cp-quick" data-cp-quick="' + esc(x.profileId) + '" hidden></p>'
+        : '';
+    }
+    function expPoints(x) {
+      return '<ul class="exp-points">' + (x.points || []).map(function (p) {
+        return '<li>' + p + '</li>'; /* 要点支持 <strong> 内联标记 */
+      }).join('') + '</ul>';
+    }
+    function expTags(x) {
+      return '<div class="exp-tags">' + (x.tags || []).map(function (t) {
+        return '<span class="tag ' + (t.cls || '') + '">' + esc(t.text) + '</span>';
+      }).join('') + '</div>';
+    }
+    $('expList').innerHTML = _exps.map(function (x) {
+      /* 整卡同时挂 data-cp——公司名点击区域太小，扩大到整张经历卡（键盘用户仍用公司名链接 / 徽章） */
       var cardAttr = x.profileId
         ? ' data-cp="' + esc(x.profileId) + '" title="点击查看公司档案"'
         : '';
-      var name = esc(x.company);
-      /* 业务标签（companyNote）与网页简历 resume.experience 同源，主页 / 简历两边口径统一 */
-      var roleText = (x.companyNote ? esc(x.companyNote) + ' · ' : '') + esc(x.role);
-      var quick = '';
-      if (x.profileId) {
-        name = '<a class="cp-name-link" data-cp="' + esc(x.profileId) +
-          '" href="https://chenpeisheng.cn/company.html?c=' + esc(x.profileId) +
-          '" title="公司档案：背景 / 业务 / 融资 / 前景">' + name + '</a>';
-        quick = '<p class="cp-quick" data-cp-quick="' + esc(x.profileId) + '" hidden></p>';
-      }
       return '<article class="exp-card reveal"' + cardAttr + '>' +
         /* 左上角方块：由 company-profile.js 用公司 logo 填充（点击开档案抽屉） */
         (x.profileId
           ? '<span class="exp-badge" data-cp="' + esc(x.profileId) +
             '" role="button" tabindex="0" aria-label="查看公司档案"></span>'
           : '') +
-        '<div class="exp-head"><div><h3 class="exp-company">' + name + '</h3>' +
-        quick +
-        '<p class="exp-role">' + roleText + '</p></div><span class="exp-time">' + esc(withDuration(x.time)) + '</span></div>' +
-        '<ul class="exp-points">' + (x.points || []).map(function (p) {
-          return '<li>' + p + '</li>'; /* 要点支持 <strong> 内联标记 */
-        }).join('') + '</ul>' +
-        '<div class="exp-tags">' + (x.tags || []).map(function (t) {
-          return '<span class="tag ' + (t.cls || '') + '">' + esc(t.text) + '</span>';
-        }).join('') + '</div></article>';
+        '<div class="exp-head"><div><h3 class="exp-company">' + expName(x) + '</h3>' +
+        expQuick(x) +
+        '<p class="exp-role">' + expRoleText(x) + '</p></div><span class="exp-time">' + esc(withDuration(x.time)) + '</span></div>' +
+        expPoints(x) + expTags(x) + '</article>';
     }).join('');
+
+    /* ── 工作经历 · 叠纸错位视图 ──
+       左：一叠纸，第 1 张是最新一段，越往下越旧，每张只露公司简称 + 起止；
+       右：读稿纸，悬停 / 点选 / 键盘 ↑↓ 翻哪张就摊开哪张。
+       两列分开渲染（面板全部先铺好）——company-profile.js 只在启动时给
+       .exp-badge / .cp-quick 填一次 logo 与速览，后建的节点拿不到。 */
+    var _deck = $('expDeck'), _panels = $('expPanels');
+    if (_deck && _panels) {
+      /* 卷号自下而上数：纸上最旧的一段（压在堆底）是 01，最新的那段在顶上、是最后一号。
+         这样「一叠纸」从下往上翻是 01 → 05，和按时间正序归档的档案盒一致；
+         data-i 仍是数据顺序（0 = 最新），交互与样式都按它走，只有显示编号反过来。 */
+      var _pad = function (n) { return (n < 10 ? '0' : '') + n; };
+      var expNo = function (i) { return _pad(_exps.length - i); };
+      _deck.innerHTML = _exps.map(function (x, i) {
+        return '<article class="exp-sheet" data-i="' + i + '" style="--i:' + i + '">' +
+          '<button class="exp-sheet-tab" type="button" id="expTab' + i + '" aria-controls="expPanel' + i + '" aria-expanded="false">' +
+            '<span class="exp-sheet-no" aria-hidden="true">' + expNo(i) + '</span>' +
+            '<span class="exp-sheet-text">' +
+              '<span class="exp-sheet-co">' + esc(shortName(x)) + '</span>' +
+              '<span class="exp-sheet-role">' + sheetRole(x) + '</span>' +
+            '</span>' +
+            /* 纸边上只放纯起止时间：带「（6个月）」的长串在窄纸上会顶出去 */
+            '<span class="exp-sheet-time">' + esc(plainPeriod(x.time)) + '</span>' +
+          '</button></article>';
+      }).join('');
+
+      _panels.innerHTML = _exps.map(function (x, i) {
+        var all = _pad(_exps.length);
+        return '<article class="exp-panel" id="expPanel' + i + '" aria-labelledby="expTab' + i + '" aria-hidden="true">' +
+          '<span class="exp-panel-file" aria-hidden="true">FILE ' + expNo(i) + ' / ' + all + '</span>' +
+          '<div class="exp-panel-head">' +
+            (x.profileId
+              ? '<span class="exp-badge" data-cp="' + esc(x.profileId) +
+                '" role="button" tabindex="0" aria-label="查看公司档案"></span>'
+              : '') +
+            '<div class="exp-panel-id"><h3 class="exp-panel-co">' + esc(shortName(x)) + '</h3>' +
+            '<p class="exp-panel-full">' + expName(x) + '</p>' +
+            '<p class="exp-panel-role">' + expRoleText(x) + '</p></div>' +
+            '<span class="exp-time">' + esc(withDuration(x.time)) + '</span>' +
+          '</div>' +
+          expQuick(x) + expPoints(x) +
+          '<div class="exp-panel-foot">' + expTags(x) +
+            (x.profileId
+              ? '<a class="exp-panel-file-link" data-cp="' + esc(x.profileId) +
+                '" href="https://chenpeisheng.cn/company.html?c=' + esc(x.profileId) +
+                '" title="公司档案：背景 / 业务 / 融资 / 前景">打开公司档案 ↗</a>'
+              : '') +
+          '</div></article>';
+      }).join('');
+
+      /* 抽屉标签：几卷 + 最早一段的起点 → 最新一段的终点，说明纸堆的排序 */
+      var footEl = $('expDeckFoot');
+      if (footEl && _exps.length) {
+        var newest = plainPeriod(_exps[0].time).split(/[—–~]/);
+        var oldest = plainPeriod(_exps[_exps.length - 1].time).split(/[—–~]/);
+        var from = (oldest[0] || '').trim();
+        var to = (newest[1] || '').trim();
+        footEl.innerHTML = '共 ' + _exps.length + ' 卷 · ' + esc(from) + ' → ' + esc(to);
+      }
+    }
 
     /* ── 项目作品（企业项目 + 个人作品合并为一条横向轨道）── */
     /* 精选口径：featured === false 的项目不进首页轨道，只出现在 projects.html
@@ -514,6 +619,120 @@
     if ($('wallLead')) $('wallLead').innerHTML = wl.lead || '';
     /* 留言墙文案整包交给交互层；empty/closed 两个别名兼容旧版读取 */
     window.__WALL_TEXT = Object.assign({ empty: wl.emptyText || '', closed: wl.closedText || '' }, wl);
+  }
+
+  /* ══════════════ 工作经历 · 叠纸 / 平铺切换 ══════════════
+     默认叠纸：左边一叠纸只露公司简称（最新在上、最旧在下），悬停 / 点选 /
+     键盘 ↑↓ 就把那张「抽出来」，右边读稿纸摊开对应经历。
+     选择记在 localStorage（portfolio_exp_view），刷新与换页都沿用上次的视图；
+     没有 JS 时 .exp-deck-wrap 保持 hidden，页面退回平铺长卡，不会空白。 */
+  var EXP_VIEW_KEY = 'portfolio_exp_view';
+
+  function initExpView() {
+    var sec = $('experience');
+    var wrap = $('expDeckWrap');
+    var deck = $('expDeck');
+    var panelsBox = $('expPanels');
+    var list = $('expList');
+    var switchBox = $('expViewSwitch');
+    if (!sec || !wrap || !deck || !panelsBox) return;
+
+    var sheets = Array.prototype.slice.call(deck.querySelectorAll('.exp-sheet'));
+    var panels = Array.prototype.slice.call(panelsBox.querySelectorAll('.exp-panel'));
+    if (!sheets.length) return;
+
+    /* ── 视图切换 ── */
+    function readView() {
+      try {
+        var v = localStorage.getItem(EXP_VIEW_KEY);
+        if (v === 'stack' || v === 'list') return v;
+      } catch (e) {}
+      return 'stack';
+    }
+    function setView(view, persist) {
+      var stack = view !== 'list';
+      wrap.hidden = !stack;
+      if (list) list.hidden = stack;
+      sec.setAttribute('data-exp-mode', stack ? 'stack' : 'list');
+      if (switchBox) {
+        var btns = switchBox.querySelectorAll('[data-exp-view]');
+        for (var i = 0; i < btns.length; i++) {
+          var on = btns[i].getAttribute('data-exp-view') === view;
+          btns[i].classList.toggle('is-on', on);
+          btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+        }
+      }
+      if (persist) {
+        try { localStorage.setItem(EXP_VIEW_KEY, view); } catch (e) {}
+      }
+    }
+
+    /* ── 纸堆：选中哪张，右边就摊开哪张 ── */
+    var active = -1;
+    function activate(i) {
+      if (i < 0 || i >= sheets.length || i === active) return;
+      active = i;
+      for (var k = 0; k < sheets.length; k++) {
+        var on = k === i;
+        sheets[k].classList.toggle('is-on', on);
+        var tab = sheets[k].querySelector('.exp-sheet-tab');
+        if (tab) tab.setAttribute('aria-expanded', on ? 'true' : 'false');
+      }
+      for (var p = 0; p < panels.length; p++) {
+        panels[p].classList.toggle('is-on', p === i);
+        panels[p].setAttribute('aria-hidden', p === i ? 'false' : 'true');
+      }
+    }
+    function tabAt(i) {
+      var s = sheets[i];
+      return s ? s.querySelector('.exp-sheet-tab') : null;
+    }
+    function focusSheet(i) {
+      var t = tabAt(Math.max(0, Math.min(sheets.length - 1, i)));
+      if (t) t.focus();
+    }
+
+    for (var i = 0; i < sheets.length; i++) {
+      (function (idx) {
+        var sheet = sheets[idx];
+        var tab = sheet.querySelector('.exp-sheet-tab');
+        /* 悬停即「抽纸」；键盘 Tab 过来（focusin）同样展开 */
+        sheet.addEventListener('mouseenter', function () { activate(idx); });
+        sheet.addEventListener('focusin', function () { activate(idx); });
+        if (!tab) return;
+        tab.addEventListener('click', function () {
+          activate(idx);
+          /* 触屏没有悬停：点一下把读稿纸拉到眼前，不用自己找下面 */
+          if (!window.matchMedia || !window.matchMedia('(hover: hover)').matches) {
+            var panel = panels[idx];
+            if (!panel) return;
+            var box = panel.getBoundingClientRect();
+            if (box.top > window.innerHeight - 120 || box.bottom < 120) {
+              try { panel.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
+            }
+          }
+        });
+        tab.addEventListener('keydown', function (ev) {
+          var k = ev.key;
+          if (k === 'ArrowDown' || k === 'ArrowRight') { ev.preventDefault(); focusSheet(idx + 1); }
+          else if (k === 'ArrowUp' || k === 'ArrowLeft') { ev.preventDefault(); focusSheet(idx - 1); }
+          else if (k === 'Home') { ev.preventDefault(); focusSheet(0); }
+          else if (k === 'End') { ev.preventDefault(); focusSheet(sheets.length - 1); }
+        });
+      })(i);
+    }
+
+    if (switchBox) {
+      switchBox.addEventListener('click', function (ev) {
+        var btn = ev.target && ev.target.closest ? ev.target.closest('[data-exp-view]') : null;
+        if (!btn) return;
+        setView(btn.getAttribute('data-exp-view'), true);
+      });
+    }
+
+    /* 打开页面先摊最新一段；视图取上次选择（默认叠纸） */
+    activate(0);
+    setView(readView(), false);
   }
 
   /* ══════════════ GitHub 贡献蛇图（实时数据） ══════════════
@@ -2746,6 +2965,7 @@
     if (!data) { showDataError(); return; }
     try {
       renderSite(data);
+      initExpView();
       syncSectionLayout(data);
       initWorksMarquee();
       initInteractions();

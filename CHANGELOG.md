@@ -3,6 +3,46 @@
 本仓库按日期记录变更（未打语义化版本 tag）。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)；
 更早的历史见 `git log`。
 
+## 2026-12-20
+
+### 新增
+- **主页「工作经历」双视图：叠纸错位（默认）+ 垂直平铺**。标题右侧新增分段开关（纸堆 / 平铺），
+  选择写入 `localStorage`（`portfolio_exp_view`），刷新保持；叠纸视图与 Hero「人才档案终端」同一套纸感——
+  左列纸堆自上而下由新到旧、越旧越向右下错位压叠，每张只露一条纸边（NO. + **公司简称** + 岗位 + 起止时间），
+  悬停 / 键盘聚焦即把这张「抽出」并在右侧读稿纸展开完整内容（要点、标签、「打开公司档案 ↗」）；
+  简称由 `shortCompany()` 从 `company` 全称派生（`·` 切主体 → 去括号补充 → 去「科技有限公司」类后缀），
+  数据源不新增字段、不改全称。交互含 `mouseenter` / `focusin` / 点选 / ↑↓←→ Home End，同步
+  `aria-expanded` / `aria-controls` / `aria-hidden`；窄屏（≤820px）自动单列，触屏点选时把面板滚到视口中央。
+  两条渲染线同改：`index.html` 与 `src/pages/index.astro` 各补切换控件与 `#expDeck` / `#expPanels` 容器，
+  `js/main.js` 抽出 `expRoleText / expName / expQuick / expPoints / expTags` 复用给平铺卡与叠纸，
+  纸堆与面板一次性全量渲染（`company-profile.js` 只在启动时给 `.exp-badge` / `.cp-quick` 填一次）。
+  新增 `tests/experience-stack-view.test.mjs`（5 项）。
+
+### 调整
+- **无 JS 兜底**：`#expDeckWrap` 静态带 `hidden`，脚本未执行时页面仍是一列平铺长卡，不会露出空壳。
+- **单列档位分两级**：420–820px 单列时纸堆限宽 `560px`、错位量保持 16px、岗位一并显示（否则宽屏单列会
+  摊成一根很宽的横条，叠纸感消失）；<420px 才收成「简称 + 起止」两段式。纸边岗位统一取 ` · ` 前第一段
+  （`sheetRole()`），避免「Java 开发工程…」这种词被切一半的省略号。
+- **`js/skills-lock.js`**：「最新一段经历」封条在平铺卡不可见（切到叠纸视图）时改挂 `#expDeck`，锁位不丢。
+- **指数引力（Lessie）岗位补产品名**：`experience[2].role` 由「Agent 工程师 · 创始团队成员（红杉投资 AI 初创）」
+  改为「Agent 工程师（AI 营销）· 创始团队成员（红杉投资 AI 初创）」，与速境（AI 私教）、进门财经（AI 投研）
+  的「岗位（产品）」写法对齐；纸边同步收紧（时间胶囊 11 → 10.5px、内边距 3/7 → 3/6、tab 间距 12 → 10px），
+  保证「Agent 工程师（AI 营销）」在 400px 纸堆列宽下不出现省略号。`data/site-data.js` 快照已重新同步。
+- **进门财经岗位括号改为赛道名**：`experience[1].role` 的「Agent 工程师（AI 进宝）」→「Agent 工程师（AI 投研）」，
+  纸边 / 读稿纸 / 平铺卡三处同源生效；`data/site-data.js` 与 `functions/lib/site-data.js` 两份快照已重新生成。
+  公司档案（`data/company-profiles.*`）里的产品名「AI 进宝」是客观事实，保持不动。
+- **指数引力简称改用中文名**：该条经历新增 `shortName: "指数引力"`（`js/main.js` 新增 `shortName(x)`：
+  有该字段优先、否则仍走 `shortCompany()` 派生），纸边与读稿纸大标题显示「指数引力」，
+  平铺长卡与读稿纸小字仍是全称「Lessie · 深圳指数引力科技有限公司」（英文品牌不丢）；
+  `ExperienceSchema` 补 `shortName`，`tests/experience-stack-view.test.mjs` 加断言。
+- **卷号改为自下而上**：纸堆编号由「顶部 = 01」改为「堆底最旧 = 01」，现为周生生 `01` → 房极客 `02` →
+  Lessie `03` → 进门财经 `04` → 速境生活 `05`（读稿纸右上角同步 `FILE 01…05 / 05`），从下往上翻正好是时间正序。
+  只换显示编号（`expNo(i) = _exps.length - i`），`data-i` / 样式 / 交互仍按数据顺序，`tests/experience-stack-view.test.mjs` 补断言。
+- **速境生活岗位改称**：`experience[0]` 的「AI Agent 工程师（AI 私教）」→「Agent 工程师（AI 教练）」；
+  业务标签（`companyNote`）由「智能健身 · AI 私教」改为「健身器材」（产品名已在岗位括号里，标签只留行业），
+  首条要点（C 端 AI 教练 Agent）与求职意向里的「在职于速境生活（AI 教练 Agent）」一并统一；
+  公司档案与简历（`resume.experience`）暂未改动。
+
 ## 2026-12-13
 
 ### 新增

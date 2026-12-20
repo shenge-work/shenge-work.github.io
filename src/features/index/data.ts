@@ -53,6 +53,8 @@ const AboutSchema = z.object({
 
 const ExperienceSchema = z.object({
   company: z.string().optional(),
+  /* 叠纸视图的展示简称：留空则按 company 派生（「·」前主体去公司后缀） */
+  shortName: z.string().optional(),
   companyNote: z.string().optional(),
   role: z.string().optional(),
   time: z.string().optional(),

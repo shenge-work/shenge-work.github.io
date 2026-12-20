@@ -100,7 +100,7 @@ const showPeople = peopleVisible(people);
 <link rel="stylesheet" href="/css/noto-sans-sc.css" />
   <!-- 等宽英文字体本地自托管，不依赖境外 CDN -->
   <link rel="stylesheet" href="css/fonts.css?v=20261111a" />
-  <link rel="stylesheet" href="css/style.css?v=20261216a" />
+  <link rel="stylesheet" href="css/style.css?v=20261220a" />
   <link rel="stylesheet" href="css/ai-skins.css?v=20261214a" />
   <link rel="stylesheet" href="css/ai-voice.css?v=20261118b" />
   <!-- 面板窗口层：放大 / 还原 / 一步关闭，样式放最后以便覆盖基础面板规则 -->
@@ -406,7 +406,22 @@ const showPeople = peopleVisible(people);
     <span class="section-no">{secNo('experience')}</span>
     <h2 class="section-title">工作经历 <span class="title-en">EXPERIENCE</span></h2>
     <span class="section-line" aria-hidden="true"></span>
+    {/* 展示方式切换：叠纸（默认）/ 平铺；选择由 main.js 记进 localStorage */}
+    <div class="exp-view-switch" id="expViewSwitch" role="group" aria-label="工作经历展示方式">
+      <button class="exv-btn" type="button" data-exp-view="stack" aria-pressed="false" title="叠纸错位：纸堆自上而下由新到旧，悬停抽出这一段"><span class="exv-ico" aria-hidden="true">▤</span>叠纸</button>
+      <button class="exv-btn" type="button" data-exp-view="list" aria-pressed="false" title="平铺：每段经历一张完整卡片"><span class="exv-ico" aria-hidden="true">☰</span>平铺</button>
+    </div>
     <span class="section-coord" aria-hidden="true">LOG//CAREER-TRACE</span>
+  </div>
+  {/* 叠纸错位视图（默认）：纸堆只露公司简称 + 起止，右边读当前悬停 / 选中的那段。
+      内容由 js/main.js 按同一份数据渲染；脚本没跑起来时保持 hidden，退回下面的平铺列表 */}
+  <div class="exp-deck-wrap" id="expDeckWrap" hidden>
+    <div class="exp-deck-col">
+      <div class="exp-deck" id="expDeck"></div>
+      <p class="exp-deck-foot" id="expDeckFoot"></p>
+    </div>
+    <div class="exp-panels" id="expPanels"></div>
+    <p class="exp-deck-hint"><span class="pixel-arrow" aria-hidden="true">▶▶</span> 纸堆自上而下 = 经历由新到旧，只露公司简称；<strong>悬停 / 点选任一张纸</strong>，右边摊开该段经历（触屏点一下即可，键盘 ↑ ↓ 也能翻）。想看完整长卡就切「平铺」。</p>
   </div>
   <div class="exp-list" id="expList">
     {(d.experience || []).map((x) => (
@@ -793,17 +808,17 @@ const showPeople = peopleVisible(people);
 </button>
 <AiShell client:idle />
 
-<script is:inline src="data/site-data.js?v=20261213j"></script>
+<script is:inline src="data/site-data.js?v=20261220a"></script>
 <script is:inline src="data/people.js"></script>
 <!-- 静态资源 CDN 重写：须在数据之后、main.js 之前同步执行 -->
 <script is:inline src="data/asset-map.js"></script>
 <script is:inline src="js/asset-cdn.js"></script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 <script is:inline>window.CP_AI_REACT = 1; /* M3-B：main.js 第 11 节短路，面板由 React 岛接管 */</script>
-<script is:inline src="js/main.js?v=20261219a"></script>
+<script is:inline src="js/main.js?v=20261220a"></script>
 <script is:inline src="js/lock-config.js?v=20261219d"></script>
 <script is:inline src="js/crypto-lock.js?v=20261219d"></script>
-<script is:inline src="js/skills-lock.js?v=20261219c"></script>
+<script is:inline src="js/skills-lock.js?v=20261220a"></script>
 <script is:inline src="js/objective-switch.js?v=20261216a"></script>
 <script is:inline src="js/awards-switch.js?v=20261219a"></script>
 <script is:inline src="js/phone-reveal.js?v=20261202a"></script>

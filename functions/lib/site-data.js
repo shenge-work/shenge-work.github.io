@@ -62,6 +62,10 @@ export default {
           "dd": "广东 · 深圳 N22.54°"
         },
         {
+          "dt": "籍贯 HOMETOWN",
+          "dd": "广东 · 茂名"
+        },
+        {
           "dt": "学历 EDU",
           "dd": "本科 · 中山大学新华学院"
         },
@@ -142,7 +146,7 @@ export default {
       {
         "tag": "到岗时间 START",
         "roleSm": "在职 · 看机会",
-        "desc": "2026.12 起在职于速境生活（AI 私教 Agent）；遇到合适机会可随时沟通，确认后按常规交接周期到岗。",
+        "desc": "2026.12 起在职于速境生活（AI 教练 Agent）；遇到合适机会可随时沟通，确认后按常规交接周期到岗。",
         "cls": "obj-blue-card"
       },
       {
@@ -210,11 +214,11 @@ export default {
     {
       "profileId": "sujing",
       "company": "速境生活 · 深圳速境生活科技有限公司",
-      "companyNote": "智能健身 · AI 私教",
-      "role": "AI Agent 工程师（AI 私教）",
+      "companyNote": "健身器材",
+      "role": "Agent 工程师（AI 教练）",
       "time": "2026.12 — 至今",
       "points": [
-        "负责 C 端 AI 私教 Agent 研发与工程化：把 Dify 搭建的老 Agent 项目重构迁移为 LangChain / LangGraph / DeepAgents 代码态架构，规划 Memory 记忆体系、RAG 检索与评测链路，<strong>为基于力量设备与穿戴数据的运动健康 Agent 0→1 打底</strong>"
+        "负责 C 端 AI 教练 Agent 研发与工程化：把 Dify 搭建的老 Agent 项目重构迁移为 LangChain / LangGraph / DeepAgents 代码态架构，规划 Memory 记忆体系、RAG 检索与评测链路，<strong>为基于力量设备与穿戴数据的运动健康 Agent 0→1 打底</strong>"
       ],
       "tags": [
         {
@@ -239,7 +243,7 @@ export default {
       "profileId": "comein",
       "company": "进门财经 · 深圳进门财经科技股份有限公司",
       "companyNote": "金融投研 SaaS",
-      "role": "Agent 工程师（AI 进宝）",
+      "role": "Agent 工程师（AI 投研）",
       "time": "2026.01 — 2026.07",
       "points": [
         "落地「投研大脑」思维链（CoT）体系：把业绩点评、观点对比、信号挖掘等 12 款场景 Agent 的高频投研流程预封装为可调用、可自定义的思维链模块，<strong>以「按需调用思维链」替代全量工具说明书预加载</strong>，压缩上下文成本、让输出稳定可预期，并支持上传研报抽取分析框架沉淀为个人投研工作流",
@@ -270,8 +274,9 @@ export default {
     {
       "profileId": "zhishu",
       "company": "Lessie · 深圳指数引力科技有限公司",
+      "shortName": "指数引力",
       "companyNote": "网红营销 SaaS",
-      "role": "Agent 工程师 · 创始团队成员（红杉投资 AI 初创）",
+      "role": "Agent 工程师（AI 营销）· 创始团队成员（红杉投资 AI 初创）",
       "time": "2024.03 — 2025.11",
       "points": [
         "<strong>研发 AI 人脉搜索引擎</strong>：Supervisor / Search / Review 多层级 ReAct Multi-Agent 架构，搜索精准度提升 <strong>30%</strong>、找人成本降低 <strong>80%</strong>、定位耗时缩短 <strong>60%</strong>。",
@@ -1000,6 +1005,10 @@ export default {
             "text": "chenpeisheng.cn",
             "href": "https://chenpeisheng.cn",
             "external": true
+          },
+          {
+            "label": "籍贯",
+            "value": "广东茂名"
           }
         ]
       ]

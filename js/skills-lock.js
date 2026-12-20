@@ -70,7 +70,14 @@
       findBox: function () {
         var list = document.getElementById('expList');
         /* 最新一条 = experience 数组第一条，即 #expList 里第一个 .exp-card */
-        return list ? list.querySelector('.exp-card') : null;
+        var card = list ? list.querySelector('.exp-card') : null;
+        /* 叠纸视图（默认）下平铺列表是 hidden 的：封条改挂整堆纸（#expDeck 自带
+           position:relative，.clk 是 inset:0 覆盖层），否则会封在一张看不见的卡上 */
+        if (card && !card.offsetParent) {
+          var deck = document.getElementById('expDeck');
+          if (deck && deck.getClientRects().length) return deck;
+        }
+        return card;
       }
     },
     {
