@@ -357,6 +357,12 @@
           '" title="公司档案：背景 / 业务 / 融资 / 前景">' + esc(x.company) + '</a>'
         : esc(x.company);
     }
+    /* 公司产品名：一行小字，前面挂一个「产品」标签，跟全称、岗位区分开 */
+    function expProducts(x) {
+      var v = x && x.products;
+      var t = Array.isArray(v) ? v.filter(Boolean).join(' / ') : String(v == null ? '' : v).trim();
+      return t ? '<p class="exp-products"><span class="exp-k">产品</span>' + esc(t) + '</p>' : '';
+    }
     function expQuick(x) {
       return x.profileId
         ? '<p class="cp-quick" data-cp-quick="' + esc(x.profileId) + '" hidden></p>'
@@ -383,9 +389,10 @@
           ? '<span class="exp-badge" data-cp="' + esc(x.profileId) +
             '" role="button" tabindex="0" aria-label="查看公司档案"></span>'
           : '') +
-        '<div class="exp-head"><div><h3 class="exp-company">' + expName(x) + '</h3>' +
-        expQuick(x) +
-        '<p class="exp-role">' + expRoleText(x) + '</p></div><span class="exp-time">' + esc(withDuration(x.time)) + '</span></div>' +
+        '<div class="exp-head"><div><h3 class="exp-company">' + esc(shortName(x)) + '</h3>' +
+        '<p class="exp-full">' + expName(x) + '</p>' +
+        expProducts(x) +
+        '<p class="exp-role">' + expRoleText(x) + '</p>' + expQuick(x) + '</div><span class="exp-time">' + esc(withDuration(x.time)) + '</span></div>' +
         expPoints(x) + expTags(x) + '</article>';
     }).join('');
 
@@ -424,7 +431,8 @@
                 '" role="button" tabindex="0" aria-label="查看公司档案"></span>'
               : '') +
             '<div class="exp-panel-id"><h3 class="exp-panel-co">' + esc(shortName(x)) + '</h3>' +
-            '<p class="exp-panel-full">' + expName(x) + '</p>' +
+            '<p class="exp-full">' + expName(x) + '</p>' +
+            expProducts(x) +
             '<p class="exp-panel-role">' + expRoleText(x) + '</p></div>' +
             '<span class="exp-time">' + esc(withDuration(x.time)) + '</span>' +
           '</div>' +

@@ -100,7 +100,7 @@ const showPeople = peopleVisible(people);
 <link rel="stylesheet" href="/css/noto-sans-sc.css" />
   <!-- 等宽英文字体本地自托管，不依赖境外 CDN -->
   <link rel="stylesheet" href="css/fonts.css?v=20261111a" />
-  <link rel="stylesheet" href="css/style.css?v=20261220a" />
+  <link rel="stylesheet" href="css/style.css?v=20261220b" />
   <link rel="stylesheet" href="css/ai-skins.css?v=20261214a" />
   <link rel="stylesheet" href="css/ai-voice.css?v=20261118b" />
   <!-- 面板窗口层：放大 / 还原 / 一步关闭，样式放最后以便覆盖基础面板规则 -->
@@ -431,13 +431,18 @@ const showPeople = peopleVisible(people);
         )}
         <div class="exp-head">
           <div>
-            <h3 class="exp-company">
+            {/* 公司卡片四行：简称 → 全称 → 产品 → 业务方向·岗位 */}
+            <h3 class="exp-company">{x.shortName || x.company}</h3>
+            <p class="exp-full">
               {x.profileId ? (
                 <a class="cp-name-link" data-cp={x.profileId} href={`https://chenpeisheng.cn/company.html?c=${x.profileId}`} title="公司档案：背景 / 业务 / 融资 / 前景">{x.company}</a>
               ) : x.company}
-            </h3>
-            {x.profileId && <p class="cp-quick" data-cp-quick={x.profileId} hidden></p>}
+            </p>
+            {x.products && (
+              <p class="exp-products"><span class="exp-k">产品</span>{Array.isArray(x.products) ? x.products.join(' / ') : x.products}</p>
+            )}
             <p class="exp-role">{x.companyNote ? `${x.companyNote} · ` : ''}{x.role}</p>
+            {x.profileId && <p class="cp-quick" data-cp-quick={x.profileId} hidden></p>}
           </div>
           <span class="exp-time">{withDuration(x.time)}</span>
         </div>
@@ -808,7 +813,7 @@ const showPeople = peopleVisible(people);
 </button>
 <AiShell client:idle />
 
-<script is:inline src="data/site-data.js?v=20261220c"></script>
+<script is:inline src="data/site-data.js?v=20261220d"></script>
 <script is:inline src="data/people.js"></script>
 <!-- 静态资源 CDN 重写：须在数据之后、main.js 之前同步执行 -->
 <script is:inline src="data/asset-map.js"></script>

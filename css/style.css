@@ -1279,14 +1279,35 @@ body.bar-tight .nav.open a { font-size: 17px; padding: 12px 10px; border-bottom:
   font-weight: 900;
   line-height: 1.2;
 }
-/* 全称退成小字（简称已经在纸边和标题上露过脸了） */
-.exp-panel-full {
+/* 公司卡片四行：简称 → 全称 → 产品 → 业务方向·岗位
+   全称退成小字（简称已经当标题用过了），产品加个「产品」小标签区分层次 */
+.exp-full {
   font-size: 12.5px;
   color: var(--ink-soft);
   margin-top: 2px;
   overflow-wrap: anywhere;
 }
-.exp-panel-full .cp-name-link { border-bottom: 1px solid currentColor; }
+.exp-full .cp-name-link { border-bottom: 1px solid currentColor; }
+.exp-products {
+  margin-top: 5px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.exp-k {
+  display: inline-block;
+  margin-right: 7px;
+  vertical-align: 1px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  line-height: 1.5;
+  padding: 0 4px;
+  color: var(--ink-soft);
+  border: 1px solid var(--ink-soft);
+}
 .exp-panel-role { font-size: 14.5px; font-weight: 700; color: var(--ink-soft); margin-top: 6px; }
 .exp-panel .exp-time { flex: 0 0 auto; }
 .exp-panel .cp-quick { margin-bottom: 14px; }

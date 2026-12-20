@@ -49,8 +49,18 @@ test('纸边只露公司简称', () => {
   /* 英文品牌在公司名「·」前时（Lessie），靠 shortName 指定中文主体 */
   const zhishu = data.experience.find((x) => x.profileId === 'zhishu');
   assert.equal(zhishu.shortName, '指数引力', '指数引力用 shortName 指定简称');
-  /* 简称只在展示层派生：数据源里的全称保持不动 */
-  assert.match(data.experience[0].company, /速境生活 · 深圳速境生活科技有限公司/, '数据仍存全称');
+  /* 公司卡片四行：简称 / 全称 / 产品 / 业务方向·岗位，字段分开存 */
+  const first = data.experience[0];
+  assert.equal(first.shortName, '速境生活', '每条都显式给简称，不靠全称派生');
+  assert.equal(first.company, '深圳速境生活科技有限公司', 'company 只存工商全称');
+  assert.match(first.products, /Gym Monster/, '产品名单独一行');
+  data.experience.forEach((x) => {
+    assert.ok(x.shortName && x.company && x.products, `${x.profileId} 三个字段齐全`);
+  });
+  assert.match(main, /class="exp-full">' \+ expName\(x\)/, '第二行是全称（可点开公司档案）');
+  assert.match(main, /function expProducts/, '产品行单独渲染');
+  assert.match(main, /class="exp-products"><span class="exp-k">产品<\/span>/, '产品行带「产品」标签');
+  assert.match(main, /<p class="exp-role">' \+ expRoleText\(x\)/, '末行是业务方向 · 岗位');
 });
 
 test('交互：悬停 / 点选 / 键盘 / 视图记忆', () => {
