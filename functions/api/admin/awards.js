@@ -14,7 +14,7 @@ export async function onRequestGet({ request, env }) {
     try { saved = row ? JSON.parse(row.value) : {}; } catch (e) { saved = {}; }
     return json({
       ok: true,
-      visible: saved && saved.visible === true,
+      visible: saved?.visible === true,
       updated_at: row ? row.updated_at : 0,
     });
   } catch (e) {
@@ -29,7 +29,7 @@ export async function onRequestPost({ request, env }) {
   if (csrf) return csrf;
   let body = {};
   try { body = await request.json(); } catch (e) { return fail('bad_json', '请求体不是 JSON'); }
-  if (typeof body.visible !== 'boolean') return fail('bad_visible', 'visible 必须是布尔值');
+  if (typeof body?.visible !== 'boolean') return fail('bad_visible', 'visible 必须是布尔值');
   const visible = body.visible;
   try {
     await env.DB.prepare(

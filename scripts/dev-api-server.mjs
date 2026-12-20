@@ -22,6 +22,11 @@ import { onRequestGet as greetingGet, onRequestOptions as greetingOpt } from '..
 import { onRequestGet as contributionsGet } from '../functions/api/contributions.js';
 
 /* ── /api/admin/**（M1 起本地联调后台，与线上同一套 handlers/SQL）── */
+import { onRequestGet as awardsGet } from '../functions/api/awards.js';
+import { onRequestGet as objectiveGet } from '../functions/api/objective.js';
+import * as admAwards from '../functions/api/admin/awards.js';
+import * as admObjective from '../functions/api/admin/objective.js';
+import * as admLeads from '../functions/api/admin/leads.js';
 import * as admStats from '../functions/api/admin/stats.js';
 import * as admDevices from '../functions/api/admin/devices.js';
 import * as admDevicesBlock from '../functions/api/admin/devices/block.js';
@@ -51,6 +56,9 @@ import * as admAuthMiniPoll from '../functions/api/admin/auth/mini/poll.js';
 import * as admAuthMiniConfirm from '../functions/api/admin/auth/mini/confirm.js';
 
 const ADM_ROUTES = [
+  ['/api/admin/awards', admAwards],
+  ['/api/admin/objective', admObjective],
+  ['/api/admin/leads', admLeads],
   ['/api/admin/stats', admStats],
   ['/api/admin/devices', admDevices],
   ['/api/admin/devices/block', admDevicesBlock],
@@ -249,6 +257,9 @@ http.createServer(async (req, res) => {
     if (p === '/api/challenge') {
       const r = req.method === 'GET' ? await handler(challengeGet, req) : await handler(challengeOpt, req);
       return send(res, r);
+    }
+    if (req.method === 'GET' && (p === '/api/awards' || p === '/api/objective')) {
+      return send(res, await handler(p === '/api/awards' ? awardsGet : objectiveGet, req));
     }
     if (p === '/api/greeting') {
       const r = req.method === 'OPTIONS' ? await handler(greetingOpt, req) : await handler(greetingGet, req);

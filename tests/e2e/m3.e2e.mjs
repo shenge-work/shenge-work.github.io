@@ -10,10 +10,12 @@
  * 覆盖：板块渲染、SEO 直出、AI 面板全流（3D 舞台点击/问答/依据/JD 卡/预填链）、
  *       项目模态框、分享卡、公司档案抽屉、主题彩蛋、汉堡菜单、留言墙降级态。
  */
+import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 
 const NEW = process.env.NEW_BASE || 'http://127.0.0.1:8879';
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const site = JSON.parse(readFileSync(new URL('../../data/site-data.json', import.meta.url), 'utf8'));
+const featuredCount = items => items.filter(item => item.featured !== false).length;
 let failed = 0, passed = 0;
 const check = (name, cond) => { console.log((cond ? '✓' : '✗') + ' ' + name); cond ? passed++ : failed++; };
 
@@ -39,27 +41,42 @@ try {
     bodySecs: Array.from(document.querySelectorAll('section[id]')).map(s => s.id)
       .filter(id => ['skills', 'experience', 'education'].includes(id)),
   }));
-  check('工作经历 4 卡', st.exp === 4);
-  check('项目作品 5 卡（与企业项目同轨）', st.proj === 5);
-  check('个人作品 ≥6 卡（并入项目作品轨道）', st.works >= 6);
+  check('工作经历完整', st.exp > 0 && st.exp === site.experience.length);
+  check('企业项目只展示精选', st.proj > 0 && st.proj === featuredCount(site.projects));
+  check('个人作品只展示精选', st.works > 0 && st.works === featuredCount(site.works));
   check('能力矩阵行数', st.caps >= 5);
   check('证书卡', st.certs >= 2);
   // 名单当前仅 1 人（杨胜）；旧版 main.js 快照渲染同样 1 卡 —— 断新旧一致而非固定 >=3
   check('推荐的人（名单现 1 人，新旧一致）', st.people === 1);
   check('JSON-LD 直出', st.seo);
-  // 求职意向默认隐藏（后台 /api/objective 开关）：其余可见板块为 about…wall 共 8 项 01–08；
+  // 获奖证书、求职意向默认隐藏：其余可见板块为 about…wall 共 7 项 01–07；
   // hero / footerPeople 不占序号（T32）；个人作品已并入项目作品。
-  check('导航编号连续不撞号', st.navNos.join('') === '0102030405060708');
+  check('导航编号连续不撞号', st.navNos.join('') === '01020304050607');
   check('导航顺序：工作经历后是专业技能，隐藏求职意向',
-    st.navSecs.join(',') === 'about,projects,experience,skills,education,awards,contact,wall');
+    st.navSecs.join(',') === 'about,projects,experience,skills,education,contact,wall');
   check('求职意向与状态默认隐藏', await page.evaluate(() =>
     document.getElementById('objective').hidden &&
     document.getElementById('statusPill').hidden &&
-    document.getElementById('idcardStatus').hidden &&
+    document.querySelector('.idcard-status').hidden &&
     document.querySelector('.hero-meta').hidden));
   check('DOM 板块顺序：experience → skills → education', st.bodySecs.join(',') === 'experience,skills,education');
-  check('公司档案徽章桥接', await page.evaluate(() => document.querySelectorAll('.exp-badge').length === 4));
   check('教育档案链接', await page.evaluate(() => !!document.querySelector('.edu-school-link')));
+
+  for (const [awards, objective] of [[true, false], [true, true], [false, true], [false, false]]) {
+    check(`获奖证书=${awards} / 求职意向=${objective}：导航与状态同步`, await page.evaluate(([awards, objective]) => {
+      window.setAwardsVisible(awards);
+      window.setObjectiveVisible(objective);
+      const expected = ['about', 'projects', 'experience', 'skills', 'education',
+        ...(awards ? ['awards'] : []), ...(objective ? ['objective'] : []), 'contact', 'wall'];
+      const links = [...document.querySelectorAll('#nav a[data-sec]:not([hidden])')];
+      return links.length === expected.length && links.every((link, i) => {
+        const sec = document.getElementById(link.dataset.sec);
+        const no = String(i + 1).padStart(2, '0');
+        return link.dataset.sec === expected[i] && !sec.hidden && link.querySelector('.nav-no').textContent === no &&
+          sec.querySelector('.section-no').textContent === 'SEC.' + no;
+      }) && [...document.querySelectorAll('[data-cs-status]')].every(el => el.hidden === !objective);
+    }, [awards, objective]));
+  }
 
   /* ② AI 面板全流（mock /api/chat） */
   await page.route('**/api/chat', async (route) => {
@@ -90,7 +107,7 @@ try {
   await page.keyboard.press('Enter');
   await page.waitForTimeout(900);
   check('问答回答渲染', (await page.evaluate(() => document.querySelector('.ai-msg-bot:last-child .ai-bubble')?.textContent || '')).includes('6 套系统'));
-  await page.click('.ai-src').catch(() => {});
+  await page.click('.ai-src');
   await page.waitForTimeout(300);
   check('依据展开切片原文', await page.evaluate(() => !!document.querySelector('.ai-src-body')));
 
@@ -114,10 +131,17 @@ try {
   await page.waitForTimeout(2600);
 
   /* ③ 项目模态框 */
-  await page.evaluate(() => document.querySelector('.proj-card[data-proj]').scrollIntoView({ block: 'center' }));
-  await page.waitForTimeout(700);
-  await page.click('.proj-card[data-proj]');
-  await page.waitForTimeout(600);
+  const track = page.locator('#worksGrid');
+  const transform = () => track.evaluate(el => el.style.transform);
+  const offscreen = await transform();
+  await page.waitForTimeout(250);
+  check('作品轨道离屏不更新', offscreen === await transform());
+  await track.evaluate(el => el.parentElement.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await page.waitForFunction(x => document.getElementById('worksGrid').style.transform !== x, offscreen);
+  // 先悬停在轨道上，暂停后再点卡片，而非等待持续滚动的元素变得稳定。
+  await page.locator('#worksScroller').hover();
+  await page.locator('.proj-card[data-proj]').first().click();
+  await page.waitForSelector('#projModal');
   const modal = await page.evaluate(() => ({ open: !document.getElementById('projModal').hidden, t: (document.getElementById('modalTitle').textContent || '').slice(0, 6) }));
   check('项目模态框打开', modal.open && modal.t.length > 2);
   await page.keyboard.press('Escape');
@@ -126,13 +150,20 @@ try {
 
   /* ④ 分享卡（canvas 绘制成功才显示按钮） */
   check('分享卡按钮可见', await page.evaluate(() => !document.getElementById('shareBtn').hidden));
-  await page.click('#shareBtn').catch(() => {});
+  await page.click('#shareBtn');
   await page.waitForTimeout(500);
   check('分享预览弹窗', await page.evaluate(() => !document.getElementById('shareOverlay').hidden));
   await page.keyboard.press('Escape');
   await page.waitForTimeout(200);
 
   /* ⑤ 公司档案抽屉（data-cp 整卡委托） */
+  await page.locator('#experience').scrollIntoViewIfNeeded();
+  await page.waitForSelector('.exp-badge.has-logo', { state: 'attached' });
+  const ids = site.experience.map(x => x.profileId).filter(Boolean).sort();
+  for (const view of ['.exp-card', '#expPanels']) {
+    const badges = await page.locator(view + ' .exp-badge[data-cp].has-logo').evaluateAll(els => els.map(el => el.dataset.cp).sort());
+    check(view + ' 公司档案徽章桥接', badges.join() === ids.join());
+  }
   const drawer = await page.evaluate(async () => {
     document.querySelector('.exp-card[data-cp]').dispatchEvent(new MouseEvent('click', { bubbles: true }));
     await new Promise(r => setTimeout(r, 900));
@@ -140,6 +171,7 @@ try {
     return !!d && (d.textContent || '').includes('深');
   });
   check('公司档案抽屉打开', drawer);
+  await page.keyboard.press('Escape');
 
   /* ⑥ 主题彩蛋：EOF 三连击 → 下一套主题 */
   const egg = await page.evaluate(async () => {
@@ -162,7 +194,9 @@ try {
   check('移动菜单展开', menu);
 
   /* ⑧ 留言墙本地降级态（无 API → 明确提示而非空白） */
-  const wall = await page.evaluate(() => (document.querySelector('.wall-error')?.textContent || '').slice(0, 10));
+  await page.keyboard.press('Escape');
+  await page.locator('#wall').scrollIntoViewIfNeeded();
+  const wall = await page.locator('#wallList .wall-error').textContent({ timeout: 5000 });
   check('留言墙降级提示', wall.includes('本地静态'));
 
   console.log(`\nM3-A E2E：通过 ${passed} / 失败 ${failed}`);

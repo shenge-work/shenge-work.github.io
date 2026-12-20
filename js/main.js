@@ -1078,7 +1078,8 @@
     var offset = 0;       /* 已滚动位移（px，取模后使用） */
     var rafId = 0, lastT = 0;
     var vel = 0;          /* 松手惯性 px/s */
-    var hovering = false, dragging = false;
+    var hovering = false, dragging = false, keyboardFocus = false;
+    var inView = !('IntersectionObserver' in window);
     var keyPauseUntil = 0, keyTimer = null;
     var suppressClick = false;
 
@@ -1094,10 +1095,7 @@
 
     function reduced() { return !!(mqReduce && mqReduce.matches); }
     function paused() {
-      /* 不把 focus 算作暂停：轨道是可聚焦容器，点一下就会获得焦点，
-         若焦点也暂停，点过卡片后自动滚动会一直停着，像卡死一样。
-         键盘操作用 keyPauseUntil 单独停 2.2s。 */
-      return hovering || dragging || Date.now() < keyPauseUntil;
+      return hovering || dragging || keyboardFocus || Date.now() < keyPauseUntil;
     }
     function apply() {
       track.style.transform = 'translate3d(' + (-offset).toFixed(2) + 'px,0,0)';
@@ -1146,7 +1144,7 @@
     }
 
     function needsLoop() {
-      if (document.hidden) return false;
+      if (!inView || document.hidden) return false;
       if (Math.abs(vel) > 0.5) return true;
       if (reduced()) return false;
       return !paused();
@@ -1288,6 +1286,24 @@
       keyTimer = setTimeout(function () { start(); }, 1300);
     }, { passive: false });
 
+    /* Tab 到真实卡片时停止自动位移，避免焦点留在屏幕外的原件，画面里却只有副本。
+       浏览器可能已把 overflow:hidden 的容器原生滚动，不能再与 transform 叠加。 */
+    scroller.addEventListener('focusin', function (e) {
+      var card = e.target.closest('.proj-card');
+      if (!card || !e.target.matches(':focus-visible') || card.closest('[aria-hidden="true"]')) return;
+      keyboardFocus = true;
+      vel = 0;
+      stop();
+      scroller.scrollLeft = 0;
+      offset = card.getBoundingClientRect().left - track.firstElementChild.getBoundingClientRect().left;
+      wrap();
+      apply();
+    });
+    scroller.addEventListener('focusout', function () {
+      keyboardFocus = false;
+      start();
+    });
+
     /* ── 键盘：← → 翻卡，翻完停 2.2s 再继续自动滚动 ── */
     scroller.addEventListener('keydown', function (e) {
       if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
@@ -1300,6 +1316,15 @@
       clearTimeout(keyTimer);
       keyTimer = setTimeout(function () { start(); }, 2300);
     });
+
+    /* 首页首屏及滚出作品区后无需持续合成横向轨道。 */
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        inView = entries[entries.length - 1].isIntersecting;
+        if (inView) start();
+        else { vel = 0; stop(); }
+      }).observe(scroller);
+    }
 
     /* 视口宽度变化：重新对齐安全区并重算周期 */
     var resizeTimer = null;
@@ -1360,6 +1385,7 @@
     }
     window.addEventListener('scroll', highlightNav, { passive: true });
     window.addEventListener('cp:objective-change', highlightNav);
+    window.addEventListener('cp:awards-change', highlightNav);
     highlightNav();
 
     /* ── 3. 滚动进场动画 ── */
@@ -1524,7 +1550,7 @@
         var hit = card.querySelector('.work-card-hit');
         if (hit) {
           card.addEventListener('keydown', function (e) {
-            if (e.key !== 'Enter' && e.key !== ' ') return;
+            if (e.target !== card || (e.key !== 'Enter' && e.key !== ' ')) return;
             e.preventDefault();
             location.href = hit.getAttribute('href');
           });
@@ -1536,7 +1562,7 @@
         openModal(idx);
       });
       card.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === ' ') {
+        if (e.target === card && (e.key === 'Enter' || e.key === ' ')) {
           e.preventDefault();
           openModal(idx);
         }

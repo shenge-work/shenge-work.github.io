@@ -167,7 +167,7 @@ test('/api/admin/objective：非布尔参数被拒，且不覆盖原配置', asy
   await env.DB.prepare("INSERT INTO admin_config (key, value, updated_at) VALUES ('objective', ?, ?)")
     .bind(JSON.stringify({ visible: true }), Date.now()).run();
 
-  for (const body of [{ visible: 'true' }, { visible: 1 }, {}, { visible: null }]) {
+  for (const body of [null, { visible: 'true' }, { visible: 1 }, {}, { visible: null }]) {
     const bad = await adminPost({
       request: req('/api/admin/objective', {
         method: 'POST',

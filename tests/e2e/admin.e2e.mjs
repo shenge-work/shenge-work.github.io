@@ -8,23 +8,23 @@
  * 覆盖：
  *   ① login 页：methods 探测渲染 / 邮箱验证码两步流（验证码从 mock 日志提取）/
  *      错误文案 / 登录成功跳 /admin/
- *   ② admin 壳：统计卡、8 个 tab、刷新/退出按钮
+ *   ② admin 壳：统计卡、9 个 tab、刷新/退出按钮
  *   ③ 全 tab 逐个走查（各面板渲染 + 关键交互元素存在）
  *   ④ 写路径冒烟：问候文案保存 → toast 反馈（写 D1，dev 库内存态无污染）
  *   ⑤ 平板视口 768/1024 全页快照
  */
 import { chromium } from 'playwright';
 import { readFileSync } from 'node:fs';
-import { spawn } from 'node:child_process';
 
 const BASE = process.env.BASE || 'http://127.0.0.1:8877';
+if (!['localhost', '127.0.0.1'].includes(new URL(BASE).hostname)) throw Error('后台写入测试仅限本地联调');
 const LOG = process.env.DEV_LOG || '/tmp/admin-dev.log';
 const EMAIL = process.env.ADMIN_EMAIL || 'dev@local.test';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /* mock resend 打印的邮件里提验证码（subject: 「后台登录验证码 977430」，取最后一次） */
-function codeFromLog() {
+async function codeFromLog() {
   for (let i = 0; i < 10; i++) {
     try {
       const txt = readFileSync(LOG, 'utf8');
@@ -33,7 +33,7 @@ function codeFromLog() {
       const m = last.match(/后台登录验证码[^0-9]*(\d{6})/);
       if (m) return m[1];
     } catch { /* log 尚未写盘 */ }
-    sleep(300);
+    await sleep(300);
   }
   throw new Error('10 次尝试都没从 mock 日志拿到验证码');
 }
@@ -55,7 +55,7 @@ try {
   await page.waitForSelector('.card', { timeout: 8000 });
   await page.waitForTimeout(700);
   check('登录页标题渲染', (await page.textContent('h1')) === '后台登录');
-  check('微信未配置态占位', (await page.textContent('#wxBtn')) === null || true);
+  check('微信未配置态占位', await page.locator('#wxBtn[aria-disabled="true"]:not([href])').isVisible());
 
   await page.fill('#email', EMAIL);
   await page.click('#sendBtn');
@@ -63,7 +63,7 @@ try {
   check('验证码两步流切到第二步', true);
   check('提示已发出', (await page.textContent('#msg')).includes('验证码已发出'));
 
-  const code = codeFromLog();
+  const code = await codeFromLog();
   await page.fill('#code', code);
   await page.click('#verifyBtn');
   await page.waitForURL('**/admin**', { timeout: 8000 });
@@ -73,7 +73,7 @@ try {
   await page.waitForSelector('.dash', { timeout: 8000 });
   await page.waitForSelector('.stat-num:not(:empty)', { timeout: 8000 });
   check('统计卡 9 张', (await page.locator('#stats .stat').count()) === 9);
-  check('tab 8 个', (await page.locator('.tabs .tab').count()) === 8);
+  check('tab 9 个', (await page.locator('.tabs .tab').count()) === 9);
   check('品牌头渲染', (await page.textContent('.brand-name')) === 'SHENGE // CONSOLE');
 
   /* ── ③ 设备台账（默认 tab）── */
@@ -92,12 +92,28 @@ try {
   await page.waitForTimeout(600);
   check('问答统计卡 5 张', (await page.locator('#panelQa .stats-qa .stat').count()) === 5);
 
+  await page.getByRole('tab', { name: '线索' }).click();
+  await page.waitForSelector('#panelLeads .stat-num:text("0")');
+  check('线索接口与空态', (await page.textContent('#panelLeads')).includes('近 30 天还没有'));
+
   /* ── 模型与提示词 ── */
   await page.click('button.tab:has-text("模型与提示词")');
   await page.waitForSelector('#panelConfig:not([hidden])', { timeout: 8000 });
   await page.waitForSelector('#panelConfig .theme-chip', { timeout: 8000 });
   check('主题 chips 渲染', (await page.locator('#panelConfig .theme-card, #panelConfig .theme-chip').count()) > 0);
-  check('模块配置卡 ≥0', (await page.locator('#panelConfig .cfg-list .cfg-card').count()) >= 0);
+  await page.waitForSelector('#panelConfig .cfg-list .cfg-card');
+  check('模块配置卡可编辑', await page.locator('#panelConfig .cfg-list input').first().isEditable());
+  // 仅对本地联调的内存 DB 操作，验证写入、后台刷新和公开读路径一致。
+  for (const [key, title] of [['awards', '获奖证书板块'], ['objective', '求职意向板块']]) {
+    const card = page.locator('.cfg-card').filter({ hasText: title });
+    for (const visible of [true, false]) {
+      const button = card.getByRole('button', { name: visible ? '开启显示' : '关闭隐藏' });
+      await button.click();
+      await card.locator('button[aria-pressed="true"]').filter({ hasText: visible ? '开启显示' : '关闭隐藏' }).waitFor({ timeout: 5000 });
+      const response = await ctx.request.get(`${BASE}/api/${key}`);
+      check(title + (visible ? '开启' : '关闭'), (await response.json()).visible === visible);
+    }
+  }
 
   /* ── AI 语音（写路径冒烟：招呼文案保存）── */
   await page.click('button.tab:has-text("AI 语音")');
@@ -107,7 +123,7 @@ try {
   const greetBefore = await page.inputValue('#panelVoice .cfg-textarea');
   await page.fill('#panelVoice .cfg-textarea', '本地联调问候文案，保存后即可见。');
   await page.click('#panelVoice button:has-text("保存文案")');
-  await page.waitForSelector('.toast.is-on', { timeout: 8000 });
+  await page.locator('.toast.is-on').filter({ hasText: '已保存' }).waitFor({ timeout: 8000 });
   check('保存文案 toast 出现', (await page.textContent('.toast.is-on')).includes('已保存'));
   await page.fill('#panelVoice .cfg-textarea', greetBefore || '这里是数字分身的招呼语。'); // 还原
   await page.click('#panelVoice button:has-text("保存文案")');
@@ -154,7 +170,7 @@ try {
   await p2.fill('#email', EMAIL);
   await p2.click('#sendBtn');
   await p2.waitForSelector('#stepCode');
-  await p2.fill('#code', codeFromLog());
+  await p2.fill('#code', await codeFromLog());
   await p2.click('#verifyBtn');
   await p2.waitForSelector('.dash', { timeout: 8000 });
   await p2.waitForTimeout(1000);

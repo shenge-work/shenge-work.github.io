@@ -40,25 +40,27 @@ test('静态首页：求职意向默认隐藏，状态标签默认隐藏且带�
   assert.match(dlTag, /is-status-off/, '档案卡字段容器默认按状态关闭收口');
 });
 
-test('静态首页：默认编号与隐藏状态一致（联系方式 07 / 留言墙 08）', () => {
+test('静态首页：默认编号与隐藏状态一致（联系方式 06 / 留言墙 07）', () => {
   const html = read('index.html');
   const navs = [...html.matchAll(/<a href="#([a-z]+)" data-sec="([a-z]+)"[^>]*>[\s\S]*?<span class="nav-no">(\d+)<\/span>/g)]
     .map((m) => ({ id: m[2], hidden: /\bhidden\b/.test(m[0].split('>')[0]), no: m[3] }));
   const visible = navs.filter((n) => !n.hidden);
-  assert.deepEqual(visible.map((n) => n.id), ['about', 'projects', 'experience', 'skills', 'education', 'awards', 'contact', 'wall']);
-  assert.deepEqual(visible.map((n) => n.no), ['01', '02', '03', '04', '05', '06', '07', '08']);
+  assert.deepEqual(visible.map((n) => n.id), ['about', 'projects', 'experience', 'skills', 'education', 'contact', 'wall']);
+  assert.deepEqual(visible.map((n) => n.no), ['01', '02', '03', '04', '05', '06', '07']);
 
   const secs = [...html.matchAll(/<section class="section[^"]*" id="([a-z]+)"[^>]*>[\s\S]*?<span class="section-no">SEC\.(\d+)<\/span>/g)]
     .map((m) => ({ id: m[1], hidden: /\bhidden\b/.test(m[0].split('>')[0]), no: m[2] }));
   const visSecs = secs.filter((s) => !s.hidden);
-  assert.equal(visSecs.find((s) => s.id === 'contact').no, '07');
-  assert.equal(visSecs.find((s) => s.id === 'wall').no, '08');
-  assert.ok(secs.find((s) => s.id === 'objective').hidden);
+  assert.deepEqual(visSecs, visible, '默认可见板块与导航编号应完全一致');
+  for (const id of ['awards', 'objective']) {
+    assert.ok(secs.find((s) => s.id === id).hidden);
+    assert.ok(navs.find((n) => n.id === id).hidden);
+  }
 });
 
 test('Astro 首页：构建期同样默认隐藏求职意向与状态，并保留运行时入口', () => {
   const astro = read('src/pages/index.astro');
-  assert.match(astro, /const RULES: Record<string, boolean> = \{ \.\.\.DATA_RULES, objective: false \}/);
+  assert.match(astro, /const RULES: Record<string, boolean> = \{ \.\.\.DATA_RULES, objective: false, awards: false \}/);
   assert.match(astro, /<section class="section section-tint" id="objective" hidden>/);
   assert.match(astro, /href=\{`#\$\{id\}`\} data-sec=\{id\} hidden=\{RULES\[id\] === false\}/);
   for (const cls of ['status-pill', 'hero-meta', 'idcard-status']) {
@@ -83,6 +85,7 @@ test('main.js：求职意向受开关控制，状态联动 + 隐藏板块不抢�
   assert.match(main, /if \(!sec\.hidden && sec\.offsetParent !== null && sec\.offsetTop <= pos\)/);
   assert.match(main, /link\.classList\.toggle\('active', !link\.hidden && link\.dataset\.sec === currentId\)/);
   assert.match(main, /window\.addEventListener\('cp:objective-change', highlightNav\)/);
+  assert.match(main, /window\.addEventListener\('cp:awards-change', highlightNav\)/);
   /* 顶栏几何裁决只统计可见导航项 */
   assert.match(main, /querySelectorAll\('a'\)\)\.filter\(function \(a\) \{ return !a\.hidden; \}\)/);
   /* 动态切换后重排 + 重新适配 + 通知高亮 */
@@ -119,14 +122,16 @@ test('后台配置入口：旧静态控制台与 React 控制台都提供开关�
 
   const reactTab = read('src/features/admin/tabs/ConfigTab.tsx');
   assert.match(reactTab, /求职意向板块/);
-  assert.match(reactTab, /setObjective\.mutate\(\{ visible: true \}/);
-  assert.match(reactTab, /setObjective\.mutate\(\{ visible: false \}/);
+  assert.match(reactTab, /获奖证书板块/);
+  assert.match(reactTab, /useSectionVisibility\('objective'\)/);
+  assert.match(reactTab, /useSectionVisibility\('awards'\)/);
+  assert.match(reactTab, /save\.mutate\(visible/);
   const queries = read('src/features/admin/queries.ts');
-  assert.match(queries, /useObjective/);
-  assert.match(queries, /\/api\/admin\/objective/);
+  assert.ok(queries.includes('`/api/admin/${section}`'));
 
   const build = read('scripts/pages-build.sh');
-  for (const f of ['functions/api/objective.js', 'functions/api/admin/objective.js', 'js/objective-switch.js']) {
+  for (const f of ['functions/api/objective.js', 'functions/api/admin/objective.js', 'js/objective-switch.js',
+    'functions/api/awards.js', 'functions/api/admin/awards.js', 'js/awards-switch.js']) {
     assert.ok(build.includes(f), 'pages-build.sh 硬校验缺少 ' + f);
   }
 });

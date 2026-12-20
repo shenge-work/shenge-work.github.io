@@ -127,8 +127,8 @@ export const themeSchema = z.object({
   themes: z.array(z.object({ id: z.string(), name: z.string(), note: z.string() }).passthrough()).default([]),
 }).passthrough();
 export const genderSchema = themeSchema;
-export const objectiveSchema = z.object({
-  visible: z.boolean().default(false),
+export const sectionVisibilitySchema = z.object({
+  visible: z.boolean(),
   updated_at: ts,
 }).passthrough();
 

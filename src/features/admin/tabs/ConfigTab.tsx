@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useConfig, useGender, useObjective, useSaveConfig, useSetGender, useSetObjective, useSetTheme, useTheme } from '../queries';
+import { useConfig, useGender, useSectionVisibility, useSaveConfig, useSetGender, useSetTheme, useTheme } from '../queries';
 import { fmt, useToast } from '../toast';
 import type { ConfigModule } from '../../../lib/api/admin';
 
@@ -8,22 +8,21 @@ export function ConfigTab() {
   const toast = useToast();
   const theme = useTheme();
   const gender = useGender();
-  const objective = useObjective();
+  const objective = useSectionVisibility('objective');
+  const awards = useSectionVisibility('awards');
   const config = useConfig();
   const setTheme = useSetTheme();
   const setGender = useSetGender();
-  const setObjective = useSetObjective();
 
   const curTheme = theme.data?.theme || '';
   const curGender = gender.data?.theme || gender.data?.gender || '';
-  const curObjective = objective.data?.visible === true;
 
   return (
     <section className="panel" id="panelConfig" role="tabpanel">
       <div className="toolbar">
         <span className="toolbar-note">每个 AI 模块单独配模型 + 提示词。存 D1，保存即生效；简历内容仍以 Git 为唯一真相源。</span>
         <button className="btn btn-ghost" type="button" onClick={() => {
-          theme.refetch(); gender.refetch(); objective.refetch(); config.refetch(); toast('已重新读取');
+          theme.refetch(); gender.refetch(); objective.query.refetch(); awards.query.refetch(); config.refetch(); toast('已重新读取');
         }}>重新读取</button>
       </div>
 
@@ -75,27 +74,10 @@ export function ConfigTab() {
         </div>
       </article>
 
-      <article className="cfg-card cfg-theme">
-        <div className="cfg-head"><h2>求职意向板块</h2>
-          <span className="pill">{objective.data ? (curObjective ? '显示中' : '已隐藏（默认）') : '—'}</span></div>
-        <p className="cfg-note">控制主页「求职意向」板块的显示：默认关闭（隐藏）。关闭时顶部导航栏状态、首屏状态、人才档案终端状态与状态字段同步隐藏，导航编号与板块 SEC 编号自动重排（联系方式 / 留言墙顺延）；开启后恢复显示并重新排号。<span className="mono"> · key=objective</span></p>
-        <div className="theme-chips">
-          <button className={'theme-chip' + (curObjective ? ' is-on' : '')} type="button" disabled={setObjective.isPending}
-            onClick={() => setObjective.mutate({ visible: true }, {
-              onSuccess: () => toast('求职意向板块已开启显示'),
-              onError: (e) => toast(e.message || '设置失败', true),
-            })}>
-            <strong>开启显示</strong><small>显示求职意向板块与求职状态标签</small>
-          </button>
-          <button className={'theme-chip' + (!curObjective ? ' is-on' : '')} type="button" disabled={setObjective.isPending}
-            onClick={() => setObjective.mutate({ visible: false }, {
-              onSuccess: () => toast('求职意向板块已隐藏'),
-              onError: (e) => toast(e.message || '设置失败', true),
-            })}>
-            <strong>关闭隐藏</strong><small>默认；同步隐藏状态并重排导航 / SEC 编号</small>
-          </button>
-        </div>
-      </article>
+      <VisibilityCard title="求职意向板块" control={objective}
+        note="同步控制顶栏、首屏和人才档案中的求职状态标签。" />
+      <VisibilityCard title="获奖证书板块" control={awards}
+        note="控制首页获奖证书及对应导航项，不影响求职状态。" />
 
       <div className="cfg-list">
         {config.data?.modules?.length
@@ -103,6 +85,34 @@ export function ConfigTab() {
           : <p className="empty">{config.isLoading ? '加载中…' : '没有可配置模块'}</p>}
       </div>
     </section>
+  );
+}
+
+function VisibilityCard({ title, note, control }: {
+  title: string; note: string; control: ReturnType<typeof useSectionVisibility>;
+}) {
+  const toast = useToast();
+  const { query, save } = control;
+  const current = query.data?.visible;
+  return (
+    <article className="cfg-card cfg-theme">
+      <div className="cfg-head"><h2>{title}</h2>
+        <span className="pill">{query.isError ? '读取失败，请重新读取' :
+          current === undefined ? '加载中…' : current ? '显示中' : '已隐藏（默认）'}</span></div>
+      <p className="cfg-note">{note}默认隐藏，切换后自动重排导航和板块编号。</p>
+      <div className="theme-chips">
+        {[true, false].map(visible => (
+          <button key={String(visible)} className={'theme-chip' + (current === visible ? ' is-on' : '')}
+            type="button" aria-pressed={current === visible} disabled={query.isError || !query.data || save.isPending}
+            onClick={() => save.mutate(visible, {
+              onSuccess: () => toast(title + (visible ? '已开启显示' : '已隐藏')),
+              onError: (e) => toast(e.message || '设置失败', true),
+            })}>
+            <strong>{visible ? '开启显示' : '关闭隐藏'}</strong>
+          </button>
+        ))}
+      </div>
+    </article>
   );
 }
 
