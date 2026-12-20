@@ -100,7 +100,7 @@ const showPeople = peopleVisible(people);
 <link rel="stylesheet" href="/css/noto-sans-sc.css" />
   <!-- 等宽英文字体本地自托管，不依赖境外 CDN -->
   <link rel="stylesheet" href="css/fonts.css?v=20261111a" />
-  <link rel="stylesheet" href="css/style.css?v=20261220c" />
+  <link rel="stylesheet" href="css/style.css?v=20261220d" />
   <link rel="stylesheet" href="css/ai-skins.css?v=20261214a" />
   <link rel="stylesheet" href="css/ai-voice.css?v=20261118b" />
   <!-- 面板窗口层：放大 / 还原 / 一步关闭，样式放最后以便覆盖基础面板规则 -->
@@ -431,13 +431,15 @@ const showPeople = peopleVisible(people);
         )}
         <div class="exp-head">
           <div>
-            {/* 公司卡片四行：简称 → 全称 → 产品 → 业务方向·岗位 */}
-            <h3 class="exp-company">{x.shortName || x.company}</h3>
-            <p class="exp-full">
-              {x.profileId ? (
-                <a class="cp-name-link" data-cp={x.profileId} href={`https://chenpeisheng.cn/company.html?c=${x.profileId}`} title="公司档案：背景 / 业务 / 融资 / 前景">{x.company}</a>
-              ) : x.company}
-            </p>
+            {/* 公司卡片三行：① 简称 + 全称（同行，全称小字跟后）② 产品 ③ 业务方向·岗位 */}
+            <h3 class="exp-company">
+              {x.shortName || x.company}
+              <span class="exp-full">
+                {x.profileId ? (
+                  <a class="cp-name-link" data-cp={x.profileId} href={`https://chenpeisheng.cn/company.html?c=${x.profileId}`} title="公司档案：背景 / 业务 / 融资 / 前景">{x.company}</a>
+                ) : x.company}
+              </span>
+            </h3>
             {x.products && (
               <p class="exp-products"><span class="exp-k">产品</span>{Array.isArray(x.products) ? x.products.join(' / ') : x.products}</p>
             )}
@@ -820,7 +822,7 @@ const showPeople = peopleVisible(people);
 <script is:inline src="js/asset-cdn.js"></script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 <script is:inline>window.CP_AI_REACT = 1; /* M3-B：main.js 第 11 节短路，面板由 React 岛接管 */</script>
-<script is:inline src="js/main.js?v=20261220a"></script>
+<script is:inline src="js/main.js?v=20261220b"></script>
 <script is:inline src="js/lock-config.js?v=20261219d"></script>
 <script is:inline src="js/crypto-lock.js?v=20261219d"></script>
 <script is:inline src="js/skills-lock.js?v=20261220a"></script>

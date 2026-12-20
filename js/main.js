@@ -389,8 +389,9 @@
           ? '<span class="exp-badge" data-cp="' + esc(x.profileId) +
             '" role="button" tabindex="0" aria-label="查看公司档案"></span>'
           : '') +
-        '<div class="exp-head"><div><h3 class="exp-company">' + esc(shortName(x)) + '</h3>' +
-        '<p class="exp-full">' + expName(x) + '</p>' +
+        /* 三行：① 简称 + 全称（同行，全称小字跟在后面）② 产品 ③ 业务方向 + 岗位 */
+        '<div class="exp-head"><div><h3 class="exp-company">' + esc(shortName(x)) +
+        '<span class="exp-full">' + expName(x) + '</span></h3>' +
         expProducts(x) +
         '<p class="exp-role">' + expRoleText(x) + '</p>' + expQuick(x) + '</div><span class="exp-time">' + esc(withDuration(x.time)) + '</span></div>' +
         expPoints(x) + expTags(x) + '</article>';
@@ -430,8 +431,8 @@
               ? '<span class="exp-badge" data-cp="' + esc(x.profileId) +
                 '" role="button" tabindex="0" aria-label="查看公司档案"></span>'
               : '') +
-            '<div class="exp-panel-id"><h3 class="exp-panel-co">' + esc(shortName(x)) + '</h3>' +
-            '<p class="exp-full">' + expName(x) + '</p>' +
+            '<div class="exp-panel-id"><h3 class="exp-panel-co">' + esc(shortName(x)) +
+            '<span class="exp-full">' + expName(x) + '</span></h3>' +
             expProducts(x) +
             '<p class="exp-panel-role">' + expRoleText(x) + '</p></div>' +
             '<span class="exp-time">' + esc(withDuration(x.time)) + '</span>' +
@@ -630,11 +631,22 @@
   }
 
   /* ══════════════ 工作经历 · 叠纸 / 平铺切换 ══════════════
-     默认叠纸：左边一叠纸只露公司简称（最新在上、最旧在下），悬停 / 点选 /
-     键盘 ↑↓ 就把那张「抽出来」，右边读稿纸摊开对应经历。
-     选择记在 localStorage（portfolio_exp_view），刷新与换页都沿用上次的视图；
+     默认视图按设备分：PC（宽屏 + 精确指针）用叠纸——左边一叠纸只露公司简称
+     （最新在上、最旧在下），悬停 / 点选 / 键盘 ↑↓ 就把那张「抽出来」，右边读稿纸
+     摊开对应经历；手机默认平铺——双列在窄屏上要来回滚，平铺长卡一屏一条更好读。
+     用户手动切过就记在 localStorage（portfolio_exp_view），刷新与换页都沿用；
+     没手动切过时跟随视口宽度（手机上横竖屏切换会跟着变）。
      没有 JS 时 .exp-deck-wrap 保持 hidden，页面退回平铺长卡，不会空白。 */
   var EXP_VIEW_KEY = 'portfolio_exp_view';
+  var EXP_NARROW_MQ = '(max-width: 768px)';
+
+  /* 默认视图：手机平铺、PC 叠纸。触屏笔记本仍算 PC（有精确指针的宽屏该看纸堆） */
+  function expDefaultView() {
+    var narrow = window.matchMedia
+      ? window.matchMedia(EXP_NARROW_MQ).matches
+      : window.innerWidth <= 768;
+    return narrow ? 'list' : 'stack';
+  }
 
   function initExpView() {
     var sec = $('experience');
@@ -650,12 +662,15 @@
     if (!sheets.length) return;
 
     /* ── 视图切换 ── */
-    function readView() {
+    function storedView() {
       try {
         var v = localStorage.getItem(EXP_VIEW_KEY);
         if (v === 'stack' || v === 'list') return v;
       } catch (e) {}
-      return 'stack';
+      return '';
+    }
+    function readView() {
+      return storedView() || expDefaultView();
     }
     function setView(view, persist) {
       var stack = view !== 'list';
@@ -738,9 +753,17 @@
       });
     }
 
-    /* 打开页面先摊最新一段；视图取上次选择（默认叠纸） */
+    /* 打开页面先摊最新一段；视图取上次选择，没选过就按设备给默认值 */
     activate(0);
     setView(readView(), false);
+
+    /* 用户没手动切过时，视口跨过断点（转屏 / 拉窗口）就跟着换默认视图 */
+    if (window.matchMedia) {
+      var mq = window.matchMedia(EXP_NARROW_MQ);
+      var onBreak = function () { if (!storedView()) setView(expDefaultView(), false); };
+      if (mq.addEventListener) mq.addEventListener('change', onBreak);
+      else if (mq.addListener) mq.addListener(onBreak);
+    }
   }
 
   /* ══════════════ GitHub 贡献蛇图（实时数据） ══════════════

@@ -57,7 +57,10 @@ test('纸边只露公司简称', () => {
   data.experience.forEach((x) => {
     assert.ok(x.shortName && x.company && x.products, `${x.profileId} 三个字段齐全`);
   });
-  assert.match(main, /class="exp-full">' \+ expName\(x\)/, '第二行是全称（可点开公司档案）');
+  /* 简称与全称同一行：全称退成小字跟在简称后面，不再单独占一行 */
+  assert.match(main, /'<span class="exp-full">' \+ expName\(x\)/, '全称小字跟在简称后面（可点开公司档案）');
+  assert.match(main, /<h3 class="exp-company">' \+ esc\(shortName\(x\)\)/, '标题行先出简称');
+  assert.match(main, /<h3 class="exp-panel-co">' \+ esc\(shortName\(x\)\)/, '读稿纸同一套三行结构');
   assert.match(main, /function expProducts/, '产品行单独渲染');
   assert.match(main, /class="exp-products"><span class="exp-k">产品<\/span>/, '产品行带「产品」标签');
   assert.match(main, /<p class="exp-role">' \+ expRoleText\(x\)/, '末行是业务方向 · 岗位');
@@ -69,6 +72,11 @@ test('交互：悬停 / 点选 / 键盘 / 视图记忆', () => {
   assert.match(main, /addEventListener\('focusin'[\s\S]{0,60}?activate\(idx\)/, '键盘聚焦也切段');
   assert.match(main, /ArrowDown|ArrowUp/, '支持上下方向键翻纸');
   assert.match(main, /portfolio_exp_view/, '视图选择落 localStorage');
+  /* 默认视图按设备分：PC 叠纸、手机平铺；用户手动切过则优先用记忆值 */
+  assert.match(main, /function expDefaultView/, '默认视图按设备判定');
+  assert.match(main, /var EXP_NARROW_MQ = '\(max-width: 768px\)'/, '手机断点 768');
+  assert.match(main, /return narrow \? 'list' : 'stack'/, '窄屏默认平铺');
+  assert.match(main, /function readView\(\) \{\s*return storedView\(\) \|\| expDefaultView\(\);/, '记忆值优先，其次设备默认');
   assert.match(main, /function setView\(view, persist\)/, '视图切换函数');
   assert.match(main, /initExpView\(\);/, '启动时调用');
   /* 权限边界：纸片本身不挂 data-cp（否则点击会被公司档案抽屉抢走） */

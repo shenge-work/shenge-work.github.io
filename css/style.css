@@ -1286,13 +1286,22 @@ body.bar-tight .nav.open a { font-size: 17px; padding: 12px 10px; border-bottom:
   font-weight: 900;
   line-height: 1.2;
 }
-/* 公司卡片四行：简称 → 全称 → 产品 → 业务方向·岗位
-   全称退成小字（简称已经当标题用过了），产品加个「产品」小标签区分层次 */
+/* 公司卡片三行：① 简称 + 全称（同行）② 产品 ③ 业务方向·岗位
+   全称退成小字跟在简称后面，和简称共用一行标题；产品加「产品」小标签区分层次 */
 .exp-full {
-  font-size: 12.5px;
+  display: inline;
+  margin-left: 10px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: .01em;
   color: var(--ink-soft);
-  margin-top: 2px;
-  overflow-wrap: anywhere;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+/* 窄屏允许换行，否则长全称会把标题顶出卡片 */
+@media (max-width: 820px) {
+  .exp-full { white-space: normal; overflow-wrap: anywhere; }
 }
 .exp-full .cp-name-link { border-bottom: 1px solid currentColor; }
 .exp-products {

@@ -117,18 +117,22 @@
 就在该条数据上写 `shortName: "指数引力"`。读取走 `shortName(x)`：有 `shortName` 用它，没有才走派生。
 现为：速境生活 / 进门财经 / 指数引力 / 房极客 / 周生生。
 
-**公司卡片四行结构**（纸边、读稿纸、平铺卡共用同一套数据，改数据只改一处）：
+**公司卡片三行结构**（纸边、读稿纸、平铺卡共用同一套数据，改数据只改一处）：
 
 | 行 | 字段 | 例（指数引力） |
 | --- | --- | --- |
-| ① 公司简称 | `shortName`，缺省由 `company` 派生 | 指数引力 |
-| ② 公司全称 | `company`，纯工商全称，渲成深链 | 深圳指数引力科技有限公司 |
-| ③ 产品名 | `products`（字符串或数组，join ` / `） | Lessie / hicreator.ai |
-| ④ 业务方向 + 岗位 | `companyNote · role` | 网红营销 SaaS · Agent 工程师（AI 营销）· 创始团队成员 |
+| ① 公司简称 + 全称 | `shortName`（缺省由 `company` 派生）+ `company` | 指数引力 `深圳指数引力科技有限公司` |
+| ② 产品名 | `products`（字符串或数组，join ` / `） | Lessie / hicreator.ai |
+| ③ 业务方向 + 岗位 | `companyNote · role` | 网红营销 SaaS · Agent 工程师（AI 营销）· 创始团队成员 |
 
-`company` 只放工商全称，不再拼「出名名 / 产品名 · 全称」前缀；外界认得的品牌与产品拆到
-`shortName` / `products`，避免同一行里两个名字打架。③ 行前的小标签「产品」由 `.exp-k` 渲染，
-无 `products` 时整行不出现。
+① 行里全称退成等宽小字（`.exp-full`，`display:inline`），跟在简称后同一行，不再单占一行；
+全称仍是公司档案深链，窄屏允许折行。`company` 只放工商全称，不拼前缀；外界认得的品牌与产品
+拆到 `shortName` / `products`。② 行前的小标签「产品」由 `.exp-k` 渲染，无 `products` 时整行不出现。
+
+**默认视图按设备分**：PC（`min-width: 769px`）默认叠纸，手机默认平铺——双列纸堆 + 读稿纸在
+窄屏要来回滚，平铺长卡一屏一条更好读。判定在 `expDefaultView()`（`matchMedia('(max-width: 768px)')`），
+`readView()` 先用 `localStorage` 里的手动选择，没有才回落到设备默认；用户没手动切过时，
+视口跨断点（转屏 / 拉窗口）会跟着换默认视图。开关本身两端都在，手机上也能切回叠纸。
 
 ---
 
