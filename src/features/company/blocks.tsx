@@ -437,7 +437,9 @@ export function OutlookBlock({ c }: { c: Company }) {
   const count = (o.opportunities || []).length + (o.risks || []).length;
   return (
     <FoldableSection title="发展前景" stateKey={`${c.id}:outlook`} count={count} threshold={8} foldH={180}>
-      <div className="cp-outlook">
+      {/* data-crypto-lock="outlook"：由 js/company-lock.js 注册的暗号锁盖住，
+          机会 / 风险判断需输暗号（全局暗号）揭封后可见 */}
+      <div className="cp-outlook" data-crypto-lock="outlook">
         <div className="cp-outlook-col">
           <p className="cp-outlook-h is-op">▚ 机会</p>
           {lis(o.opportunities)}
