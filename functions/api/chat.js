@@ -23,7 +23,7 @@
      KB_WORKER_URL / KB_TOKEN   语义层 Worker 地址与共享令牌（已在 Pages 项目配置）
      DB                         D1（qa_logs / rate_limits）
    ────────────────────────────────────────────────────────────────────── */
-import { retrieve } from './kb.js';
+import { parseTop, retrieve } from './kb.js';
 import { matchJD } from './jd.js';
 import { synthesize } from '../lib/tts.js';
 
@@ -199,10 +199,15 @@ export async function onRequestPost({ request, env }) {
   let body;
   try { body = await request.json(); } catch { return json({ ok: false, error: 'bad json' }, 400, request, env); }
 
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return json({ ok: false, error: 'invalid body' }, 400, request, env);
+  }
+
   /* 页面上的旧契约发的是 { question }，这里两种字段都收，省得前端为一个字段改两处 */
   /* JD 匹配与问答共用同一端点（页面就是这么发的），按 mode 分流 */
   if (body.mode === 'jd') {
-    const jd = String(body.jd || '').trim().slice(0, 1500);
+    if (typeof body.jd !== 'string') return json({ ok: false, error: 'invalid jd' }, 400, request, env);
+    const jd = body.jd.trim().slice(0, 1500);
     if (jd.length < 20) return json({ ok: false, error: 'JD 太短，贴完整的岗位职责与任职要求' }, 400, request, env);
     const r = await matchJD(jd, env);
     return json(r, r.ok ? 200 : 400, request, env);
@@ -222,15 +227,18 @@ export async function onRequestPost({ request, env }) {
     }, 200, request, env);
   }
 
-  const q = String(body.q || body.question || '').trim().slice(0, MAX_Q);
+  const question = body.q || body.question;
+  const q = typeof question === 'string' ? question.trim().slice(0, MAX_Q) : '';
   if (!q) return json({ ok: false, error: 'missing q' }, 400, request, env);
+
+  const top = body.top === undefined ? 4 : parseTop(body.top, 6);
+  if (!top) return json({ ok: false, error: 'invalid top' }, 400, request, env);
 
   const ipHash = await hashIp(request);
   if (await overLimit(ipHash, env)) {
     return json({ ok: false, error: 'rate limited', answer: '问得有点快，歇一分钟再问？' }, 429, request, env);
   }
 
-  const top = Math.min(Math.max(Number(body.top) || 4, 1), 6);
   const r = await retrieve(q, env, top);
 
   /* ② 空召回短路：没有资料就不叫模型，避免「没料硬编」 */

@@ -320,7 +320,9 @@ test('预览返回真实正文与附件清单，且不调用 Resend、不消耗�
   }
 });
 
-test('预览内容与实发邮件逐字一致', async () => {
+test('预览内容与实发邮件逐字一致', async (t) => {
+  // 邮件正文带 UTC 秒级时间，固定两次请求的时钟，避免刚好跨秒。
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
   const net = mockNet();
   try {
     const payload = { ...BASE, recipient: '李 HR', jd: '岗位要求：5 年', note: '请查收' };
@@ -425,7 +427,9 @@ test('打包开启：只附一个 ZIP，内含按序文件，正文列出内含�
   }
 });
 
-test('ZIP 场景：预览与实发的主题/正文/附件名逐字一致', async () => {
+test('ZIP 场景：预览与实发的主题/正文/附件名逐字一致', async (t) => {
+  // 邮件正文带 UTC 秒级时间，固定两次请求的时钟，避免刚好跨秒。
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
   const net = mockNet(['/assets/resume/chen-peisheng-resume-2026.pdf', CERT_SLOTS.idCard.path]);
   try {
     const payload = {

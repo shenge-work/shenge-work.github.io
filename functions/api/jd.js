@@ -337,7 +337,8 @@ export async function matchJD(jd, env) {
 export async function onRequestPost({ request, env }) {
   let body;
   try { body = await request.json(); } catch { return json({ ok: false, error: 'bad json' }, 400); }
-  const jd = String(body.jd || '').trim().slice(0, MAX_JD);
+  if (typeof body?.jd !== 'string') return json({ ok: false, error: 'invalid jd' }, 400);
+  const jd = body.jd.trim().slice(0, MAX_JD);
   if (jd.length < 20) return json({ ok: false, error: 'JD 太短，贴完整的岗位职责与任职要求' }, 400);
   const r = await matchJD(jd, env);
   if (!r.ok) return json(r, 400);
