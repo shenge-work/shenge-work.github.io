@@ -279,7 +279,7 @@ export default {
       "profileId": "zhishu",
       "company": "深圳指数引力科技有限公司",
       "shortName": "指数引力",
-      "products": "Lessie / hicreator.ai",
+      "products": "lessie.cn / hicreator.ai",
       "companyNote": "网红营销 SaaS",
       "role": "Agent 工程师（AI 营销）· 创始团队成员",
       "time": "2024.03 — 2025.11",

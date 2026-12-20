@@ -8,6 +8,8 @@
 ### 变更
 - **工作经历公司卡片收成三行，全称并入简称行**：① 简称 + 全称（全称等宽小字跟在简称后，仍是公司档案深链）
   → ② 产品 → ③ 业务方向 + 岗位；纸边、读稿纸、平铺卡三处一致。
+- **指数引力产品名补成完整域名**：`products` 由 `Lessie / hicreator.ai` 改为 `lessie.cn / hicreator.ai`，
+  与简历正文里的「lessie.cn 人脉搜索引擎」口径一致。
 - **默认视图按设备分**：PC 默认叠纸、手机（`max-width: 768px`）默认平铺；手动切过的选择仍写
   `localStorage` 并优先，没切过时跨断点跟随视口切换默认值。改动在 `js/main.js`（`expDefaultView()` /
   `readView()`）与 `css/style.css`（`.exp-full` 转行内小字）。

@@ -122,7 +122,7 @@
 | 行 | 字段 | 例（指数引力） |
 | --- | --- | --- |
 | ① 公司简称 + 全称 | `shortName`（缺省由 `company` 派生）+ `company` | 指数引力 `深圳指数引力科技有限公司` |
-| ② 产品名 | `products`（字符串或数组，join ` / `） | Lessie / hicreator.ai |
+| ② 产品名 | `products`（字符串或数组，join ` / `） | lessie.cn / hicreator.ai |
 | ③ 业务方向 + 岗位 | `companyNote · role` | 网红营销 SaaS · Agent 工程师（AI 营销）· 创始团队成员 |
 
 ① 行里全称退成等宽小字（`.exp-full`，`display:inline`），跟在简称后同一行，不再单占一行；
