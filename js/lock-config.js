@@ -18,6 +18,7 @@
      exp-latest     最新工作经历（主页 / 简历页）
      upcoming       规划中作品（主页档案库 / projects.html）
      people         推荐的人（主页页脚）
+     resume-entry   简历入口（主页联系方式区块；头版「简历」按钮同步收起）
      resume-deliver 自动投递（简历页）
      material:*     证明材料（公司档案 / 简历附加材料）
 
@@ -28,7 +29,7 @@
    ════════════════════════════════════════════════════════════════════ */
 window.LOCK_CONFIG = {
   /* 总开关：true = 暂时全部公开；false = 恢复暗号锁 */
-  openAll: true,
+  openAll: false,
 
   /* 白名单：openAll=true 时依然用暗号锁住的隐私内容 */
   keepLocked: [
