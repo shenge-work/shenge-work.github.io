@@ -71,9 +71,12 @@
         var list = document.getElementById('expList');
         /* 最新一条 = experience 数组第一条，即 #expList 里第一个 .exp-card */
         var card = list ? list.querySelector('.exp-card') : null;
-        /* 叠纸视图（默认）下平铺列表是 hidden 的：封条改挂整堆纸（#expDeck 自带
-           position:relative，.clk 是 inset:0 覆盖层），否则会封在一张看不见的卡上 */
+        /* 叠纸视图（默认）下平铺列表是 hidden 的：封条改挂整块纸堆区（#expDeckWrap
+           自带定位上下文，.clk 是 inset:0 覆盖层）。只挂左侧纸堆（#expDeck）不够：
+           右边 #expPanels 默认就摊开最新那一段的正文，封着纸堆等于没封内容。 */
         if (card && !card.offsetParent) {
+          var wrap = document.getElementById('expDeckWrap');
+          if (wrap && wrap.getClientRects().length) return wrap;
           var deck = document.getElementById('expDeck');
           if (deck && deck.getClientRects().length) return deck;
         }
@@ -124,6 +127,31 @@
       findBox: function () {
         return document.getElementById('peopleGrid');
       }
+    },
+    {
+      /* 联系方式区块底部的简历下载入口（「查看简历 / 在线预览」两个按钮）：
+         入口文案运行时由 main.js 渲染，MutationObserver 等内容就绪后自动挂锁。
+         头版那颗「简历」按钮不单独挂封条（44px 高塞不下 band），由本文件的
+         resumeEntryChrome 在锁定期间收起、揭封后恢复，入口统一走这一把锁。 */
+      id: 'resume-entry',
+      kicker: 'FILE // SEALED',
+      bandKicker: 'SEALED',
+      file: 'SEC.06 / 02',
+      title: '简历入口 · 已封存',
+      bandTitle: '简历入口',
+      lead: '简历下载入口先收在卷里。暗号由我另行告知，此页不留线索；想看的话，可从站点联系方式找我要。持通册暗号揭封，本页其余封条也会一并开启。',
+      bandLead: '暗号由我另行告知；通册暗号可一并揭封',
+      placeholder: '填入暗号',
+      bandPlaceholder: '暗号',
+      statusName: '简历入口',
+      stubText: '同上暗号 · 已封存',
+      foot: '本次浏览内保持揭封，关掉页面会重新封好',
+      localKeys: [
+        '72d99ab9aa8ac5cd1c37f9dc1bdbf1e5c4d3b79323272ea00fa6aee1ccfe275d' // 给我一份简历
+      ],
+      findBox: function () {
+        return document.getElementById('resumeCta');
+      }
     }
   ];
 
@@ -163,6 +191,28 @@
            (sec && sec.querySelector('h2')) ||
            document.querySelector('.section-head') || document.body;
   }
+
+  /* 叠纸视图的封条宿主：#expDeckWrap 是 grid 容器，本身没有定位上下文，
+     而 .clk 是 inset:0 的绝对定位覆盖层，必须给它 position:relative。
+     同时切换「叠纸 / 平铺」时封条要跟着换容器：视图切换只改 hidden 与 class，
+     不产生 childList 变化，核心库的 MutationObserver 收不到，手动重扫一遍。 */
+  (function expDeckSealHost() {
+    var style = document.createElement('style');
+    style.id = 'exp-deck-seal-host';
+    style.textContent = '.exp-deck-wrap{position:relative}';
+    (document.head || document.documentElement).appendChild(style);
+
+    var sw = document.getElementById('expViewSwitch');
+    if (!sw || !sw.addEventListener) return;
+    sw.addEventListener('click', function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest('[data-exp-view]') : null;
+      if (!btn) return;
+      setTimeout(function () {
+        if (window.CryptoLock.isUnlocked('exp-latest')) return;
+        window.CryptoLock.lock('exp-latest');        /* 清标记后重扫：封条挂到当前可见容器上 */
+      }, 80);
+    });
+  })();
 
   /* 监听必须在 ready() 之前注册，才能覆盖 ?key= 直达时 boot() 的 emit */
   document.addEventListener('crypto-lock:unlock', function (e) {
@@ -208,6 +258,38 @@
           D.errUrlFail || '链接里的暗号没对上，封条还封着；拿到暗号后可以在这里揭封。');
       }
     }, 600);
+  })();
+
+  /* ══════════════ 简历入口随锁收放（适配层，不碰核心库）══════════════
+     头版那颗「简历」按钮只有 44px 高，塞不下封条：锁定期间直接收起，
+     揭封（含局部暗号 / ?key= 直达）后恢复，入口统一由 #resumeCta 那把锁把守。
+     另外 #resumeCta 内容区本身只有 72px 高，会让封条降级成 xs 横条：
+     锁定态把容器撑到 md 卡片高度，窄屏（≤640px）仍按 sm 横条出，不改。 */
+  (function resumeEntryChrome() {
+    var ID = 'resume-entry';
+    var style = document.createElement('style');
+    style.id = 'resume-entry-chrome';
+    style.textContent =
+      'html.is-resume-sealed #heroCta a[href$="resume.html"]{display:none!important}' +
+      '#resumeCta:has(> .clk){min-height:352px}' +
+      '@media (max-width:640px){#resumeCta:has(> .clk){min-height:0}}';
+    (document.head || document.documentElement).appendChild(style);
+
+    function sealed() {
+      return !(window.CryptoLock.isOpenByConfig(ID) || window.CryptoLock.isUnlocked(ID));
+    }
+    function sync() {
+      var root = document.documentElement;
+      if (sealed()) root.classList.add('is-resume-sealed');
+      else root.classList.remove('is-resume-sealed');
+    }
+    function onEvent(e) {
+      if ((e.detail || {}).id === ID) sync();
+    }
+    document.addEventListener('crypto-lock:lock', onEvent);
+    document.addEventListener('crypto-lock:unlock', onEvent);
+    /* 初始态：配置已放开 / 本次浏览已揭封都不收按钮 */
+    sync();
   })();
 
   window.CryptoLock.ready({ globalKeys: GLOBAL_KEYS, locks: LOCKS });
