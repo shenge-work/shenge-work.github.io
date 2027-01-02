@@ -29,7 +29,7 @@
    ════════════════════════════════════════════════════════════════════ */
 window.LOCK_CONFIG = {
   /* 总开关：true = 暂时全部公开；false = 恢复暗号锁 */
-  openAll: false,
+  openAll: true,
 
   /* 白名单：openAll=true 时依然用暗号锁住的隐私内容 */
   keepLocked: [
