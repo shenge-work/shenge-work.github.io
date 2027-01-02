@@ -2,7 +2,7 @@
    全站免密开关（js/lock-config.js）——离线契约测试
    ────────────────────────────────────────────────────────────────────
    守住五件事：
-   1. 配置文件存在、默认上锁，白名单保留自动投递与证明材料；
+   1. 配置文件存在、当前暂时公开，白名单保留自动投递与证明材料；
    2. 核心库的免密分支在 isUnlocked / writeFlag 之前返回，不落解锁痕迹；
    3. 三个入口页都是「先 lock-config、后 crypto-lock」的加载顺序；
    4. 简历页自动投递单独成锁，导出 / 长图在锁外；
@@ -17,10 +17,10 @@ import { fileURLToPath } from 'node:url';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(resolve(ROOT, p), 'utf8');
 
-test('总开关：配置文件存在且默认上锁，白名单保留自动投递与证明材料', () => {
+test('总开关：配置文件存在且当前暂时公开，白名单保留自动投递与证明材料', () => {
   const cfg = read('js/lock-config.js');
   assert.match(cfg, /window\.LOCK_CONFIG\s*=\s*\{/);
-  assert.match(cfg, /openAll:\s*false/, '默认恢复暗号锁，不再全站公开');
+  assert.match(cfg, /openAll:\s*true/, '当前处于暂时公开状态');
   assert.match(cfg, /keepLocked:\s*\[/);
   assert.match(cfg, /'resume-deliver'/, '自动投递继续上锁');
   assert.match(cfg, /'material:'/, '证明材料按前缀继续上锁');
